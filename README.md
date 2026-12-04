@@ -1,5 +1,7 @@
 # ECS3D for EffectCraft
 
+> **Development preview** · The plug-in is under active development. Expect incomplete features and changes between versions.
+
 <img src="docs/s3d_logo.png" width="128" alt="S3D">
 
 <a href="https://microgulp.dev/"><img src="docs/microgulp-ready.png" width="100" alt="µGulp ready"></a>
@@ -19,6 +21,12 @@
 <a id="en"></a>
 
 ## English
+
+**In development.** ECS3D is experimental. Features and project compatibility may change. Test with a copy of your project.
+
+µGulp · **Install or update ECS3D** (`setup`) · **Open demo in EffectCraft** (`openDemo`)
+
+Panel 4 estimates convergence, RGB contrast and brightness in one pass. Use the Convergence tab for depth limits, subject selection and optional floating windows. Process each shot separately.
 
 Run `npx gulp installPanel` on Windows and reopen ECS3D from Window. The CHD demo uses native controls. Manual adjustment needs no analysis file. Live mode writes a keyframe as you drag. If available, use the ≡ panel menu → **Move Panel to New Window** for a second monitor.
 
@@ -83,6 +91,12 @@ Review changes with `gitStatus`. `gitCommit` commits all changes using optional 
 <a id="de"></a>
 
 ## Deutsch
+
+**In Entwicklung.** ECS3D ist noch experimentell. Funktionen und Projektkompatibilität können sich ändern. Bitte mit einer Projektkopie testen.
+
+µGulp · **ECS3D einrichten / aktualisieren** (`setup`) · **Demo in EffectCraft öffnen** (`openDemo`)
+
+Panel 4 berechnet Konvergenz, RGB-Kontrast und Helligkeit in einem Durchlauf. Unter Konvergenz stehen Tiefenbudget, Motivwahl und Floating Window zur Verfügung. Jede Einstellung separat analysieren.
 
 Für die CHD-Demo in µGulp **ECS3D-Panel installieren oder aktualisieren** ausführen und das Panel über Window neu öffnen. Die Demo verwendet native Regler. Für manuelle Korrekturen ist keine Analysedatei erforderlich. Die Live-Justage setzt beim Ziehen einen Keyframe. Für einen zweiten Monitor im Menü ≡ den Eintrag **Move Panel to New Window** wählen, sofern er für das Panel verfügbar ist.
 
@@ -153,6 +167,12 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ## Español
 
+**En desarrollo.** ECS3D es experimental. Las funciones y la compatibilidad pueden cambiar. Utiliza una copia del proyecto.
+
+µGulp · **Instalar o actualizar ECS3D** (`setup`) · **Abrir la demo en EffectCraft** (`openDemo`)
+
+El panel 4 calcula convergencia, contraste RGB y brillo en una pasada. Permite elegir límites de profundidad, motivo y ventana flotante. Analiza cada plano por separado.
+
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Abre el proyecto. Ajusta Right en CHD Stereo y comprueba el resultado en CHD Overlay 50% / CHD Anaglyph. Mantén ambos MP4 junto al proyecto. El panel muestra el progreso y el tiempo restante estimado. Puedes cancelar antes de guardar las claves. Cada medición empareja puntos, descarta valores atípicos y optimiza la geometría mediante evolución antes de crear los fotogramas clave.
 
 ### Edición de vídeo estereoscópico en EffectCraft
@@ -214,6 +234,12 @@ Revisa con `gitStatus`. `gitCommit` confirma todo con el mensaje opcional `ECS3D
 <a id="fr"></a>
 
 ## Français
+
+**En développement.** ECS3D est expérimental. Les fonctions et la compatibilité peuvent évoluer. Testez sur une copie du projet.
+
+µGulp · **Installer ou mettre à jour ECS3D** (`setup`) · **Ouvrir la démo dans EffectCraft** (`openDemo`)
+
+Le panneau 4 calcule la convergence, le contraste RVB et la luminosité en une passe. Réglez la profondeur, le sujet et la fenêtre flottante pour chaque plan.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Ouvrez le projet. Ajustez Right dans CHD Stereo et vérifiez le résultat dans CHD Overlay 50% / CHD Anaglyph. Gardez les deux MP4 avec le projet. Le panneau affiche la progression et le temps restant estimé. Vous pouvez annuler avant l’écriture des clés. Chaque mesure associe les points, écarte les valeurs aberrantes et optimise la géométrie par évolution avant de créer les images clés.
 
@@ -277,6 +303,12 @@ Vérifiez avec `gitStatus`. `gitCommit` valide tout avec le message facultatif `
 
 ## 日本語
 
+**開発中です。** ECS3D は試験版です。機能や互換性が変わる場合があります。プロジェクトのコピーでお試しください。
+
+µGulp · **ECS3D をセットアップまたは更新** (`setup`) · **EffectCraft でデモを開く** (`openDemo`)
+
+パネル4では輻輳、RGBコントラスト、明るさを一括調整できます。奥行き範囲、被写体、フローティングウィンドウを指定し、カットごとに解析してください。
+
 [CHD.ecproj](examples/CHD/CHD.ecproj) · サンプルを開き、CHD Stereo の Right を調整して CHD Overlay 50% / CHD Anaglyph で確認します。両方の MP4 をプロジェクトと同じフォルダーに置きます。 進捗と残り時間の目安を表示します。キーの書き込み前に中止できます。各時点で対応点を検出し、外れ値を除いて進化的に位置合わせを最適化し、キーフレームを書き込みます。
 
 ### EffectCraft の立体映像編集
@@ -338,6 +370,12 @@ npx gulp preview
 <a id="ko"></a>
 
 ## 한국어
+
+**개발 중입니다.** ECS3D는 실험 버전입니다. 기능과 호환성이 변경될 수 있으므로 프로젝트 복사본으로 테스트하세요.
+
+µGulp · **ECS3D 설치 또는 업데이트** (`setup`) · **EffectCraft에서 데모 열기** (`openDemo`)
+
+패널 4는 수렴, RGB 대비와 밝기를 함께 계산합니다. 깊이 범위, 피사체와 플로팅 윈도우를 설정하고 장면별로 분석하세요.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · 예제를 열고 CHD Stereo의 Right를 조정한 뒤 CHD Overlay 50% / CHD Anaglyph에서 확인합니다. 두 MP4를 프로젝트와 같은 폴더에 둡니다. 진행률과 예상 남은 시간이 표시됩니다. 키를 기록하기 전에 취소할 수 있습니다. 각 시점에서 대응점을 찾고 이상치를 제거한 뒤 진화 알고리즘으로 정렬을 최적화하고 키프레임을 기록합니다.
 
@@ -401,6 +439,12 @@ npx gulp preview
 
 ## Русский
 
+**В разработке.** ECS3D пока экспериментальный. Функции и совместимость могут измениться. Используйте копию проекта.
+
+µGulp · **Установить или обновить ECS3D** (`setup`) · **Открыть демо в EffectCraft** (`openDemo`)
+
+Панель 4 рассчитывает конвергенцию, контраст RGB и яркость за один проход. Выберите диапазон глубины, объект и плавающее окно. Анализируйте каждый план отдельно.
+
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Откройте проект. Настройте слой Right в CHD Stereo и проверьте результат в CHD Overlay 50% / CHD Anaglyph. Оба MP4 должны лежать рядом с проектом. Панель показывает ход работы и оценку оставшегося времени. До записи ключей анализ можно отменить. Для каждого момента панель находит пары точек, исключает выбросы и оптимизирует геометрию эволюционным алгоритмом перед записью ключей.
 
 ### Монтаж стереовидео в EffectCraft
@@ -462,6 +506,12 @@ npx gulp preview
 <a id="zh"></a>
 
 ## 简体中文
+
+**开发中。** ECS3D 仍处于实验阶段，功能和兼容性可能发生变化。请使用项目副本测试。
+
+µGulp · **安装或更新 ECS3D** (`setup`) · **在 EffectCraft 中打开演示** (`openDemo`)
+
+面板 4 可同时计算会聚、RGB 对比度和亮度。可设置深度范围、主体和浮动窗口。请逐个镜头分析。
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · 打开示例，在 CHD Stereo 中调整 Right 图层，在 CHD Overlay 50% / CHD Anaglyph 中检查结果。两个 MP4 文件须与项目放在同一目录。 面板显示进度和预计剩余时间。写入关键帧前可以取消。每个采样点都会匹配特征点、剔除异常值并通过进化算法优化几何校正，然后写入关键帧。
 

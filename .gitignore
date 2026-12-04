@@ -9,3 +9,5 @@ target/
 /probeL.png
 /probeR.png
 *.pyc
+
+/ECS3DLocal.wasm

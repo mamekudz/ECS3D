@@ -27,5 +27,9 @@
 	"Create a silent preview in seven stereo layouts and an experimental EffectCraft import script.<context=\"release info\"/>": "Создание предпросмотра без звука в семи стереоформатах и экспериментального скрипта импорта в EffectCraft.",
 	"Open the German user manual from the task list.<context=\"release info\"/>": "Открытие немецкого руководства из списка задач.",
 	"Install or update ECS3D panel<context=\"µDisplayName\"/>": "Установить или обновить панель ECS3D",
-	"Install Rust and build WASM<context=\"µDisplayName\"/>": "Установить Rust и собрать WASM"
+	"Install Rust and build WASM<context=\"µDisplayName\"/>": "Установить Rust и собрать WASM",
+	"Install or update ECS3D<context=\"µDisplayName\"/>": "Установить или обновить ECS3D",
+	"Open demo in EffectCraft<context=\"µDisplayName\"/>": "Открыть демо в EffectCraft",
+	"Install or update the plug-in and panel.<context=\"µAttentionTooltip\"/>": "Установить или обновить плагин и панель.",
+	"Restart EffectCraft and open Window → ECS3D.<context=\"setup\"/>": "Перезапустите EffectCraft и откройте Window → ECS3D."
 }

@@ -1,0 +1,112 @@
+{
+    "api": 1,
+    "id": "de.dongleware.ecs3d.local",
+    "name": "ECS3D Local Match",
+    "category": "ECS3D",
+    "version": "0.1.0-beta",
+    "author": "Meinolf Amekudzi",
+    "params": [
+        {
+            "id": "strength",
+            "name": "Local match (%)",
+            "type": "slider",
+            "default": 70,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "detail",
+            "name": "Transfer detail (%)",
+            "type": "slider",
+            "default": 0,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "search",
+            "name": "Disparity range (%)",
+            "type": "slider",
+            "default": 12,
+            "min": 1,
+            "max": 30,
+            "decimals": 1
+        },
+        {
+            "id": "vertical",
+            "name": "Vertical search (px)",
+            "type": "slider",
+            "default": 8,
+            "min": 0,
+            "max": 80,
+            "decimals": 1
+        },
+        {
+            "id": "threshold",
+            "name": "Minimum confidence (%)",
+            "type": "slider",
+            "default": 45,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "x",
+            "name": "Region center X (%)",
+            "type": "slider",
+            "default": 50,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "y",
+            "name": "Region center Y (%)",
+            "type": "slider",
+            "default": 50,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "width",
+            "name": "Region width (%)",
+            "type": "slider",
+            "default": 100,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "height",
+            "name": "Region height (%)",
+            "type": "slider",
+            "default": 100,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "feather",
+            "name": "Feather (%)",
+            "type": "slider",
+            "default": 10,
+            "min": 0,
+            "max": 50,
+            "decimals": 1
+        },
+        {
+            "id": "view",
+            "name": "View",
+            "type": "popup",
+            "options": [
+                "Result",
+                "Confidence",
+                "Disparity",
+                "Correction"
+            ],
+            "default": 0
+        }
+    ]
+}
