@@ -1,0 +1,118 @@
+{
+    "api": 1,
+    "id": "de.dongleware.ecs3d.align",
+    "name": "ECS3D Align",
+    "category": "ECS3D",
+    "version": "0.1.0-beta",
+    "author": "Meinolf Amekudzi",
+    "params": [
+        {
+            "id": "rotation",
+            "name": "Rotation",
+            "type": "slider",
+            "default": 0,
+            "min": -180,
+            "max": 180,
+            "decimals": 5
+        },
+        {
+            "id": "vertical",
+            "name": "Vertical",
+            "type": "slider",
+            "default": 0,
+            "min": -8192,
+            "max": 8192,
+            "decimals": 5
+        },
+        {
+            "id": "scale",
+            "name": "Scale",
+            "type": "slider",
+            "default": 1,
+            "min": 0.1,
+            "max": 4,
+            "decimals": 5
+        },
+        {
+            "id": "perspective_x",
+            "name": "Perspective X",
+            "type": "slider",
+            "default": 0,
+            "min": -0.5,
+            "max": 0.5,
+            "decimals": 5
+        },
+        {
+            "id": "perspective_y",
+            "name": "Perspective Y",
+            "type": "slider",
+            "default": 0,
+            "min": -0.5,
+            "max": 0.5,
+            "decimals": 5
+        },
+        {
+            "id": "convergence",
+            "name": "Convergence",
+            "type": "slider",
+            "default": 0,
+            "min": -8192,
+            "max": 8192,
+            "decimals": 5
+        },
+        {
+            "id": "red_gain",
+            "name": "Red gain",
+            "type": "slider",
+            "default": 1,
+            "min": 0,
+            "max": 4,
+            "decimals": 5
+        },
+        {
+            "id": "green_gain",
+            "name": "Green gain",
+            "type": "slider",
+            "default": 1,
+            "min": 0,
+            "max": 4,
+            "decimals": 5
+        },
+        {
+            "id": "blue_gain",
+            "name": "Blue gain",
+            "type": "slider",
+            "default": 1,
+            "min": 0,
+            "max": 4,
+            "decimals": 5
+        },
+        {
+            "id": "red_offset",
+            "name": "Red offset",
+            "type": "slider",
+            "default": 0,
+            "min": -1,
+            "max": 1,
+            "decimals": 5
+        },
+        {
+            "id": "green_offset",
+            "name": "Green offset",
+            "type": "slider",
+            "default": 0,
+            "min": -1,
+            "max": 1,
+            "decimals": 5
+        },
+        {
+            "id": "blue_offset",
+            "name": "Blue offset",
+            "type": "slider",
+            "default": 0,
+            "min": -1,
+            "max": 1,
+            "decimals": 5
+        }
+    ]
+}

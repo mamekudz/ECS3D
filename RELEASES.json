@@ -1,0 +1,16 @@
+[
+    {
+        "main": 0,
+        "minor": 1,
+        "revision": 0,
+        "date": "2026-12-04 09:00",
+        "beta": true,
+        "info": [
+            "Fine-tune individual controls in the experimental panel and limit keyframe edits to the timeline work area.",
+            "Choose individual alignment times or a regular interval and interpolate geometry and color between them.",
+            "Align synchronized stereo clips and optionally match color and contrast.",
+            "Create a silent preview in seven stereo layouts and an experimental EffectCraft import script.",
+            "Open the German user manual from the task list."
+        ]
+    }
+]

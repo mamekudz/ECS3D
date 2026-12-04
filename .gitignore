@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+.venv/
+__pycache__/
+~$*.docx
+.microgulp/
+target/
+/ECS3D.wasm
+/probeL.png
+/probeR.png
+*.pyc

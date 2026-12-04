@@ -1,0 +1,56 @@
+# ECS3D
+
+Logoquelle: `Z:\Projects\AE S3D\drafts\sd script logo.ai`.
+
+Git über die lokale µGulp-Gruppe Git unter dem Windows-Benutzer ausführen. Reihenfolge gitStatus, gitCommit, gitPush. Remote main vor dem Push integrieren, auch bei unabhängiger erster Historie. Konflikte manuell prüfen. Kein Force-Push. Die Codex-Umgebung schützt .git vor Schreibzugriffen.
+
+Auf Deutsch kommunizieren. Vor Änderungen README, RELEASES.json und die betroffenen Quellen lesen. Manuelle Änderungen erhalten. Änderungen über den tatsächlichen Einstieg prüfen und offene Tests nennen.
+
+## Ziel und Stand
+
+Verbindlicher Zielablauf wie bei Bunker of the Dead. Bildkorrespondenzen und zeitliche Justagepunkte unterscheiden. Im integrierten Werkzeug beide Augen direkt analysieren, Punktpaare prüfen, Parameter optimieren und editierbare Host-Keyframes setzen. Kein manuell gestartetes Grabberprogramm und kein manueller Datentransfer. Zeitpunkte von Hand oder automatisch, Richtwert fünf Sekunden. Bei hohem Restfehler zusätzliche Punkte, bei ruhigem Verlauf größere Abstände. Manuelle Punkte schützen, Schnitte trennen, unsichere Messungen markieren. Zwischen Punkten Parameter interpolieren. Renderaufrufe können in beliebiger Reihenfolge erfolgen. Analyse daher unabhängig vom Rendern planen.
+
+Zwischenstand: Python unterstützt manuelle Zeiten und festes Raster. align.rs ist der ungeprüfte Renderteil für rechts. Die integrierte Analyse und adaptive Zeitwahl fehlen. Installierter CLI-Host meldet API 2 und WASM. Im Skripttest war layer.sampleImage undefiniert und system.callSystem gesperrt. Host-Erweiterung mit direktem Zugriff auf Framepaare und Projektänderungen prüfen.
+
+EffectCraft-Werkzeuge für stereoskopisches Material. Historische Referenz unter C:/Projects/adobe_scripts/AE S3D nur lesen. Vor Portierungen die jeweiligen JSX-Module und deren Parameter, Vorzeichen, Einheiten und Reihenfolge vergleichen. Keine alte DLL übernehmen. Abhängigkeiten und Lizenzbedingungen vor Auslieferung dokumentieren.
+
+ecs3d.py ist ein Offline-Prototyp. OpenCV-SIFT und SciPy Differential Evolution ersetzen Teile des alten Ablaufs. Der JSX-Import verwendet ein gerendertes Video. Host-Kompatibilität noch prüfen. Horizontale Tiefenparallaxe bewahren, Konvergenz getrennt einstellen. Links ist die Referenz. Synchronität, Augenreihenfolge und vertikalen Restfehler an mehreren Zeitpunkten prüfen.
+
+Ziel ist ein Panel mit editierbaren Parametern, Originalspuren, Vorschau, Synchronisation, Floating Window und Ausgabevorlagen. Analyse einmal pro Einstellung ausführen. Für das Rendering Rust/WASM prüfen. Vor Festlegung Host-ABI, Zugriff auf beide Augen, Farbtiefe und Kopierkosten messen. Bei 1080p und 4K Durchsatz und Bildqualität mit nativer Verarbeitung vergleichen.
+
+## Versionen und µGulp
+
+RELEASES.json im Projektstamm ist die führende Historie. Exakte Großschreibung. JSON-Array, neueste Version zuerst. main, minor und revision sind Zahlen, date im Format YYYY-MM-DD HH:mm, beta boolesch, info eine Liste kurzer englischer Anwendertexte. Die laufende Entwicklung oben zusammenfassen, veröffentlichte Einträge erhalten. Versionswechsel mit package.json synchronisieren. Keine erfundenen Commit-IDs oder Veröffentlichungen. Erst nach Freigabe veröffentlichen. Release-Anzeige über gulp releases als aufgeklappt lesbare µGulp-Historie mit deaktiviertem AutoClose pflegen.
+
+## Syntax, Formatierung und Benennung
+
+Bezeichner, Kommentare, JSDoc und Build-Konfiguration in amerikanischem Englisch schreiben. Die EditorConfig und der Formatter des Projekts haben Vorrang. In bestehenden Dateien Einrückung, Anführungszeichen, Kodierung und Zeilenenden beibehalten. Für neue JS-Dateien ohne lokale Vorlage den Stil der µJS2CS-Beispiele verwenden: vier Leerzeichen, Semikolon am Anweisungsende und öffnende geschweifte Klammer auf der Deklarations- oder Kontrollzeile.
+
+| Element | Schreibweise | Beispiel |
+| --- | --- | --- |
+| Klassen, öffentliche Funktionen und Prototypmethoden | PascalCase | `Ship`, `UpdatePosition` |
+| Interne Hilfsfunktionen | _PascalCase | `_ReadSprite` |
+| Parameter | _lowerCamelCase | `_frameIndex` |
+| Lokale Variablen | lowerCamelCase | `frameIndex` |
+| Benannte Konstanten | UPPER_SNAKE_CASE | `SHIP_VIEW_COUNT` |
+
+Öffentliche Schlüssel, Modellfelder und API-Verträge erhalten. Beim Destructuring eines Parameters kann ein Alias den Namen im Code anpassen, etwa `{ frameIndex: _frameIndex }`. Im JSDoc die tatsächlichen Parameternamen verwenden.
+
+Neue Build-Module verwenden ESM mit `import` und `export`. JSX auf Host-Kompatibilität prüfen.
+
+Für ECS3D sind die Beispiele oben reine Stilbeispiele. Python nach PEP 8 mit snake_case, Rust nach rustfmt. Generierte Dateien über ihre Quellen ändern.
+
+## i18x
+
+en-US als Quelle und Rückfall. Zielsprachen de-DE, es-ES, fr-FR, ja-JP, ko-KR, ru-RU und zh-CN. Hostsprache berücksichtigen, manuelle Wahl bevorzugen. UI, Tooltips, Meldungen und Tasktexte als vollständige englische Literale mit stabilem Kontext erfassen, etwa 'Open <file/><context="manual action"/>'. Platzhalter separat befüllen. Technische IDs und Pfade stabil halten. Auch die bisherigen deutschen CLI-Meldungen bei der UI-Portierung erfassen.
+
+InstallStringExtensions initialisieren. .i18xRegister() für später verwendete Texte, .i18xTrans() bei Anzeige. Taskkataloge unter i18x/gulp/<locale>.json. Bestehende Übersetzungen nutzen. Kataloge und weitere Handbuchsprachen auf Übersetzungsauftrag oder zum beauftragten Release aktualisieren.
+
+## Dokumentation
+
+docs/manual/de-DE.src.docx ist die manuell gepflegte deutsche Word-Quelle. Immer die aktuelle Datei weiterbearbeiten. Formatvorlagen, Bilder, Kopf- und Fußzeilen, Seitenfelder und manuelle Umbrüche erhalten. Bei Bedienänderungen Handbuch und README mitführen. Exporte getrennt ablegen. Geplante Funktionen deutlich kennzeichnen.
+
+
+
+## Interaktion
+ECS3D.jsx ist das zentrale Panel. Den nativen Timeline-Arbeitsbereich bei jeder Aktion neu lesen. Automatik nur auf Anforderung und für markierte Parameter anwenden. Manuelle Nachkorrektur per Regler, Zahlen und nativen Keys ermöglichen. Außerhalb der Auswahl bildgenau prüfen. Einzelbild und interpolierten Justagepunkt unterscheiden. ApplyAlignment wird auch in generierte Skripte übernommen. Die integrierte Neuanalyse ist weiterhin offen.
