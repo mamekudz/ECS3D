@@ -11,3 +11,4 @@ target/
 *.pyc
 
 /ECS3DLocal.wasm
+/ECS3DPreview.wasm

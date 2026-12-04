@@ -1,0 +1,38 @@
+{
+    "api": 1,
+    "id": "de.dongleware.ecs3d.preview",
+    "name": "ECS3D Preview",
+    "category": "ECS3D",
+    "version": "0.1.0-beta",
+    "author": "Meinolf Amekudzi",
+    "params": [
+        {
+            "id": "view",
+            "name": "View",
+            "type": "popup",
+            "options": [
+                "Red / Cyan",
+                "Overlay",
+                "Difference",
+                "Left",
+                "Right",
+                "Rows",
+                "Columns",
+                "Side by Side",
+                "Top and Bottom",
+                "Side by Side Half",
+                "Top and Bottom Half"
+            ],
+            "default": 0
+        },
+        {
+            "id": "swap",
+            "name": "Swap eyes",
+            "type": "slider",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "decimals": 0
+        }
+    ]
+}
