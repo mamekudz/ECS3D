@@ -1,5 +1,9 @@
 # ECS3D
 
+µGulp verwendet project.title und project.logo aus microgulp.config.json mit dem historischen AES3D-PNG. Tasknamen über µDisplayName und i18xRegister pflegen.
+
+Der Task backup:nas (Standardziel \\192.168.0.197\nas16tb\Projects\ECS3D) ersetzt die NAS-Kopie einschließlich Git-Historie und löscht veraltete Dateien und Ordner. Das Ziel (optional MU_NAS_BACKUP) muss ECS3D heißen. Caches und Testbilder werden ausgespart.
+
 Logoquelle: `Z:\Projects\AE S3D\drafts\sd script logo.ai`.
 
 Git über die lokale µGulp-Gruppe Git unter dem Windows-Benutzer ausführen. Reihenfolge gitStatus, gitCommit, gitPush. Remote main vor dem Push integrieren, auch bei unabhängiger erster Historie. Konflikte manuell prüfen. Kein Force-Push. Die Codex-Umgebung schützt .git vor Schreibzugriffen.

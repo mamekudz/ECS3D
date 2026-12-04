@@ -1,3 +1,8 @@
 {
+	"project": {
+		"title": "ECS3D",
+		"description": "Stereoscopic video editing for EffectCraft",
+		"logo": "./docs/s3d_logo.png"
+	},
 	"externalControl": true
 }

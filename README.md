@@ -1,5 +1,7 @@
 # ECS3D für EffectCraft
 
+<a href="https://microgulp.dev/"><img src="docs/microgulp-ready.png" width="160" alt="µGulp ready"></a>
+
 [Deutsches Handbuch](docs/manual/de-DE.src.docx) · [Versionshistorie](RELEASES.json)
 
 Für µGulp einmal `npm install` ausführen. Die lokale API liegt im Nachbarprojekt microGulp.
@@ -12,6 +14,10 @@ npx gulp preview
 ```
 
 Bei Bedarf den Interpreter über ECS3D_PYTHON auswählen.
+
+## NAS-Sicherung
+
+Der Task backup:nas (Standardziel \\192.168.0.197\nas16tb\Projects\ECS3D) ersetzt die NAS-Kopie einschließlich Git-Historie und löscht veraltete Dateien und Ordner. Das Ziel (optional MU_NAS_BACKUP) muss ECS3D heißen. Caches und Testbilder werden ausgespart.
 
 ## Git in µGulp
 

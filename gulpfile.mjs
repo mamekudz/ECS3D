@@ -1,8 +1,11 @@
-import { execFileSync } from "node:child_process";
-import { access, readFile } from "node:fs/promises";
+import path from "node:path";
+import { execFileSync, spawn } from "node:child_process";
+import { access, mkdir, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { InstallStringExtensions, LogAccordion } from "gulp-mu-gulp-api";
 
 InstallStringExtensions();
+export const µProjectTitle = "ECS3D";
 const MANUAL = "docs/manual/de-DE.src.docx";
 const REPOSITORY = "https://github.com/mamekudz/ECS3D.git";
 
@@ -97,3 +100,70 @@ async function Plugin() {
 }
 
 export { Check as check, Check as default, Manual as manual, Plugin as plugin, Preview as preview, Releases as releases };
+
+export async function BackupToNas() {
+    const target = process.env.MU_NAS_BACKUP || "\\\\192.168.0.197\\nas16tb\\Projects\\ECS3D";
+    if (!path.isAbsolute(target) || path.resolve(target) === path.parse(target).root) {
+        throw new Error('Choose a dedicated, absolute backup folder.<context="NAS backup"/>'.i18xTrans());
+    }
+    const source = await realpath(import.meta.dirname);
+    const absolute = path.resolve(target);
+    const parent = await realpath(path.dirname(absolute));
+    const destination = path.join(parent, path.basename(absolute));
+    let resolved = destination;
+    try {
+        resolved = await realpath(destination);
+    } catch (_error) {
+        if (_error.code !== "ENOENT") throw _error;
+    }
+    if (path.relative(destination, resolved) || path.basename(resolved).toLowerCase() !== "ecs3d") {
+        throw new Error('Select a dedicated ECS3D folder for mirroring.<context="NAS backup"/>'.i18xTrans());
+    }
+    for (const [outer, inner] of [[source, resolved], [resolved, source]]) {
+        const offset = path.relative(outer, inner);
+        if (!path.isAbsolute(offset) && offset !== ".." && !offset.startsWith(".." + path.sep)) {
+            throw new Error('Backup directories must be separate.<context="NAS backup"/>'.i18xTrans());
+        }
+    }
+    await mkdir(destination, { recursive: true });
+    console.log(source + " -> " + resolved);
+    // Mirror a filtered copy so obsolete caches on the NAS are purged too.
+    const staging = await mkdtemp(path.join(tmpdir(), "ecs3d-mirror-"));
+    try {
+        await _Robocopy([source, staging, "/E",
+            "/XD", staging, "node_modules", ".microgulp", ".npm-cache", ".venv", "__pycache__", "target",
+            "/XF", "~$*.docx", "probeL.png", "probeR.png", "*.pyc"]);
+        await access(path.join(staging, "gulpfile.mjs"));
+        await _Robocopy([staging, resolved, "/E", "/PURGE", "/IS", "/IT"]);
+    } finally {
+        await rm(staging, { recursive: true, force: true });
+    }
+}
+
+async function _Robocopy(args) {
+    args.push("/XJ", "/R:2", "/W:1", "/NP", "/NFL", "/NDL");
+    await new Promise((_resolve, _reject) => {
+        const child = spawn("robocopy.exe", args, { stdio: "inherit", windowsHide: true });
+        child.once("error", _reject);
+        child.once("close", _code => {
+            if (_code !== null && _code >= 0 && _code < 8) _resolve();
+            else _reject(new Error("Robocopy: " + _code));
+        });
+    });
+}
+
+BackupToNas.displayName = "backup:nas";
+BackupToNas.µDisplayName = 'Back up to NAS<context="µDisplayName"/>'.i18xRegister();
+BackupToNas.µGroup = 'Maintenance<context="µGroup"/>'.i18xRegister();
+BackupToNas.µDescription = 'Replace the NAS project copy and delete obsolete files and folders.<context="NAS backup"/>'.i18xRegister();
+
+gitStatus.µDisplayName = 'Show Git status<context="µDisplayName"/>'.i18xRegister();
+gitCommit.µDisplayName = 'Commit changes<context="µDisplayName"/>'.i18xRegister();
+gitPush.µDisplayName = 'Push to GitHub<context="µDisplayName"/>'.i18xRegister();
+Check.µDisplayName = 'Check project<context="µDisplayName"/>'.i18xRegister();
+Manual.µDisplayName = 'Open user manual<context="µDisplayName"/>'.i18xRegister();
+Plugin.µDisplayName = 'Build EffectCraft plug-in<context="µDisplayName"/>'.i18xRegister();
+Preview.µDisplayName = 'Run stereo preview<context="µDisplayName"/>'.i18xRegister();
+Releases.µDisplayName = 'Show release history<context="µDisplayName"/>'.i18xRegister();
+Manual.µGroup = Releases.µGroup = 'Documentation<context="µGroup"/>'.i18xRegister();
+Check.µGroup = Plugin.µGroup = Preview.µGroup = 'Development<context="µGroup"/>'.i18xRegister();
