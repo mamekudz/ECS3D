@@ -1,5 +1,7 @@
 # ECS3D
 
+examples/CHD/CHD.ecproj mit EffectCraft 0.24.1 erstellt. CHD Stereo enthält Left und Right als getrennte Ebenen. CHD Overlay 50% verwendet dieselbe Komposition zweimal versetzt. Korrekturen an Right in CHD Stereo durchführen. Beide Ansichten funktionieren ohne Zusatzplugin. Nach erneutem Speichern die Medienpfade auf left.mp4 und right.mp4 relativ zur Projektdatei prüfen, da der Host absolute Pfade schreibt. Beide Kompositionen aus verschobenem Ordner bei Frame 0, 240 und 481 per CLI getestet.
+
 Einziges Git-Beispiel ist das CHD-Stereopaar unter examples/CHD (left.mp4, right.mp4). Quelle: AES3D S3D Resources/templates/{{template}}_CHD_l.mov und _r.mov. Beide Augen mit Lanczos auf 1448 × 540 verkleinert, H.264 CRF 24, preset slow, 482 Bilder bei 24 fps. Für Messungen in Originalauflösung die externen MOV-Dateien verwenden.
 
 µGulp verwendet project.title und project.logo aus microgulp.config.json. README und µGulp verwenden docs/s3d_logo.png, einen transparenten Export (902 × 1021 Pixel) aus der Illustrator-Vorlage. Das historische 19 × 21 Pixel große Panel-Icon eignet sich nur für kleine Schaltflächen. Tasknamen über µDisplayName und i18xRegister pflegen.

@@ -4,13 +4,19 @@
 
 **Demo scene from *Bunker of the Dead***
 
-**CHD · 1448 × 540 · 24 fps · 20.08 s · 3.96 MB** — [L](examples/CHD/left.mp4) · [R](examples/CHD/right.mp4)
+![CHD stereo preview, left and right views](docs/chd-preview.webp)
+
+[Download the EffectCraft project](examples/CHD/CHD.ecproj) · EffectCraft 0.24.1
+
+**CHD · 1448 × 540 · 24 fps · 20.08 s · 3.96 MB** — [Download left MP4](examples/CHD/left.mp4) · [Download right MP4](examples/CHD/right.mp4)
 
 [English](#en) · [Deutsch](#de) · [Español](#es) · [Français](#fr) · [日本語](#ja) · [한국어](#ko) · [Русский](#ru) · [简体中文](#zh)
 
 <a id="en"></a>
 
 ## English
+
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Open the demo. Edit Right in CHD Stereo and check alignment in CHD Overlay 50%. Keep both MP4 files beside the project.
 
 ### Stereo video editing for EffectCraft
 
@@ -71,6 +77,8 @@ Review changes with `gitStatus`. `gitCommit` commits all changes using optional 
 <a id="de"></a>
 
 ## Deutsch
+
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Öffne das Beispielprojekt. Bearbeite in CHD Stereo die Ebene Right und prüfe die Justage in CHD Overlay 50%. Beide MP4-Dateien gehören neben die Projektdatei.
 
 ECS3D ist die Neuauflage von **AES3D** für EffectCraft. Die ursprünglichen Skripte für Adobe After Effects kamen bei der stereoskopischen Postproduktion von *Bunker of the Dead* zum Einsatz. Das mitgelieferte CHD-Stereopaar zeigt eine Szene aus diesem Film.
 
@@ -137,6 +145,8 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ## Español
 
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Abre el proyecto. Ajusta Right en CHD Stereo y comprueba el resultado en CHD Overlay 50%. Mantén ambos MP4 junto al proyecto.
+
 ### Edición de vídeo estereoscópico en EffectCraft
 
 [Manual en alemán](docs/manual/de-DE.src.docx) · [Historial de versiones](RELEASES.json)
@@ -196,6 +206,8 @@ Revisa con `gitStatus`. `gitCommit` confirma todo con el mensaje opcional `ECS3D
 <a id="fr"></a>
 
 ## Français
+
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Ouvrez le projet. Ajustez Right dans CHD Stereo et vérifiez le résultat dans CHD Overlay 50%. Gardez les deux MP4 avec le projet.
 
 ### Montage vidéo stéréoscopique dans EffectCraft
 
@@ -257,6 +269,8 @@ Vérifiez avec `gitStatus`. `gitCommit` valide tout avec le message facultatif `
 
 ## 日本語
 
+[CHD.ecproj](examples/CHD/CHD.ecproj) · サンプルを開き、CHD Stereo の Right を調整して CHD Overlay 50% で確認します。両方の MP4 をプロジェクトと同じフォルダーに置きます。
+
 ### EffectCraft の立体映像編集
 
 [ドイツ語マニュアル](docs/manual/de-DE.src.docx) · [更新履歴](RELEASES.json)
@@ -316,6 +330,8 @@ npx gulp preview
 <a id="ko"></a>
 
 ## 한국어
+
+[CHD.ecproj](examples/CHD/CHD.ecproj) · 예제를 열고 CHD Stereo의 Right를 조정한 뒤 CHD Overlay 50%에서 확인합니다. 두 MP4를 프로젝트와 같은 폴더에 둡니다.
 
 ### EffectCraft 입체 영상 편집
 
@@ -377,6 +393,8 @@ npx gulp preview
 
 ## Русский
 
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Откройте проект. Настройте слой Right в CHD Stereo и проверьте результат в CHD Overlay 50%. Оба MP4 должны лежать рядом с проектом.
+
 ### Монтаж стереовидео в EffectCraft
 
 [Руководство на немецком](docs/manual/de-DE.src.docx) · [История версий](RELEASES.json)
@@ -436,6 +454,8 @@ npx gulp preview
 <a id="zh"></a>
 
 ## 简体中文
+
+[CHD.ecproj](examples/CHD/CHD.ecproj) · 打开示例，在 CHD Stereo 中调整 Right 图层，在 CHD Overlay 50% 中检查结果。两个 MP4 文件须与项目放在同一目录。
 
 ### EffectCraft 立体视频编辑
 
