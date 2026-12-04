@@ -1,4 +1,7 @@
 {
+	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "정밀 분석에서 원본 영상의 대응점을 서브픽셀 단위로 보정합니다.",
+	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "대응점 검색, 진화 알고리즘 정렬, 색상 일치를 Rust/WASM으로 처리하며 필요하면 JSX로 자동 전환합니다.",
+	"Edit stereo keyframes, switch preview layouts and explore the corrected CHD demo.<context=\"release info\"/>": "스테레오 키프레임을 편집하고 미리보기를 전환하며 보정된 CHD 데모를 확인하세요.",
 	"Commit pending changes and switch to main before pushing.<context=\"Git push\"/>": "변경 사항을 커밋하고 main으로 전환한 후 푸시하세요.",
 	"Check the GitHub address of origin.<context=\"Git push\"/>": "origin의 GitHub 주소를 확인하세요.",
 	"Commit all project changes locally.<context=\"Git task\"/>": "모든 변경 사항을 로컬에 커밋합니다.",
@@ -19,6 +22,7 @@
 	"Build EffectCraft plug-in<context=\"µDisplayName\"/>": "EffectCraft 플러그인 빌드",
 	"Run stereo preview<context=\"µDisplayName\"/>": "스테레오 미리 보기 시작",
 	"Show release history<context=\"µDisplayName\"/>": "버전 기록 보기",
+	"Info<context=\"µGroup\"/>": "정보",
 	"Documentation<context=\"µGroup\"/>": "문서",
 	"Development<context=\"µGroup\"/>": "개발",
 	"Fine-tune individual controls in the experimental panel and limit keyframe edits to the timeline work area.<context=\"release info\"/>": "실험용 패널에서 각 항목을 미세 조정하고 작업 영역 내의 키프레임만 편집합니다.",

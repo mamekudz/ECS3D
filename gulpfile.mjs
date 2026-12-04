@@ -78,6 +78,15 @@ async function Releases() {
 Releases.µAutoClose = false;
 
 async function Manual() {
+    for (const locale of ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"]) {
+        const file = "i18x/gulp/" + locale + ".json";
+        const messages = await _ReadJson(file);
+        for (const release of history) {
+            for (const key of release.info) {
+                if (!messages[key]?.trim()) throw new Error(file + " → " + key);
+            }
+        }
+    }
     await access(MANUAL);
     execFileSync("powershell.exe", ["-NoProfile", "-Command", "Invoke-Item -LiteralPath '" + MANUAL + "'"]);
 }
@@ -138,8 +147,8 @@ export async function setupRust() {
 
 function _CompileWasm(command, prefix) {
     const args = ["--edition=2021", "--target=" + wasmTarget, "--crate-type=cdylib",
-        "-O"];
-    for (const [source, output] of [["align.rs", "ECS3D.wasm"], ["local.rs", "ECS3DLocal.wasm"], ["preview.rs", "ECS3DPreview.wasm"]]) {
+        "-O", "-C", "strip=symbols"];
+    for (const {source,output} of modules) {
         execFileSync(command, [...prefix, ...args, source, "-o", output], { cwd: import.meta.dirname, stdio: "inherit" });
     }
 }
@@ -223,7 +232,8 @@ Manual.µDisplayName = 'Open user manual<context="µDisplayName"/>'.i18xRegister
 Plugin.µDisplayName = 'Build EffectCraft plug-in<context="µDisplayName"/>'.i18xRegister();
 Preview.µDisplayName = 'Run stereo preview<context="µDisplayName"/>'.i18xRegister();
 Releases.µDisplayName = 'Show release history<context="µDisplayName"/>'.i18xRegister();
-Manual.µGroup = Releases.µGroup = 'Documentation<context="µGroup"/>'.i18xRegister();
+Releases.µGroup = 'Info<context="µGroup"/>'.i18xRegister();
+Manual.µGroup = 'Documentation<context="µGroup"/>'.i18xRegister();
 Check.µGroup = Plugin.µGroup = Preview.µGroup = 'Development<context="µGroup"/>'.i18xRegister();
 
 const root = import.meta.dirname;
@@ -232,15 +242,22 @@ const editor = path.join(host, "effectcraft.exe");
 const cli = path.join(host, "effectcraft-cli.exe");
 const profile = path.join(process.env.APPDATA || path.join(homedir(), "AppData", "Roaming"), "EffectCraft");
 const panelFile = path.join(profile, "Scripts", "ScriptUI Panels", "ECS3D.jsx");
-const pluginFile = path.join(profile, "Plug-ins", "ECS3D.wasm");
 const receiptFile = path.join(profile, "ECS3D-install.json");
 const panelSource = path.join(root, "ECS3D.jsx");
-const wasm = path.join(root, "ECS3D.wasm");
-const localWasm = path.join(root, "ECS3DLocal.wasm");
-const localFile = path.join(path.dirname(pluginFile), "ECS3DLocal.wasm");
-const previewWasm = path.join(root, "ECS3DPreview.wasm");
-const previewFile = path.join(path.dirname(pluginFile), "ECS3DPreview.wasm");
-const sources = ["preview.rs", "preview.json", "local.rs", "local.json", "align.rs", "manifest.json", "package.json", "ECS3D.jsx"].map(file => path.join(root, file));
+const modules = [
+    ["align.rs", "manifest.json", "ECS3D.wasm"],
+    ["local.rs", "local.json", "ECS3DLocal.wasm"],
+    ["preview.rs", "preview.json", "ECS3DPreview.wasm"],
+    ["analysis.rs", "analysis.json", "ECS3DAnalysis.wasm"]
+].map(([source, manifest, name]) => ({
+    source: path.join(root, source),
+    manifest: path.join(root, manifest),
+    name,
+    output: path.join(root, name),
+    installed: path.join(profile, "Plug-ins", name)
+}));
+const sources = [path.join(root, "package.json"), panelSource,
+    ...modules.flatMap(item => [item.source, item.manifest])];
 
 function _Hash(file) {
     return createHash("sha256").update(readFileSync(file)).digest("hex");
@@ -258,10 +275,11 @@ function _NeedsSetup() {
     try {
         const installed = _Installed();
         return !installed || installed.sources !== sources.map(_Hash).join(":") ||
-            _Hash(panelFile) !== _Hash(panelSource) || _Hash(pluginFile) !== installed.wasm ||
-            _Hash(previewFile) !== installed.previewWasm || (existsSync(previewWasm) && _Hash(previewWasm) !== installed.previewWasm) ||
-            _Hash(localFile) !== installed.localWasm || (existsSync(localWasm) && _Hash(localWasm) !== installed.localWasm) ||
-            (existsSync(wasm) && _Hash(wasm) !== installed.wasm);
+            _Hash(panelFile) !== _Hash(panelSource) || modules.some(item => {
+                const expected = installed.modules?.[item.name];
+                return _Hash(item.installed) !== expected ||
+                    (existsSync(item.output) && _Hash(item.output) !== expected);
+            });
     } catch {
         return true;
     }
@@ -332,28 +350,26 @@ export async function installPanel() {
 export async function setup() {
     ReportProgress(0.05, "EffectCraft");
     await Promise.all([access(editor), access(cli)]);
-    const manifest = await _ReadJson(path.join(root, "manifest.json"));
+    const manifest = await _ReadJson(path.join(root, "package.json"));
     const fingerprint = sources.map(_Hash).join(":");
     ReportProgress(0.2, "Rust / WebAssembly");
     await Plugin();
-    ReportProgress(0.65, "ECS3D.wasm");
-    _VerifyPlugin(wasm, manifest);
-    const localManifest = await _ReadJson(path.join(root, "local.json"));
-    _VerifyPlugin(localWasm, localManifest);
-    const previewManifest = await _ReadJson(path.join(root, "preview.json"));
-    _VerifyPlugin(previewWasm, previewManifest);
-    const receipt = {previewWasm:_Hash(previewWasm), version:manifest.version, sources:fingerprint, localWasm:_Hash(localWasm), wasm:_Hash(wasm)};
+    ReportProgress(0.65, "ECS3D / WebAssembly");
+    const receipt = {version:manifest.version, sources:fingerprint, modules:{}};
+    const files = [];
+    const manifests = await Promise.all(modules.map(item => _ReadJson(item.manifest)));
+    for (const [index, item] of modules.entries()) {
+        _VerifyPlugin(item.output, manifests[index]);
+        receipt.modules[item.name] = _Hash(item.output);
+        files.push([item.installed, await readFile(item.output)]);
+    }
     await _InstallFiles([
-        [pluginFile, await readFile(wasm)],
-        [localFile, await readFile(localWasm)],
-        [previewFile, await readFile(previewWasm)],
+        ...files,
         [panelFile, await readFile(panelSource)],
         [receiptFile, JSON.stringify(receipt)]
     ], () => {
         ReportProgress(0.85, "ECS3D Align / ScriptUI");
-        _VerifyPlugin(pluginFile, manifest);
-        _VerifyPlugin(localFile, localManifest);
-        _VerifyPlugin(previewFile, previewManifest);
+        modules.forEach((item,index) => _VerifyPlugin(item.installed, manifests[index]));
         _VerifyPanel();
         if (_NeedsSetup()) throw new Error("ECS3D: SHA-256");
     });
@@ -363,7 +379,7 @@ export async function setup() {
 
 export async function openDemo() {
     const folder = path.join(root, "examples", "CHD");
-    const project = path.join(folder, "CHD.ecproj");
+    const project = path.join(folder, "CHD-Auto.ecproj");
     await Promise.all([access(editor), access(project), access(path.join(folder,"left.mp4")), access(path.join(folder,"right.mp4"))]);
     await new Promise((resolve, reject) => {
         const child = spawn(editor, [project], {cwd:folder, detached:true, stdio:"ignore"});
@@ -379,8 +395,8 @@ setup.µDisplayName = 'Install or update ECS3D<context="µDisplayName"/>'.i18xRe
 openDemo.µDisplayName = 'Open demo in EffectCraft<context="µDisplayName"/>'.i18xRegister();
 setup.µAttention = _NeedsSetup;
 setup.µAttentionTooltip = () => 'Install or update the plug-in and panel.<context="µAttentionTooltip"/>'.i18xRegister();
-setup.µInstalledVersion = () => existsSync(pluginFile) && existsSync(panelFile) ? _Installed()?.version || "-" : "-";
-setup.µAttentionWatch = {files:[...sources, previewWasm, previewFile, wasm, localWasm, localFile, panelFile, pluginFile, receiptFile], intervalMs:8000};
+setup.µInstalledVersion = () => modules.every(item => existsSync(item.installed)) && existsSync(panelFile) ? _Installed()?.version || "-" : "-";
+setup.µAttentionWatch = {files:[...sources, ...modules.flatMap(item => [item.output,item.installed]), panelFile, receiptFile], intervalMs:8000};
 installPanel.µGroup = Plugin.µGroup;
 setupRust.µGroup = Plugin.µGroup;
 setupRust.µDisplayName = 'Install Rust and build WASM<context="µDisplayName"/>'.i18xRegister();

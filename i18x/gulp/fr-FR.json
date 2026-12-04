@@ -1,4 +1,7 @@
 {
+	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "L’analyse fine affine les correspondances dans l’image originale au sous-pixel près.",
+	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "La recherche de correspondances, l’alignement évolutif et la correction colorimétrique utilisent Rust/WASM avec repli automatique sur JSX.",
+	"Edit stereo keyframes, switch preview layouts and explore the corrected CHD demo.<context=\"release info\"/>": "Modifiez les images clés stéréo, changez de vue et explorez la démo CHD corrigée.",
 	"Commit pending changes and switch to main before pushing.<context=\"Git push\"/>": "Validez les modifications et passez sur main avant l’envoi.",
 	"Check the GitHub address of origin.<context=\"Git push\"/>": "Vérifiez l’adresse GitHub de origin.",
 	"Commit all project changes locally.<context=\"Git task\"/>": "Valider toutes les modifications en local.",
@@ -19,6 +22,7 @@
 	"Build EffectCraft plug-in<context=\"µDisplayName\"/>": "Compiler le module EffectCraft",
 	"Run stereo preview<context=\"µDisplayName\"/>": "Lancer l’aperçu stéréo",
 	"Show release history<context=\"µDisplayName\"/>": "Afficher l’historique des versions",
+	"Info<context=\"µGroup\"/>": "Informations",
 	"Documentation<context=\"µGroup\"/>": "Documentation",
 	"Development<context=\"µGroup\"/>": "Développement",
 	"Fine-tune individual controls in the experimental panel and limit keyframe edits to the timeline work area.<context=\"release info\"/>": "Affinez chaque réglage du panneau expérimental et limitez les modifications des images clés à la zone de travail.",

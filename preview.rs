@@ -19,6 +19,35 @@ pub extern "C" fn ec_alloc(bytes: usize) -> *mut u64 {
     })
 }
 
+// Sample both eyes around their own optical centers, without crossing the seam.
+fn crop_stereo(frame: &mut [[f32;4]], width: usize, height: usize, zoom: f64) {
+    if zoom <= 1.0 || width % 2 != 0 { return; }
+    let eye = width / 2;
+    let source = frame.to_vec();
+    let axis = |pos: usize, size: usize| {
+        let center = (size - 1) as f64 * 0.5;
+        let sample = center + (pos as f64 - center) / zoom;
+        (sample as usize, sample.fract() as f32)
+    };
+    for y in 0..height {
+        let (sy,fy) = axis(y,height);
+        let next_y = (sy+1).min(height-1);
+        for x in 0..eye {
+            let (sx,fx) = axis(x,eye);
+            let next_x = (sx+1).min(eye-1);
+            for offset in [0,eye] {
+                let top = sy*width+offset;
+                let bottom = next_y*width+offset;
+                for k in 0..4 {
+                    let a = source[top+sx][k]*(1.0-fx)+source[top+next_x][k]*fx;
+                    let b = source[bottom+sx][k]*(1.0-fx)+source[bottom+next_x][k]*fx;
+                    frame[y*width+offset+x][k] = a*(1.0-fy)+b*fy;
+                }
+            }
+        }
+    }
+}
+
 // The preview composition crops the left half of the full stereo layer.
 #[no_mangle]
 pub unsafe extern "C" fn ec_render(pixels: *mut f32, width: usize, height: usize,
@@ -27,6 +56,11 @@ pub unsafe extern "C" fn ec_render(pixels: *mut f32, width: usize, height: usize
     let mode = *params as usize;
     let swap = *params.add(1) > 0.5;
     let frame = std::slice::from_raw_parts_mut(pixels.cast::<[f32;4]>(), width * height);
+    if mode == 11 {
+        if count < 3 { return 1; }
+        crop_stereo(frame,width,height,*params.add(2)/100.0);
+        return 0;
+    }
     let w = width / 2;
     let packed = if mode >= 7 { frame.to_vec() } else { Vec::new() };
     for y in 0..height {

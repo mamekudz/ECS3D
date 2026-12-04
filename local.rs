@@ -1,5 +1,4 @@
-// Local photometric matching on a full side-by-side frame.
-// Disparities locate reference samples only. The output retains right-eye geometry.
+// Local stereo matching. Horizontal displacement is reserved for reference lookup.
 const MANIFEST: &[u8] = include_bytes!("local.json");
 #[no_mangle]
 pub extern "C" fn ec_api_version() -> i32 { 1 }
@@ -96,6 +95,38 @@ impl Eye {
         let mean=sum/count;
         (mean,(square/count-mean*mean).max(0.))
     }
+
+    // One Lucas-Kanade step around the mutually verified integer match.
+    // Remove the mean brightness difference before fitting the displacement.
+    fn refine(&self, other:&Eye, a:usize, b:usize) -> (f32,f32) {
+        let mut mean=0.;
+        for row in 0..3 {
+            for col in 0..5 {
+                let i=a+row*self.width+col-self.width-2;
+                let j=b+row*self.width+col-self.width-2;
+                mean+=self.light[i]-other.light[j];
+            }
+        }
+        mean/=15.;
+        let (mut xx,mut xy,mut yy,mut xt,mut yt)=(0.,0.,0.,0.,0.);
+        for row in 0..3 {
+            for col in 0..5 {
+                let i=a+row*self.width+col-self.width-2;
+                let j=b+row*self.width+col-self.width-2;
+                let gx=(other.light[j+1]-other.light[j-1])*0.5;
+                let gy=(other.light[j+self.width]-other.light[j-self.width])*0.5;
+                let residual=self.light[i]-other.light[j]-mean;
+                xx+=gx*gx;
+                xy+=gx*gy;
+                yy+=gy*gy;
+                xt+=gx*residual;
+                yt+=gy*residual;
+            }
+        }
+        let det=xx*yy-xy*xy;
+        if det<1e-8 {return (0.,0.);}
+        (((yy*xt-xy*yt)/det).clamp(-0.5,0.5),((xx*yt-xy*xt)/det).clamp(-0.5,0.5))
+    }
 }
 
 #[derive(Clone,Copy,Default)]
@@ -107,7 +138,8 @@ fn correspondence(left:&Eye,right:&Eye,x:usize,y:usize,rx:usize,ry:usize,scale:f
     let Some((u,v,forward))=right.locate(left,x,y,rx,ry) else {return Match::default()};
     let Some((back_x,back_y,reverse))=left.locate(right,u,v,rx,ry) else {return Match::default()};
     if x.abs_diff(back_x)>1 || y.abs_diff(back_y)>1 {return Match::default();}
-    let mut result=Match {dx:(u as f32-x as f32)*scale,dy:(v as f32-y as f32)*scale,
+    let (sub_x,sub_y)=right.refine(left,y*right.width+x,v*left.width+u);
+    let mut result=Match {dx:(u as f32-x as f32+sub_x)*scale,dy:(v as f32-y as f32+sub_y)*scale,
         confidence:forward.min(reverse),..Match::default()};
     for k in 0..3 {
         let (target,tv)=left.moments(u,v,k);
@@ -134,13 +166,22 @@ pub unsafe extern "C" fn ec_render(pixels:*mut f32,width:usize,height:usize,para
  if width%2!=0 || w<7 || height<5{return 0;}
  let frame=std::slice::from_raw_parts_mut(pixels.cast::<Pixel>(),width*height);
  let p=std::slice::from_raw_parts(params,count);
+ let vertical=p.get(11).copied().unwrap_or(0.) as f32*0.01;
+ let density=p.get(12).copied().unwrap_or(0.) as usize;
+ let protection=p.get(13).copied().unwrap_or(0.) as f32*0.01;
+ if p[7]<=0. || p[8]<=0. || (p[10]==0. && p[0]==0. && p[1]==0. && vertical==0.) {
+     return 0;
+ }
+ let strength=p[0] as f32*0.01;
+ let detail=p[1] as f32*0.01;
  let scale=w.div_ceil(400);
  let left=Eye::reduce(frame,w,height,0,scale);
  let right=Eye::reduce(frame,w,height,w,scale);
  if left.width<7 || left.height<5{return 0;}
  let rx=(left.width as f64*p[2]/100.).ceil() as usize;
  let ry=(p[3]/scale as f64).ceil() as usize;
- let step=5;
+ let step=match density {1=>3,2=>2,_=>5};
+ let mut shifts=if vertical>0. && p[10]==0. {vec![0_f32;w*height]} else {Vec::new()};
  let cols=left.width.div_ceil(step)+1;
  let rows=left.height.div_ceil(step)+1;
  let mut grid=Vec::with_capacity(rows*cols);
@@ -165,15 +206,27 @@ pub unsafe extern "C" fn ec_render(pixels:*mut f32,width:usize,height:usize,para
  for (offset,factor) in [(0,(1.-a)*(1.-b)),(1,a*(1.-b)),(cols,(1.-a)*b),(cols+1,a*b)] {
  let m=grid[base+offset];
  if m.confidence<=0. || m.confidence*100.<p[4] as f32 {continue;}
- let u=x as isize+m.dx as isize;let v=y as isize+m.dy as isize;
+ let u=x as isize+m.dx.round() as isize;let v=y as isize+m.dy.round() as isize;
  if u<0||v<0||u>=w as isize||v>=height as isize{continue;}
  let reference=frame[v as usize*width+u as usize];
  if reference[3]<=0.{continue;}
- let amount=factor*m.confidence;
+ let mut amount=factor*m.confidence;
+ if protection>0. {
+     let peak=|p:Pixel| p[0].max(p[1]).max(p[2])/p[3];
+     let l=peak(reference);
+     let r=peak(original);
+     let highlight=((l.max(r)-0.7)*4.).clamp(0.,1.);
+     amount*=1.-protection*highlight*((l-r).abs()*3.).clamp(0.,1.);
+ }
+ if !shifts.is_empty() {shifts[y*w+x]+=mask*vertical*amount*m.dy;}
  weight+=amount;disparity+=amount*m.dx;
  for k in 0..3 {
- let adjusted=original[k]+p[0] as f32*0.01*(original[k]*(m.gain[k]-1.)+alpha*m.offset[k]);
- let target=adjusted+p[1] as f32*0.01*(reference[k]*alpha/reference[3]-adjusted);
+ let adjusted=original[k]+strength*(original[k]*(m.gain[k]-1.)+alpha*m.offset[k]);
+ let target=if detail>0. {
+     adjusted+detail*(reference[k]*alpha/reference[3]-adjusted)
+ } else {
+     adjusted
+ };
  delta[k]+=amount*(target-original[k]);
  }
  }
@@ -187,5 +240,23 @@ pub unsafe extern "C" fn ec_render(pixels:*mut f32,width:usize,height:usize,para
  frame[index][k]=original[k]+mask*(output-original[k]);
  }
  }}
+ // Inverse vertical warp of the corrected right eye. Read a whole column
+ // before writing it so that output never depends on traversal direction.
+ if !shifts.is_empty() {
+     let mut column=vec![[0.;4];height];
+     for x in 0..w {
+         for y in 0..height {column[y]=frame[y*width+w+x];}
+         for y in 0..height {
+             let shift=shifts[y*w+x];
+             if shift==0. {continue;}
+             let source=(y as f32-shift).clamp(0.,(height-1) as f32);
+             let top=source as usize;
+             let bottom=(top+1).min(height-1);
+             for k in 0..4 {
+                 frame[y*width+w+x][k]=column[top][k]+source.fract()*(column[bottom][k]-column[top][k]);
+             }
+         }
+     }
+ }
  0
 }

@@ -1,4 +1,7 @@
 {
+	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "精细分析在原始图像中以亚像素精度校准匹配点。",
+	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "对应点搜索、进化式对齐和颜色匹配由 Rust/WASM 执行，必要时自动切换到 JSX。",
+	"Edit stereo keyframes, switch preview layouts and explore the corrected CHD demo.<context=\"release info\"/>": "编辑立体关键帧、切换预览模式并查看校正后的 CHD 示例。",
 	"Commit pending changes and switch to main before pushing.<context=\"Git push\"/>": "推送前请提交更改并切换到 main。",
 	"Check the GitHub address of origin.<context=\"Git push\"/>": "请检查 origin 的 GitHub 地址。",
 	"Commit all project changes locally.<context=\"Git task\"/>": "在本地提交所有项目更改。",
@@ -19,6 +22,7 @@
 	"Build EffectCraft plug-in<context=\"µDisplayName\"/>": "编译 EffectCraft 插件",
 	"Run stereo preview<context=\"µDisplayName\"/>": "启动立体预览",
 	"Show release history<context=\"µDisplayName\"/>": "查看版本历史",
+	"Info<context=\"µGroup\"/>": "信息",
 	"Documentation<context=\"µGroup\"/>": "文档",
 	"Development<context=\"µGroup\"/>": "开发",
 	"Fine-tune individual controls in the experimental panel and limit keyframe edits to the timeline work area.<context=\"release info\"/>": "在实验面板中微调各项参数，仅编辑时间线工作区内的关键帧。",

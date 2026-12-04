@@ -10,7 +10,9 @@
 
 ![CHD stereo preview, left and right views](docs/chd-preview.webp)
 
-[Download the EffectCraft project](examples/CHD/CHD.ecproj) · EffectCraft 0.24.1
+[Download the automatically aligned EffectCraft project](examples/CHD/CHD-Auto.ecproj) · EffectCraft 0.24.1
+
+The same project includes **CHD Original SBS** and **CHD Top-and-Bottom Full**. The two-stage alignment reduced mean vertical error from 1.826 to 1.719 source pixels across 515 independently matched pairs in this clip. [Reproduce the measurement](tools/check_alignment.py).
 
 **CHD Anaglyph** · Red (L) / Cyan (R) · CHD Stereo and CHD Overlay 50% are also available.
 
@@ -22,6 +24,8 @@
 
 ## English
 
+Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.
+
 **In development.** ECS3D is experimental. Features and project compatibility may change. Test with a copy of your project.
 
 µGulp · **Install or update ECS3D** (`setup`) · **Open demo in EffectCraft** (`openDemo`)
@@ -29,6 +33,10 @@
 Panel 4 estimates convergence, RGB contrast and brightness in one pass. Use the Convergence tab for depth limits, subject selection and optional floating windows. Process each shot separately.
 
 Run `npx gulp installPanel` on Windows and reopen ECS3D from Window. The CHD demo uses native controls. Manual adjustment needs no analysis file. Live mode writes a keyframe as you drag. If available, use the ≡ panel menu → **Move Panel to New Window** for a second monitor.
+
+[Automatically aligned demo · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+Open CHD Anaglyph → ECS3D Controls → Effects to edit the 72 keyframes. Use the panel to jump between stereo adjustments.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Open the demo. Edit Right in CHD Stereo and check alignment in CHD Overlay 50% / CHD Anaglyph. Keep both MP4 files beside the project. The progress bar shows completion and estimated time remaining. Cancel discards pending results. Each sample runs matching, outlier rejection and evolutionary alignment before writing native keyframes.
 
@@ -92,6 +100,8 @@ Review changes with `gitStatus`. `gitCommit` commits all changes using optional 
 
 ## Deutsch
 
+Punktsuche, evolutionäre Justage und Farbabgleich laufen in Rust/WASM. Bei Bedarf übernimmt automatisch JSX.
+
 **In Entwicklung.** ECS3D ist noch experimentell. Funktionen und Projektkompatibilität können sich ändern. Bitte mit einer Projektkopie testen.
 
 µGulp · **ECS3D einrichten / aktualisieren** (`setup`) · **Demo in EffectCraft öffnen** (`openDemo`)
@@ -99,6 +109,10 @@ Review changes with `gitStatus`. `gitCommit` commits all changes using optional 
 Panel 4 berechnet Konvergenz, RGB-Kontrast und Helligkeit in einem Durchlauf. Unter Konvergenz stehen Tiefenbudget, Motivwahl und Floating Window zur Verfügung. Jede Einstellung separat analysieren.
 
 Für die CHD-Demo in µGulp **ECS3D-Panel installieren oder aktualisieren** ausführen und das Panel über Window neu öffnen. Die Demo verwendet native Regler. Für manuelle Korrekturen ist keine Analysedatei erforderlich. Die Live-Justage setzt beim Ziehen einen Keyframe. Für einen zweiten Monitor im Menü ≡ den Eintrag **Move Panel to New Window** wählen, sofern er für das Panel verfügbar ist.
+
+[Automatisch justierte Demo · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+Öffne CHD Anaglyph → ECS3D Controls → Effects, um die 72 Keyframes zu bearbeiten. Im Panel springst du vor und zurück zwischen den Justagepunkten.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Öffne das Beispielprojekt. Bearbeite in CHD Stereo die Ebene Right und prüfe die Justage in CHD Overlay 50% / CHD Anaglyph. Beide MP4-Dateien gehören neben die Projektdatei. Der Fortschrittsbalken und die geschätzte Restzeit zeigen den Stand. Abbrechen verwirft die laufende Messung. Die Analyse sucht Punktpaare, entfernt Ausreißer und optimiert die Geometrie evolutionär, bevor sie native Keyframes setzt.
 
@@ -167,11 +181,17 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ## Español
 
+La búsqueda de puntos, el ajuste evolutivo y la igualación del color se ejecutan en Rust/WASM con retorno automático a JSX.
+
 **En desarrollo.** ECS3D es experimental. Las funciones y la compatibilidad pueden cambiar. Utiliza una copia del proyecto.
 
 µGulp · **Instalar o actualizar ECS3D** (`setup`) · **Abrir la demo en EffectCraft** (`openDemo`)
 
 El panel 4 calcula convergencia, contraste RGB y brillo en una pasada. Permite elegir límites de profundidad, motivo y ventana flotante. Analiza cada plano por separado.
+
+[Demo ajustada automáticamente · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+Edita los 72 fotogramas clave en CHD Anaglyph → ECS3D Controls → Effects. Usa el panel para saltar entre ajustes.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Abre el proyecto. Ajusta Right en CHD Stereo y comprueba el resultado en CHD Overlay 50% / CHD Anaglyph. Mantén ambos MP4 junto al proyecto. El panel muestra el progreso y el tiempo restante estimado. Puedes cancelar antes de guardar las claves. Cada medición empareja puntos, descarta valores atípicos y optimiza la geometría mediante evolución antes de crear los fotogramas clave.
 
@@ -235,11 +255,17 @@ Revisa con `gitStatus`. `gitCommit` confirma todo con el mensaje opcional `ECS3D
 
 ## Français
 
+La recherche de correspondances, l’alignement évolutif et la correction colorimétrique utilisent Rust/WASM avec repli automatique sur JSX.
+
 **En développement.** ECS3D est expérimental. Les fonctions et la compatibilité peuvent évoluer. Testez sur une copie du projet.
 
 µGulp · **Installer ou mettre à jour ECS3D** (`setup`) · **Ouvrir la démo dans EffectCraft** (`openDemo`)
 
 Le panneau 4 calcule la convergence, le contraste RVB et la luminosité en une passe. Réglez la profondeur, le sujet et la fenêtre flottante pour chaque plan.
+
+[Démo avec alignement automatique · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+Modifiez les 72 images clés dans CHD Anaglyph → ECS3D Controls → Effects. Le panneau permet de passer d’un réglage à l’autre.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Ouvrez le projet. Ajustez Right dans CHD Stereo et vérifiez le résultat dans CHD Overlay 50% / CHD Anaglyph. Gardez les deux MP4 avec le projet. Le panneau affiche la progression et le temps restant estimé. Vous pouvez annuler avant l’écriture des clés. Chaque mesure associe les points, écarte les valeurs aberrantes et optimise la géométrie par évolution avant de créer les images clés.
 
@@ -303,11 +329,17 @@ Vérifiez avec `gitStatus`. `gitCommit` valide tout avec le message facultatif `
 
 ## 日本語
 
+対応点探索、進化的な位置合わせ、色合わせを Rust/WASM で実行し、必要に応じて JSX に自動で切り替えます。
+
 **開発中です。** ECS3D は試験版です。機能や互換性が変わる場合があります。プロジェクトのコピーでお試しください。
 
 µGulp · **ECS3D をセットアップまたは更新** (`setup`) · **EffectCraft でデモを開く** (`openDemo`)
 
 パネル4では輻輳、RGBコントラスト、明るさを一括調整できます。奥行き範囲、被写体、フローティングウィンドウを指定し、カットごとに解析してください。
+
+[自動調整済みデモ · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+CHD Anaglyph → ECS3D Controls → Effects で72個のキーフレームを編集できます。パネルで前後の調整点に移動できます。
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · サンプルを開き、CHD Stereo の Right を調整して CHD Overlay 50% / CHD Anaglyph で確認します。両方の MP4 をプロジェクトと同じフォルダーに置きます。 進捗と残り時間の目安を表示します。キーの書き込み前に中止できます。各時点で対応点を検出し、外れ値を除いて進化的に位置合わせを最適化し、キーフレームを書き込みます。
 
@@ -371,11 +403,17 @@ npx gulp preview
 
 ## 한국어
 
+대응점 검색, 진화 알고리즘 정렬, 색상 일치를 Rust/WASM으로 처리하며 필요하면 JSX로 자동 전환합니다.
+
 **개발 중입니다.** ECS3D는 실험 버전입니다. 기능과 호환성이 변경될 수 있으므로 프로젝트 복사본으로 테스트하세요.
 
 µGulp · **ECS3D 설치 또는 업데이트** (`setup`) · **EffectCraft에서 데모 열기** (`openDemo`)
 
 패널 4는 수렴, RGB 대비와 밝기를 함께 계산합니다. 깊이 범위, 피사체와 플로팅 윈도우를 설정하고 장면별로 분석하세요.
+
+[자동 정렬된 데모 · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+CHD Anaglyph → ECS3D Controls → Effects에서 키프레임 72개를 편집할 수 있습니다. 패널에서 이전 또는 다음 조정 지점으로 이동하세요.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · 예제를 열고 CHD Stereo의 Right를 조정한 뒤 CHD Overlay 50% / CHD Anaglyph에서 확인합니다. 두 MP4를 프로젝트와 같은 폴더에 둡니다. 진행률과 예상 남은 시간이 표시됩니다. 키를 기록하기 전에 취소할 수 있습니다. 각 시점에서 대응점을 찾고 이상치를 제거한 뒤 진화 알고리즘으로 정렬을 최적화하고 키프레임을 기록합니다.
 
@@ -439,11 +477,17 @@ npx gulp preview
 
 ## Русский
 
+Поиск соответствий, эволюционное выравнивание и согласование цвета выполняются в Rust/WASM с автоматическим переходом на JSX.
+
 **В разработке.** ECS3D пока экспериментальный. Функции и совместимость могут измениться. Используйте копию проекта.
 
 µGulp · **Установить или обновить ECS3D** (`setup`) · **Открыть демо в EffectCraft** (`openDemo`)
 
 Панель 4 рассчитывает конвергенцию, контраст RGB и яркость за один проход. Выберите диапазон глубины, объект и плавающее окно. Анализируйте каждый план отдельно.
+
+[Демо с автоматическим выравниванием · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+Откройте CHD Anaglyph → ECS3D Controls → Effects для редактирования 72 ключевых кадров. Переходите между точками настройки с помощью панели.
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Откройте проект. Настройте слой Right в CHD Stereo и проверьте результат в CHD Overlay 50% / CHD Anaglyph. Оба MP4 должны лежать рядом с проектом. Панель показывает ход работы и оценку оставшегося времени. До записи ключей анализ можно отменить. Для каждого момента панель находит пары точек, исключает выбросы и оптимизирует геометрию эволюционным алгоритмом перед записью ключей.
 
@@ -507,11 +551,17 @@ npx gulp preview
 
 ## 简体中文
 
+对应点搜索、进化式对齐和颜色匹配由 Rust/WASM 执行，必要时自动切换到 JSX。
+
 **开发中。** ECS3D 仍处于实验阶段，功能和兼容性可能发生变化。请使用项目副本测试。
 
 µGulp · **安装或更新 ECS3D** (`setup`) · **在 EffectCraft 中打开演示** (`openDemo`)
 
 面板 4 可同时计算会聚、RGB 对比度和亮度。可设置深度范围、主体和浮动窗口。请逐个镜头分析。
+
+[自动校准演示 · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
+
+在 CHD Anaglyph → ECS3D Controls → Effects 中编辑 72 个关键帧。通过面板可跳转到上一个或下一个调整点。
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · 打开示例，在 CHD Stereo 中调整 Right 图层，在 CHD Overlay 50% / CHD Anaglyph 中检查结果。两个 MP4 文件须与项目放在同一目录。 面板显示进度和预计剩余时间。写入关键帧前可以取消。每个采样点都会匹配特征点、剔除异常值并通过进化算法优化几何校正，然后写入关键帧。
 

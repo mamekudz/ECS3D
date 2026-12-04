@@ -3,7 +3,7 @@
     "id": "de.dongleware.ecs3d.local",
     "name": "ECS3D Local Match",
     "category": "ECS3D",
-    "version": "0.1.0-beta",
+    "version": "0.2.0-beta",
     "author": "Meinolf Amekudzi",
     "params": [
         {
@@ -107,6 +107,31 @@
                 "Correction"
             ],
             "default": 0
+        },
+        {
+            "id": "verticalCorrection",
+            "name": "Local vertical alignment (%)",
+            "type": "slider",
+            "default": 0,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "density",
+            "name": "Flow density",
+            "type": "popup",
+            "options": ["Standard", "Fine", "Dense"],
+            "default": 0
+        },
+        {
+            "id": "highlightProtection",
+            "name": "Protect unmatched highlights (%)",
+            "type": "slider",
+            "default": 0,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
         }
     ]
 }

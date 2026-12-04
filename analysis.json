@@ -1,0 +1,136 @@
+{
+    "api": 1,
+    "id": "de.dongleware.ecs3d.analysis",
+    "name": "ECS3D Analysis",
+    "category": "ECS3D",
+    "version": "0.2.0-beta",
+    "author": "Meinolf Amekudzi",
+    "params": [
+        {
+            "id": "p0",
+            "name": "Fine",
+            "type": "slider",
+            "default": 1,
+            "min": 0,
+            "max": 1,
+            "decimals": 0
+        },
+        {
+            "id": "p1",
+            "name": "Editable",
+            "type": "slider",
+            "default": 4095,
+            "min": 0,
+            "max": 4095,
+            "decimals": 0
+        },
+        {
+            "id": "p2",
+            "name": "Rotation",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p3",
+            "name": "Height",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p4",
+            "name": "Scale",
+            "type": "slider",
+            "default": 1,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p5",
+            "name": "Perspective X",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p6",
+            "name": "Perspective Y",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p7",
+            "name": "Convergence",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p8",
+            "name": "Red gain",
+            "type": "slider",
+            "default": 1,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p9",
+            "name": "Green gain",
+            "type": "slider",
+            "default": 1,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p10",
+            "name": "Blue gain",
+            "type": "slider",
+            "default": 1,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p11",
+            "name": "Red offset",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p12",
+            "name": "Green offset",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        },
+        {
+            "id": "p13",
+            "name": "Blue offset",
+            "type": "slider",
+            "default": 0,
+            "min": -100000,
+            "max": 100000,
+            "decimals": 6
+        }
+    ]
+}
