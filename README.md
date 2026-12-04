@@ -1,12 +1,16 @@
 # ECS3D for EffectCraft
 
-<img src="docs/s3d_logo.png" width="128" alt="S3D"> <a href="https://microgulp.dev/"><img src="docs/microgulp-ready.png" width="160" alt="µGulp ready"></a>
+<img src="docs/s3d_logo.png" width="128" alt="S3D">
+
+<a href="https://microgulp.dev/"><img src="docs/microgulp-ready.png" width="100" alt="µGulp ready"></a>
 
 **Demo scene from *Bunker of the Dead***
 
 ![CHD stereo preview, left and right views](docs/chd-preview.webp)
 
 [Download the EffectCraft project](examples/CHD/CHD.ecproj) · EffectCraft 0.24.1
+
+**CHD Anaglyph** · Red (L) / Cyan (R) · CHD Stereo and CHD Overlay 50% are also available.
 
 **CHD · 1448 × 540 · 24 fps · 20.08 s · 3.96 MB** — [Download left MP4](examples/CHD/left.mp4) · [Download right MP4](examples/CHD/right.mp4)
 
@@ -16,7 +20,9 @@
 
 ## English
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · Open the demo. Edit Right in CHD Stereo and check alignment in CHD Overlay 50%. Keep both MP4 files beside the project.
+Run `npx gulp installPanel` on Windows and reopen ECS3D from Window. The CHD demo uses native controls. Manual adjustment needs no analysis file. Live mode writes a keyframe as you drag. If available, use the ≡ panel menu → **Move Panel to New Window** for a second monitor.
+
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Open the demo. Edit Right in CHD Stereo and check alignment in CHD Overlay 50% / CHD Anaglyph. Keep both MP4 files beside the project. The progress bar shows completion and estimated time remaining. Cancel discards pending results. Each sample runs matching, outlier rejection and evolutionary alignment before writing native keyframes.
 
 ### Stereo video editing for EffectCraft
 
@@ -24,7 +30,7 @@
 
 ECS3D brings **AES3D** to EffectCraft. The original Adobe After Effects scripts were used for stereoscopic post-production on *Bunker of the Dead*. The included CHD stereo pair comes from a scene in the film.
 
-The experimental panel edits keyframes. The Python prototype still performs image analysis separately.
+In **Analyse**, set the interval (default 5 seconds) and click **Arbeitsbereich analysieren und Keyframes setzen**. Save the project to retain the latest measurements and native keys. Python is optional.
 
 ### Prepare the clips
 
@@ -78,7 +84,9 @@ Review changes with `gitStatus`. `gitCommit` commits all changes using optional 
 
 ## Deutsch
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · Öffne das Beispielprojekt. Bearbeite in CHD Stereo die Ebene Right und prüfe die Justage in CHD Overlay 50%. Beide MP4-Dateien gehören neben die Projektdatei.
+Für die CHD-Demo in µGulp **ECS3D-Panel installieren oder aktualisieren** ausführen und das Panel über Window neu öffnen. Die Demo verwendet native Regler. Für manuelle Korrekturen ist keine Analysedatei erforderlich. Die Live-Justage setzt beim Ziehen einen Keyframe. Für einen zweiten Monitor im Menü ≡ den Eintrag **Move Panel to New Window** wählen, sofern er für das Panel verfügbar ist.
+
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Öffne das Beispielprojekt. Bearbeite in CHD Stereo die Ebene Right und prüfe die Justage in CHD Overlay 50% / CHD Anaglyph. Beide MP4-Dateien gehören neben die Projektdatei. Der Fortschrittsbalken und die geschätzte Restzeit zeigen den Stand. Abbrechen verwirft die laufende Messung. Die Analyse sucht Punktpaare, entfernt Ausreißer und optimiert die Geometrie evolutionär, bevor sie native Keyframes setzt.
 
 ECS3D ist die Neuauflage von **AES3D** für EffectCraft. Die ursprünglichen Skripte für Adobe After Effects kamen bei der stereoskopischen Postproduktion von *Bunker of the Dead* zum Einsatz. Das mitgelieferte CHD-Stereopaar zeigt eine Szene aus diesem Film.
 
@@ -118,7 +126,7 @@ Links ist die Referenz und steht zuerst bzw. oben. sbs und tb erhalten die Einze
 
 Ohne Zeitvorgabe gilt eine gemeinsame Lösung aus bis zu neun Bildern. Mit `--auto` alle fünf Sekunden analysieren, mit `--auto 2` alle zwei Sekunden. Anfang und Ende sind eingeschlossen. Alternativ `--points 0,4.5,6,12` für individuelle Zeiten. Vor dem ersten und nach dem letzten Punkt gilt der jeweilige Randwert. Schnitte separat bearbeiten. Jeder Zeitpunkt braucht ausreichend SIFT-Paare. Bei unzuverlässiger Messung stoppt die Analyse. Geometrie und optionale Farbwerte werden linear interpoliert. Mit --dx 12 verschiebt man rechts zusätzlich zwölf Pixel nach rechts.
 
-Experimenteller Effekt für das rechte Auge. Mit Rust und installiertem Target wasm32-unknown-unknown über `gulp plugin` bauen. ECS3D.wasm in EffectCraft als Effekt laden. ECS3D Align auf die unveränderte rechte Originalebene anwenden, diese auswählen und die erzeugte Datei stereo.keys.jsx ausführen. Eine frische Effektinstanz und ungetrimmtes Material bei Originalgeschwindigkeit verwenden. Das Skript setzt Schlüssel ab Ebenenbeginn. Vorhandene Schlüssel können überschrieben werden. Build und Import sind ungeprüft. Die Punktanalyse läuft derzeit im Python-Prototyp.
+Experimenteller Effekt für das rechte Auge. Mit Rust und installiertem Target wasm32-unknown-unknown über `gulp plugin` bauen. ECS3D.wasm in EffectCraft als Effekt laden. ECS3D Align auf die unveränderte rechte Originalebene anwenden, diese auswählen und die erzeugte Datei stereo.keys.jsx ausführen. Eine frische Effektinstanz und ungetrimmtes Material bei Originalgeschwindigkeit verwenden. Das Skript setzt Schlüssel ab Ebenenbeginn. Vorhandene Schlüssel können überschrieben werden. Build und Import sind ungeprüft. Die direkte Panelanalyse ist auch ohne Python verfügbar.
 
 Die Ausgabe endet mit dem kürzeren Clip. MPEG-4-Vorschau ohne Ton, 8 Bit, mögliche schwarze Ränder und Farbverluste bei verschachtelter Ausgabe. Keine Objektivkorrektur. Abhängigkeiten unterliegen eigenen Lizenzen.
 
@@ -129,11 +137,11 @@ ECS3D.jsx über File → Scripts → Install Script UI Panel installieren und un
 
 1. In der Timeline den Arbeitsbereich setzen. Das Panel liest ihn beim Anwenden erneut. Alternativ eigene Grenzen in Kompositionssekunden eingeben oder den gesamten verfügbaren Bereich wählen. Das Ende ist exklusiv.
 2. Abspielkopf positionieren und Werte lesen. Die Regler stehen mittig auf den eingelesenen Werten. Für größere Änderungen eine Zahl eingeben. Nach einem Wechsel der Zeit oder Ebene erneut lesen.
-3. Nur die gewünschten Parameter markieren und den Justagepunkt setzen. Die Regler ändern zunächst die Eingabefelder. Erst der Knopf schreibt Schlüssel. Bei Einzelbildkorrektur bleiben beide Nachbarbilder erhalten.
-4. Für automatische Werte die erzeugte .ecs3d.json laden. Vorhandene Schlüssel bleiben standardmäßig geschützt. Ersetzen löscht die Schlüssel der markierten Parameter innerhalb der Auswahl und übernimmt die Analyse. Manuelle Justagepunkte können am Abspielkopf gezielt überschrieben werden.
+3. Nur die gewünschten Parameter markieren und den Justagepunkt setzen. Bei deaktivierter Live-Justage schreibt erst der Knopf die Schlüssel. Bei Einzelbildkorrektur bleiben beide Nachbarbilder erhalten.
+4. Unter **Analyse** das Intervall in Sekunden einstellen (Standard 5) und **Arbeitsbereich analysieren und Keyframes setzen** anklicken. Das Projekt speichern. Die letzte Messreihe steht im Kommentar der rechten Ebene und lässt sich erneut anwenden. Der JSON-Import ist optional. Vorhandene Schlüssel bleiben standardmäßig geschützt. Ersetzen löscht die Schlüssel der markierten Parameter innerhalb der Auswahl und übernimmt die Analyse. Manuelle Justagepunkte können am Abspielkopf gezielt überschrieben werden.
 5. Randstützpunkte sichern die Werte außerhalb der Auswahl bildgenau. Nur lineare Kurven ohne Expressions werden unterstützt. Eine Änderung lässt sich als Gruppe rückgängig machen.
 
-Die Bildanalyse läuft noch separat. Beispiel für Sekunde 10 bis vor Sekunde 20 der Quelldateien mit zwei Sekunden Abstand und Farbanalyse:
+Optionaler Python-Import. Beispiel für Sekunde 10 bis vor Sekunde 20 der Quelldateien mit zwei Sekunden Abstand und Farbanalyse:
 
 ```powershell
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 ausschnitt.mp4 --range 10 20 --auto 2 --color
@@ -145,7 +153,7 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ## Español
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · Abre el proyecto. Ajusta Right en CHD Stereo y comprueba el resultado en CHD Overlay 50%. Mantén ambos MP4 junto al proyecto.
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Abre el proyecto. Ajusta Right en CHD Stereo y comprueba el resultado en CHD Overlay 50% / CHD Anaglyph. Mantén ambos MP4 junto al proyecto. El panel muestra el progreso y el tiempo restante estimado. Puedes cancelar antes de guardar las claves. Cada medición empareja puntos, descarta valores atípicos y optimiza la geometría mediante evolución antes de crear los fotogramas clave.
 
 ### Edición de vídeo estereoscópico en EffectCraft
 
@@ -153,7 +161,7 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ECS3D es la nueva versión de **AES3D** para EffectCraft. Los scripts originales de Adobe After Effects se utilizaron en la posproducción estereoscópica de *Bunker of the Dead*. El par estéreo CHD incluido corresponde a una escena de la película.
 
-El panel experimental edita fotogramas clave. El prototipo Python analiza las imágenes por separado.
+En **Analyse**, elige el intervalo (5 segundos por defecto) y pulsa **Arbeitsbereich analysieren und Keyframes setzen**. Guarda el proyecto para conservar la última medición y las claves. Python es opcional.
 
 ### Preparar los vídeos
 
@@ -207,7 +215,7 @@ Revisa con `gitStatus`. `gitCommit` confirma todo con el mensaje opcional `ECS3D
 
 ## Français
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · Ouvrez le projet. Ajustez Right dans CHD Stereo et vérifiez le résultat dans CHD Overlay 50%. Gardez les deux MP4 avec le projet.
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Ouvrez le projet. Ajustez Right dans CHD Stereo et vérifiez le résultat dans CHD Overlay 50% / CHD Anaglyph. Gardez les deux MP4 avec le projet. Le panneau affiche la progression et le temps restant estimé. Vous pouvez annuler avant l’écriture des clés. Chaque mesure associe les points, écarte les valeurs aberrantes et optimise la géométrie par évolution avant de créer les images clés.
 
 ### Montage vidéo stéréoscopique dans EffectCraft
 
@@ -215,7 +223,7 @@ Revisa con `gitStatus`. `gitCommit` confirma todo con el mensaje opcional `ECS3D
 
 ECS3D est la nouvelle version d’**AES3D** pour EffectCraft. Les scripts originaux pour Adobe After Effects ont servi à la postproduction stéréoscopique de *Bunker of the Dead*. Le couple stéréo CHD fourni est extrait d’une scène du film.
 
-Le panneau expérimental modifie les images clés. Le prototype Python analyse les images séparément.
+Dans **Analyse**, réglez l’intervalle (5 secondes par défaut) et cliquez sur **Arbeitsbereich analysieren und Keyframes setzen**. Enregistrez le projet pour conserver la dernière analyse et les clés. Python est facultatif.
 
 ### Préparer les vidéos
 
@@ -269,7 +277,7 @@ Vérifiez avec `gitStatus`. `gitCommit` valide tout avec le message facultatif `
 
 ## 日本語
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · サンプルを開き、CHD Stereo の Right を調整して CHD Overlay 50% で確認します。両方の MP4 をプロジェクトと同じフォルダーに置きます。
+[CHD.ecproj](examples/CHD/CHD.ecproj) · サンプルを開き、CHD Stereo の Right を調整して CHD Overlay 50% / CHD Anaglyph で確認します。両方の MP4 をプロジェクトと同じフォルダーに置きます。 進捗と残り時間の目安を表示します。キーの書き込み前に中止できます。各時点で対応点を検出し、外れ値を除いて進化的に位置合わせを最適化し、キーフレームを書き込みます。
 
 ### EffectCraft の立体映像編集
 
@@ -277,7 +285,7 @@ Vérifiez avec `gitStatus`. `gitCommit` valide tout avec le message facultatif `
 
 ECS3D は **AES3D** を EffectCraft 向けに刷新したプラグインです。元の Adobe After Effects 用スクリプトは、映画『Bunker of the Dead』の立体映像のポストプロダクションで使われました。付属の CHD 左右映像は、この映画のワンシーンです。
 
-試験版パネルでキーフレームを編集し、画像解析は Python 試作版で別途行います。
+**Analyse** で間隔（初期値5秒）を設定し **Arbeitsbereich analysieren und Keyframes setzen** を押します。プロジェクトを保存すると最新の解析結果とキーが残ります。Python は任意です。
 
 ### 素材の準備
 
@@ -331,7 +339,7 @@ npx gulp preview
 
 ## 한국어
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · 예제를 열고 CHD Stereo의 Right를 조정한 뒤 CHD Overlay 50%에서 확인합니다. 두 MP4를 프로젝트와 같은 폴더에 둡니다.
+[CHD.ecproj](examples/CHD/CHD.ecproj) · 예제를 열고 CHD Stereo의 Right를 조정한 뒤 CHD Overlay 50% / CHD Anaglyph에서 확인합니다. 두 MP4를 프로젝트와 같은 폴더에 둡니다. 진행률과 예상 남은 시간이 표시됩니다. 키를 기록하기 전에 취소할 수 있습니다. 각 시점에서 대응점을 찾고 이상치를 제거한 뒤 진화 알고리즘으로 정렬을 최적화하고 키프레임을 기록합니다.
 
 ### EffectCraft 입체 영상 편집
 
@@ -339,7 +347,7 @@ npx gulp preview
 
 ECS3D는 **AES3D** 를 EffectCraft용으로 새롭게 개발한 플러그인입니다. 원래의 Adobe After Effects 스크립트는 영화 《Bunker of the Dead》의 입체 영상 후반 작업에 사용되었습니다. 함께 제공하는 CHD 좌우 영상은 이 영화의 한 장면입니다.
 
-실험용 패널에서 키프레임을 편집하며 영상 분석은 별도의 Python 시제품에서 수행합니다.
+**Analyse**에서 간격(기본 5초)을 정하고 **Arbeitsbereich analysieren und Keyframes setzen**을 누릅니다. 프로젝트를 저장하면 최근 분석과 키가 유지됩니다. Python은 선택 사항입니다.
 
 ### 영상 준비
 
@@ -393,7 +401,7 @@ npx gulp preview
 
 ## Русский
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · Откройте проект. Настройте слой Right в CHD Stereo и проверьте результат в CHD Overlay 50%. Оба MP4 должны лежать рядом с проектом.
+[CHD.ecproj](examples/CHD/CHD.ecproj) · Откройте проект. Настройте слой Right в CHD Stereo и проверьте результат в CHD Overlay 50% / CHD Anaglyph. Оба MP4 должны лежать рядом с проектом. Панель показывает ход работы и оценку оставшегося времени. До записи ключей анализ можно отменить. Для каждого момента панель находит пары точек, исключает выбросы и оптимизирует геометрию эволюционным алгоритмом перед записью ключей.
 
 ### Монтаж стереовидео в EffectCraft
 
@@ -401,7 +409,7 @@ npx gulp preview
 
 ECS3D — новая версия **AES3D** для EffectCraft. Исходные скрипты Adobe After Effects использовались при стереоскопической постобработке фильма «Bunker of the Dead». Входящая в проект стереопара CHD взята из сцены этого фильма.
 
-Экспериментальная панель редактирует ключевые кадры. Анализ выполняет отдельный прототип на Python.
+В разделе **Analyse** задайте интервал (по умолчанию 5 секунд) и нажмите **Arbeitsbereich analysieren und Keyframes setzen**. Сохраните проект вместе с последним анализом и ключами. Python необязателен.
 
 ### Подготовка
 
@@ -455,7 +463,7 @@ npx gulp preview
 
 ## 简体中文
 
-[CHD.ecproj](examples/CHD/CHD.ecproj) · 打开示例，在 CHD Stereo 中调整 Right 图层，在 CHD Overlay 50% 中检查结果。两个 MP4 文件须与项目放在同一目录。
+[CHD.ecproj](examples/CHD/CHD.ecproj) · 打开示例，在 CHD Stereo 中调整 Right 图层，在 CHD Overlay 50% / CHD Anaglyph 中检查结果。两个 MP4 文件须与项目放在同一目录。 面板显示进度和预计剩余时间。写入关键帧前可以取消。每个采样点都会匹配特征点、剔除异常值并通过进化算法优化几何校正，然后写入关键帧。
 
 ### EffectCraft 立体视频编辑
 
@@ -463,7 +471,7 @@ npx gulp preview
 
 ECS3D 是 **AES3D** 面向 EffectCraft 的全新版本。原版 Adobe After Effects 脚本曾用于电影《Bunker of the Dead》的立体影像后期制作。随附的 CHD 左右眼视频取自该片的一个场景。
 
-实验面板可编辑关键帧，图像分析仍由独立的 Python 原型完成。
+在 **Analyse** 中设置间隔（默认 5 秒），点击 **Arbeitsbereich analysieren und Keyframes setzen**。保存项目即可保留最近一次分析和关键帧。Python 为可选工具。
 
 ### 准备素材
 

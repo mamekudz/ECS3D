@@ -1,9 +1,10 @@
 {
-  "savedBy": "0.24.1",
-  "activeComp": 1,
+  "savedBy": "0.26.0",
+  "activeComp": 101,
   "openComps": [
     1,
-    50
+    50,
+    101
   ],
   "schema": 2,
   "settings": {
@@ -112,7 +113,913 @@
                     "kind": "Plain"
                   },
                   "enabled": true,
-                  "children": []
+                  "children": [
+                    {
+                      "node": "Group",
+                      "uid": 162,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Rotation",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 163,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 164,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Height",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 165,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 166,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Scale",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 167,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 168,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Perspective X",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 169,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 170,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Perspective Y",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 171,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 172,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Convergence",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 173,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 174,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Red gain",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 175,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 176,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Green gain",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 177,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 178,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Blue gain",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 179,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 180,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Red offset",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 181,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 182,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Green offset",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 183,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 184,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Blue offset",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 185,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 186,
+                      "match": "ec.distort.cornerpin",
+                      "name": "Corner Pin",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.distort.cornerpin"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 187,
+                          "match": "ul",
+                          "name": "Upper Left",
+                          "value": {
+                            "t": "Vec2",
+                            "v": [
+                              0.0,
+                              0.0
+                            ]
+                          },
+                          "expr": {
+                            "text": "var x=-724,y=-270,r=effect(\"ECS3D Rotation\")(1)*Math.PI/180,s=effect(\"ECS3D Scale\")(1),d=1+(x*effect(\"ECS3D Perspective X\")(1)+y*effect(\"ECS3D Perspective Y\")(1))/1448;[724+effect(\"ECS3D Convergence\")(1)+s*(x*Math.cos(r)-y*Math.sin(r))/d,270+(s*(x*Math.sin(r)+y*Math.cos(r))+effect(\"ECS3D Height\")(1))/d]",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Point"
+                          },
+                          "spatial": true,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 188,
+                          "match": "ur",
+                          "name": "Upper Right",
+                          "value": {
+                            "t": "Vec2",
+                            "v": [
+                              1448.0,
+                              0.0
+                            ]
+                          },
+                          "expr": {
+                            "text": "var x=724,y=-270,r=effect(\"ECS3D Rotation\")(1)*Math.PI/180,s=effect(\"ECS3D Scale\")(1),d=1+(x*effect(\"ECS3D Perspective X\")(1)+y*effect(\"ECS3D Perspective Y\")(1))/1448;[724+effect(\"ECS3D Convergence\")(1)+s*(x*Math.cos(r)-y*Math.sin(r))/d,270+(s*(x*Math.sin(r)+y*Math.cos(r))+effect(\"ECS3D Height\")(1))/d]",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Point"
+                          },
+                          "spatial": true,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 189,
+                          "match": "ll",
+                          "name": "Lower Left",
+                          "value": {
+                            "t": "Vec2",
+                            "v": [
+                              0.0,
+                              540.0
+                            ]
+                          },
+                          "expr": {
+                            "text": "var x=-724,y=270,r=effect(\"ECS3D Rotation\")(1)*Math.PI/180,s=effect(\"ECS3D Scale\")(1),d=1+(x*effect(\"ECS3D Perspective X\")(1)+y*effect(\"ECS3D Perspective Y\")(1))/1448;[724+effect(\"ECS3D Convergence\")(1)+s*(x*Math.cos(r)-y*Math.sin(r))/d,270+(s*(x*Math.sin(r)+y*Math.cos(r))+effect(\"ECS3D Height\")(1))/d]",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Point"
+                          },
+                          "spatial": true,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 190,
+                          "match": "lr",
+                          "name": "Lower Right",
+                          "value": {
+                            "t": "Vec2",
+                            "v": [
+                              1448.0,
+                              540.0
+                            ]
+                          },
+                          "expr": {
+                            "text": "var x=724,y=270,r=effect(\"ECS3D Rotation\")(1)*Math.PI/180,s=effect(\"ECS3D Scale\")(1),d=1+(x*effect(\"ECS3D Perspective X\")(1)+y*effect(\"ECS3D Perspective Y\")(1))/1448;[724+effect(\"ECS3D Convergence\")(1)+s*(x*Math.cos(r)-y*Math.sin(r))/d,270+(s*(x*Math.sin(r)+y*Math.cos(r))+effect(\"ECS3D Height\")(1))/d]",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Point"
+                          },
+                          "spatial": true,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 191,
+                      "match": "ec.color.channelmixer",
+                      "name": "Channel Mixer",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.color.channelmixer"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 192,
+                          "match": "rr",
+                          "name": "Red-Red",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "expr": {
+                            "text": "effect(\"ECS3D Red gain\")(1)*100",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 193,
+                          "match": "rg",
+                          "name": "Red-Green",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 194,
+                          "match": "rb",
+                          "name": "Red-Blue",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 195,
+                          "match": "rc",
+                          "name": "Red-Const",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "expr": {
+                            "text": "effect(\"ECS3D Red offset\")(1)*100",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 196,
+                          "match": "gr",
+                          "name": "Green-Red",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 197,
+                          "match": "gg",
+                          "name": "Green-Green",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "expr": {
+                            "text": "effect(\"ECS3D Green gain\")(1)*100",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 198,
+                          "match": "gb",
+                          "name": "Green-Blue",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 199,
+                          "match": "gc",
+                          "name": "Green-Const",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "expr": {
+                            "text": "effect(\"ECS3D Green offset\")(1)*100",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 200,
+                          "match": "br",
+                          "name": "Blue-Red",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 201,
+                          "match": "bg",
+                          "name": "Blue-Green",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 202,
+                          "match": "bb",
+                          "name": "Blue-Blue",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "expr": {
+                            "text": "effect(\"ECS3D Blue gain\")(1)*100",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 203,
+                          "match": "bc",
+                          "name": "Blue-Const",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "expr": {
+                            "text": "effect(\"ECS3D Blue offset\")(1)*100",
+                            "enabled": true
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -200.0,
+                            "max": 200.0,
+                            "slider_min": -200.0,
+                            "slider_max": 200.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 204,
+                          "match": "monochrome",
+                          "name": "Monochrome",
+                          "value": {
+                            "t": "Bool",
+                            "v": false
+                          },
+                          "ui": {
+                            "kind": "Checkbox"
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "node": "Group",
@@ -2104,7 +3011,1334 @@
           }
         }
       }
+    },
+    "101": {
+      "id": 101,
+      "name": "CHD Anaglyph",
+      "label": "Sandstone",
+      "comment": "",
+      "parent": null,
+      "kind": {
+        "type": "Comp",
+        "width": 1448,
+        "height": 540,
+        "pixel_aspect": 1.0,
+        "frame_rate": {
+          "num": 24,
+          "den": 1
+        },
+        "duration": 5101488000000,
+        "display_start": 0,
+        "background": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "work_area": [
+          0,
+          5101488000000
+        ],
+        "layers": [
+          {
+            "id": 132,
+            "name": "Right - Cyan",
+            "source": {
+              "type": "Comp",
+              "item": 1
+            },
+            "label": "Sandstone",
+            "comment": "",
+            "start_time": 0,
+            "in_point": 0,
+            "out_point": 5101488000000,
+            "stretch": 100.0,
+            "switches": {
+              "video": true,
+              "audio": true,
+              "solo": false,
+              "locked": false,
+              "shy": false,
+              "collapse": false,
+              "quality": "Best",
+              "sampling": "Bilinear",
+              "effects": true,
+              "frame_blend": "Off",
+              "motion_blur": false,
+              "adjustment": false,
+              "three_d": false,
+              "guide": false
+            },
+            "blend_mode": "Add",
+            "preserve_transparency": false,
+            "track_matte": null,
+            "parent": null,
+            "markers": [],
+            "auto_orient": "Off",
+            "props": {
+              "uid": 133,
+              "match": "layer",
+              "name": "CHD Stereo",
+              "kind": {
+                "kind": "Plain"
+              },
+              "enabled": true,
+              "children": [
+                {
+                  "node": "Group",
+                  "uid": 134,
+                  "match": "masks",
+                  "name": "Masks",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": []
+                },
+                {
+                  "node": "Group",
+                  "uid": 135,
+                  "match": "effects",
+                  "name": "Effects",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Group",
+                      "uid": 157,
+                      "match": "ec.channel.shiftchannels",
+                      "name": "Shift Channels",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.channel.shiftchannels"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 158,
+                          "match": "takeAlphaFrom",
+                          "name": "Take Alpha From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 0
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 159,
+                          "match": "takeRedFrom",
+                          "name": "Take Red From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 9
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 160,
+                          "match": "takeGreenFrom",
+                          "name": "Take Green From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 2
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 161,
+                          "match": "takeBlueFrom",
+                          "name": "Take Blue From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 3
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 144,
+                  "match": "transform",
+                  "name": "Transform",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 136,
+                      "match": "anchor",
+                      "name": "Anchor Point",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          1448.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 137,
+                      "match": "position",
+                      "name": "Position",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          0.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 138,
+                      "match": "scale",
+                      "name": "Scale",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          100.0,
+                          100.0,
+                          100.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 139,
+                      "match": "orientation",
+                      "name": "Orientation",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 140,
+                      "match": "rotationX",
+                      "name": "X Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 141,
+                      "match": "rotationY",
+                      "name": "Y Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 142,
+                      "match": "rotation",
+                      "name": "Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 143,
+                      "match": "opacity",
+                      "name": "Opacity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Slider",
+                        "min": 0.0,
+                        "max": 100.0,
+                        "slider_min": 0.0,
+                        "slider_max": 100.0,
+                        "decimals": 0
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 145,
+                  "match": "materialOptions",
+                  "name": "Material Options",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 146,
+                      "match": "castsShadows",
+                      "name": "Casts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 0
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 147,
+                      "match": "lightTransmission",
+                      "name": "Light Transmission",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 148,
+                      "match": "acceptsShadows",
+                      "name": "Accepts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 1
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 149,
+                      "match": "acceptsLights",
+                      "name": "Accepts Lights",
+                      "value": {
+                        "t": "Bool",
+                        "v": true
+                      },
+                      "ui": {
+                        "kind": "Checkbox"
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 150,
+                      "match": "ambient",
+                      "name": "Ambient",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 151,
+                      "match": "diffuse",
+                      "name": "Diffuse",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 152,
+                      "match": "specularIntensity",
+                      "name": "Specular Intensity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 153,
+                      "match": "specularShininess",
+                      "name": "Specular Shininess",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 5.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 154,
+                      "match": "metal",
+                      "name": "Metal",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 155,
+                  "match": "audio",
+                  "name": "Audio",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 156,
+                      "match": "levels",
+                      "name": "Audio Levels",
+                      "value": {
+                        "t": "Vec2",
+                        "v": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Number"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": 102,
+            "name": "Left - Red",
+            "source": {
+              "type": "Comp",
+              "item": 1
+            },
+            "label": "Sandstone",
+            "comment": "",
+            "start_time": 0,
+            "in_point": 0,
+            "out_point": 5101488000000,
+            "stretch": 100.0,
+            "switches": {
+              "video": true,
+              "audio": true,
+              "solo": false,
+              "locked": false,
+              "shy": false,
+              "collapse": false,
+              "quality": "Best",
+              "sampling": "Bilinear",
+              "effects": true,
+              "frame_blend": "Off",
+              "motion_blur": false,
+              "adjustment": false,
+              "three_d": false,
+              "guide": false
+            },
+            "blend_mode": "Normal",
+            "preserve_transparency": false,
+            "track_matte": null,
+            "parent": null,
+            "markers": [],
+            "auto_orient": "Off",
+            "props": {
+              "uid": 103,
+              "match": "layer",
+              "name": "CHD Stereo",
+              "kind": {
+                "kind": "Plain"
+              },
+              "enabled": true,
+              "children": [
+                {
+                  "node": "Group",
+                  "uid": 104,
+                  "match": "masks",
+                  "name": "Masks",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": []
+                },
+                {
+                  "node": "Group",
+                  "uid": 105,
+                  "match": "effects",
+                  "name": "Effects",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Group",
+                      "uid": 127,
+                      "match": "ec.channel.shiftchannels",
+                      "name": "Shift Channels",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.channel.shiftchannels"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 128,
+                          "match": "takeAlphaFrom",
+                          "name": "Take Alpha From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 0
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 129,
+                          "match": "takeRedFrom",
+                          "name": "Take Red From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 1
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 130,
+                          "match": "takeGreenFrom",
+                          "name": "Take Green From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 9
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 131,
+                          "match": "takeBlueFrom",
+                          "name": "Take Blue From",
+                          "value": {
+                            "t": "Enum",
+                            "v": 9
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Alpha",
+                              "Red",
+                              "Green",
+                              "Blue",
+                              "Luminance",
+                              "Hue",
+                              "Lightness",
+                              "Saturation",
+                              "Full On",
+                              "Full Off",
+                              "Half On"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 114,
+                  "match": "transform",
+                  "name": "Transform",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 106,
+                      "match": "anchor",
+                      "name": "Anchor Point",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          1448.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 107,
+                      "match": "position",
+                      "name": "Position",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          1448.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 108,
+                      "match": "scale",
+                      "name": "Scale",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          100.0,
+                          100.0,
+                          100.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 109,
+                      "match": "orientation",
+                      "name": "Orientation",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 110,
+                      "match": "rotationX",
+                      "name": "X Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 111,
+                      "match": "rotationY",
+                      "name": "Y Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 112,
+                      "match": "rotation",
+                      "name": "Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 113,
+                      "match": "opacity",
+                      "name": "Opacity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Slider",
+                        "min": 0.0,
+                        "max": 100.0,
+                        "slider_min": 0.0,
+                        "slider_max": 100.0,
+                        "decimals": 0
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 115,
+                  "match": "materialOptions",
+                  "name": "Material Options",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 116,
+                      "match": "castsShadows",
+                      "name": "Casts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 0
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 117,
+                      "match": "lightTransmission",
+                      "name": "Light Transmission",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 118,
+                      "match": "acceptsShadows",
+                      "name": "Accepts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 1
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 119,
+                      "match": "acceptsLights",
+                      "name": "Accepts Lights",
+                      "value": {
+                        "t": "Bool",
+                        "v": true
+                      },
+                      "ui": {
+                        "kind": "Checkbox"
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 120,
+                      "match": "ambient",
+                      "name": "Ambient",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 121,
+                      "match": "diffuse",
+                      "name": "Diffuse",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 122,
+                      "match": "specularIntensity",
+                      "name": "Specular Intensity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 123,
+                      "match": "specularShininess",
+                      "name": "Specular Shininess",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 5.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 124,
+                      "match": "metal",
+                      "name": "Metal",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 125,
+                  "match": "audio",
+                  "name": "Audio",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 126,
+                      "match": "levels",
+                      "name": "Audio Levels",
+                      "value": {
+                        "t": "Vec2",
+                        "v": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Number"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "markers": [],
+        "shutter_angle": 180.0,
+        "shutter_phase": -90.0,
+        "motion_blur_samples": 16,
+        "motion_blur_adaptive_limit": 128,
+        "renderer": "Classic3D",
+        "hide_shy": false,
+        "enable_motion_blur": true,
+        "enable_frame_blending": true,
+        "draft_3d": false,
+        "preserve_frame_rate": false,
+        "preserve_resolution": false,
+        "poster_time": 0,
+        "global_light": {
+          "angle": {
+            "uid": 0,
+            "match": "globalLightAngle",
+            "name": "Global Light Angle",
+            "value": {
+              "t": "Scalar",
+              "v": 120.0
+            },
+            "ui": {
+              "kind": "Angle"
+            },
+            "spatial": false,
+            "hold_only": false,
+            "three_d_only": false,
+            "two_d_only": false,
+            "shown_dims": 0,
+            "static_only": false
+          },
+          "altitude": {
+            "uid": 0,
+            "match": "globalLightAltitude",
+            "name": "Global Light Altitude",
+            "value": {
+              "t": "Scalar",
+              "v": 30.0
+            },
+            "ui": {
+              "kind": "Angle"
+            },
+            "spatial": false,
+            "hold_only": false,
+            "three_d_only": false,
+            "two_d_only": false,
+            "shown_dims": 0,
+            "static_only": false
+          }
+        }
+      }
     }
   },
-  "next_id": 101
+  "next_id": 205
 }

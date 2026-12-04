@@ -1,11 +1,14 @@
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
-import { access, mkdir, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { access, copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { homedir, tmpdir } from "node:os";
+import { existsSync } from "node:fs";
 import { InstallStringExtensions, LogAccordion } from "gulp-mu-gulp-api";
 
 InstallStringExtensions();
 export const µProjectTitle = "ECS3D";
+export const µGroups = "collapsed";
 const MANUAL = "docs/manual/de-DE.src.docx";
 const REPOSITORY = "https://github.com/mamekudz/ECS3D.git";
 
@@ -50,7 +53,8 @@ export async function gitPush() {
 }
 
 gitStatus.µGroup = gitCommit.µGroup = gitPush.µGroup = "Git";
-gitStatus.µAutoClose = gitCommit.µAutoClose = gitPush.µAutoClose = false;
+gitStatus.µAutoClose = false;
+gitCommit.µAutoClose = gitPush.µAutoClose = true;
 gitCommit.µDescription = 'Commit all project changes locally.<context="Git task"/>'.i18xRegister();
 gitPush.µDescription = 'Merge remote main and push to GitHub.<context="Git task"/>'.i18xRegister();
 const PYTHON = process.env.ECS3D_PYTHON || "python";
@@ -94,9 +98,61 @@ async function Preview() {
 }
 Preview.µAutoClose = false;
 
+const wasmTarget = "wasm32-unknown-unknown";
+function _RustTool(name) {
+    const home = process.env.CARGO_HOME || path.join(homedir(), ".cargo");
+    const file = path.join(home, "bin", process.platform === "win32" ? name + ".exe" : name);
+    return existsSync(file) ? file : name;
+}
+
+async function _InstallRustup() {
+    const arch = { x64: "x86_64", arm64: "aarch64", ia32: "i686" }[process.arch];
+    if (!arch) throw new Error("Rustup: https://rustup.rs/");
+    const url = "https://static.rust-lang.org/rustup/dist/" + arch + "-pc-windows-msvc/rustup-init.exe";
+    console.log(url);
+    const [binary, checksum] = await Promise.all([fetch(url), fetch(url + ".sha256")]).catch(error => {
+        throw new Error("Rustup: " + (error.cause?.message || error.message) + " (https://rustup.rs/)", { cause: error });
+    });
+    if (!binary.ok || !checksum.ok) throw new Error("Rustup HTTP " + binary.status + " / " + checksum.status);
+    const bytes = Buffer.from(await binary.arrayBuffer());
+    const expected = (await checksum.text()).trim().split(/\s+/)[0];
+    if (createHash("sha256").update(bytes).digest("hex") !== expected) throw new Error("Rustup SHA-256");
+    const folder = await mkdtemp(path.join(tmpdir(), "ecs3d-rust-"));
+    try {
+        const installer = path.join(folder, "rustup-init.exe");
+        await writeFile(installer, bytes);
+        execFileSync(installer, ["-y", "--profile", "minimal", "--default-toolchain", "stable"], { stdio: "inherit" });
+    } finally {
+        await rm(folder, { recursive: true, force: true });
+    }
+}
+
+export async function setupRust() {
+    const probe = spawnSync(_RustTool("rustup"), ["--version"]);
+    if (probe.error?.code === "ENOENT" && process.platform === "win32") await _InstallRustup();
+    else if (probe.error) throw probe.error;
+    execFileSync(_RustTool("rustup"), ["toolchain", "install", "stable", "--profile", "minimal",
+        "--target", wasmTarget], { stdio: "inherit" });
+    _CompileWasm(_RustTool("rustup"), ["run", "stable", "rustc"]);
+}
+
+function _CompileWasm(command, prefix) {
+    const args = ["--edition=2021", "--target=" + wasmTarget, "--crate-type=cdylib",
+        "-O", "align.rs", "-o", "ECS3D.wasm"];
+    execFileSync(command, [...prefix, ...args], { stdio: "inherit" });
+}
+
 async function Plugin() {
-    execFileSync("rustc", ["--edition=2021", "--target=wasm32-unknown-unknown",
-        "--crate-type=cdylib", "-O", "align.rs", "-o", "ECS3D.wasm"], { stdio: "inherit" });
+    for (const [command, prefix] of [[_RustTool("rustc"), []], [_RustTool("rustup"), ["run", "stable", "rustc"]]]) {
+        const probe = spawnSync(command, [...prefix, "--print", "target-libdir", "--target", wasmTarget], { encoding: "utf8" });
+        if (probe.error && probe.error.code !== "ENOENT") throw probe.error;
+        if (probe.status === 0 && existsSync(probe.stdout.trim())) {
+            _CompileWasm(command, prefix);
+            return;
+        }
+    }
+    console.log("ECS3D: Rust + " + wasmTarget + " (setupRust)");
+    await setupRust();
 }
 
 export { Check as check, Check as default, Manual as manual, Plugin as plugin, Preview as preview, Releases as releases };
@@ -167,3 +223,15 @@ Preview.µDisplayName = 'Run stereo preview<context="µDisplayName"/>'.i18xRegis
 Releases.µDisplayName = 'Show release history<context="µDisplayName"/>'.i18xRegister();
 Manual.µGroup = Releases.µGroup = 'Documentation<context="µGroup"/>'.i18xRegister();
 Check.µGroup = Plugin.µGroup = Preview.µGroup = 'Development<context="µGroup"/>'.i18xRegister();
+
+export async function installPanel() {
+    const folder = path.join(process.env.APPDATA, "EffectCraft", "Scripts", "ScriptUI Panels");
+    const destination = path.join(folder, "ECS3D.jsx");
+    await mkdir(folder, { recursive: true });
+    await copyFile(path.join(import.meta.dirname, "ECS3D.jsx"), destination);
+    console.log(destination);
+}
+installPanel.µGroup = Plugin.µGroup;
+setupRust.µGroup = Plugin.µGroup;
+setupRust.µDisplayName = 'Install Rust and build WASM<context="µDisplayName"/>'.i18xRegister();
+installPanel.µDisplayName = 'Install or update ECS3D panel<context="µDisplayName"/>'.i18xRegister();

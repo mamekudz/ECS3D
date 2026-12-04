@@ -25,5 +25,7 @@
 	"Choose individual alignment times or a regular interval and interpolate geometry and color between them.<context=\"release info\"/>": "逐个或按固定间隔设置校准点，并对几何参数和颜色进行插值。",
 	"Align synchronized stereo clips and optionally match color and contrast.<context=\"release info\"/>": "对齐同步的立体视频，可选择匹配颜色和对比度。",
 	"Create a silent preview in seven stereo layouts and an experimental EffectCraft import script.<context=\"release info\"/>": "生成七种立体格式的无声预览和实验性 EffectCraft 导入脚本。",
-	"Open the German user manual from the task list.<context=\"release info\"/>": "从任务列表打开德语手册。"
+	"Open the German user manual from the task list.<context=\"release info\"/>": "从任务列表打开德语手册。",
+	"Install or update ECS3D panel<context=\"µDisplayName\"/>": "安装或更新 ECS3D 面板",
+	"Install Rust and build WASM<context=\"µDisplayName\"/>": "安装 Rust 并编译 WASM"
 }

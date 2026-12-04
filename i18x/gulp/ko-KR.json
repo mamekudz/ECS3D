@@ -25,5 +25,7 @@
 	"Choose individual alignment times or a regular interval and interpolate geometry and color between them.<context=\"release info\"/>": "조정 지점을 개별적으로 또는 일정 간격으로 지정하고 기하와 색상을 보간합니다.",
 	"Align synchronized stereo clips and optionally match color and contrast.<context=\"release info\"/>": "동기화된 스테레오 클립을 정렬하고 필요에 따라 색상과 대비를 맞춥니다.",
 	"Create a silent preview in seven stereo layouts and an experimental EffectCraft import script.<context=\"release info\"/>": "7가지 스테레오 형식의 무음 미리 보기와 실험용 EffectCraft 가져오기 스크립트를 생성합니다.",
-	"Open the German user manual from the task list.<context=\"release info\"/>": "작업 목록에서 독일어 설명서를 엽니다."
+	"Open the German user manual from the task list.<context=\"release info\"/>": "작업 목록에서 독일어 설명서를 엽니다.",
+	"Install or update ECS3D panel<context=\"µDisplayName\"/>": "ECS3D 패널 설치 또는 업데이트",
+	"Install Rust and build WASM<context=\"µDisplayName\"/>": "Rust 설치 및 WASM 빌드"
 }

@@ -25,5 +25,7 @@
 	"Choose individual alignment times or a regular interval and interpolate geometry and color between them.<context=\"release info\"/>": "Расстановка точек вручную или с заданным интервалом и интерполяция геометрии и цвета.",
 	"Align synchronized stereo clips and optionally match color and contrast.<context=\"release info\"/>": "Выравнивание синхронных стереоклипов с возможностью согласовать цвет и контраст.",
 	"Create a silent preview in seven stereo layouts and an experimental EffectCraft import script.<context=\"release info\"/>": "Создание предпросмотра без звука в семи стереоформатах и экспериментального скрипта импорта в EffectCraft.",
-	"Open the German user manual from the task list.<context=\"release info\"/>": "Открытие немецкого руководства из списка задач."
+	"Open the German user manual from the task list.<context=\"release info\"/>": "Открытие немецкого руководства из списка задач.",
+	"Install or update ECS3D panel<context=\"µDisplayName\"/>": "Установить или обновить панель ECS3D",
+	"Install Rust and build WASM<context=\"µDisplayName\"/>": "Установить Rust и собрать WASM"
 }
