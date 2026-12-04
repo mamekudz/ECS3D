@@ -1,4 +1,5 @@
 {
+	"Manage panel translations in eight languages with i18x.<context=\"release info\"/>": "i18x로 패널의 8개 언어 번역을 관리합니다.",
 	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "정밀 분석에서 원본 영상의 대응점을 서브픽셀 단위로 보정합니다.",
 	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "대응점 검색, 진화 알고리즘 정렬, 색상 일치를 Rust/WASM으로 처리하며 필요하면 JSX로 자동 전환합니다.",
 	"Edit stereo keyframes, switch preview layouts and explore the corrected CHD demo.<context=\"release info\"/>": "스테레오 키프레임을 편집하고 미리보기를 전환하며 보정된 CHD 데모를 확인하세요.",

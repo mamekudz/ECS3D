@@ -1142,112 +1142,222 @@ function ProjectAnalysis(layer, data) {
     panel.spacing = 5;
     panel.margins = 8;
     // Embedded catalog keeps the installed ScriptUI panel self-contained.
+    // BEGIN generated i18x
     var locales=["en-US","de-DE","es-ES","fr-FR","ja-JP","ko-KR","ru-RU","zh-CN"];
     var catalog={
-        "Use Rust/WASM analysis<context=\"ECS3D panel\"/>": ["Rust/WASM-Analyse verwenden","Usar análisis Rust/WASM","Analyse Rust/WASM","Rust/WASM 解析を使用","Rust/WASM 분석 사용","Анализ Rust/WASM","使用 Rust/WASM 分析"],
-        "Edit in image<context=\"ECS3D panel\"/>": ["Im Bild bearbeiten","Editar en la imagen","Modifier dans l’image","画像上で編集","영상에서 편집","Править на изображении","在图像中编辑"],
-        "Read image points<context=\"ECS3D panel\"/>": ["Bildpunkte in die Felder übernehmen","Leer puntos de la imagen","Lire les points de l’image","画像上の点を読み込む","영상 좌표 읽기","Считать координаты точек","读取图像坐标"],
-        "Compact view<context=\"ECS3D panel\"/>": ["Kompaktansicht","Vista compacta","Vue compacte","コンパクト表示","간단히 보기","Компактный вид","紧凑视图"],
-        "Composition range<context=\"ECS3D panel\"/>": ["Zeitbereich der Komposition","Rango de composición","Plage de composition","コンポジション範囲","컴포지션 범위","Диапазон композиции","合成范围"],
-        "Work area<context=\"ECS3D panel\"/>": ["Arbeitsbereich","Área de trabajo","Zone de travail","作業領域","작업 영역","Рабочая область","工作区"],
-        "Custom seconds<context=\"ECS3D panel\"/>": ["Eigene Sekunden","Segundos personalizados","Secondes définies","秒数を指定","초 단위 지정","Задать секунды","自定义秒数"],
-        "Entire analysis<context=\"ECS3D panel\"/>": ["Gesamte Analyse","Análisis completo","Analyse entière","解析全体","전체 분석","Весь анализ","全部分析"],
-        "From<context=\"ECS3D panel\"/>": ["Von","Desde","De","開始","시작","От","起点"],
-        "End (exclusive)<context=\"ECS3D panel\"/>": ["Bis (exkl.)","Fin (excl.)","Fin (exclue)","終了（含まず）","끝(제외)","До (искл.)","终点（不含）"],
-        "Adaptive preview<context=\"ECS3D panel\"/>": ["Adaptive Vorschau","Vista adaptativa","Aperçu adaptatif","自動解像度","적응형 미리보기","Адаптивный просмотр","自适应预览"],
-        "Set up right layer<context=\"ECS3D panel\"/>": ["Rechte Ebene einrichten","Preparar capa derecha","Configurer le calque droit","右レイヤーを設定","오른쪽 레이어 설정","Настроить правый слой","设置右图层"],
-        "Read at playhead<context=\"ECS3D panel\"/>": ["Werte am Abspielkopf lesen","Leer en el cabezal","Lire à la tête de lecture","現在値を取得","현재 값 읽기","Считать текущие значения","读取当前位置"],
-        "Red/cyan anaglyph<context=\"ECS3D panel\"/>": ["Anaglyph Rot/Cyan","Anaglifo rojo/cian","Anaglyphe rouge/cyan","赤・シアン","적청 입체","Красный/циан","红青立体"],
-        "Overlay<context=\"ECS3D panel\"/>": ["Überlagerung","Superposición","Superposition","重ね合わせ","겹치기","Наложение","叠加"],
-        "Difference<context=\"ECS3D panel\"/>": ["Differenz","Diferencia","Différence","差分","차이","Разность","差值"],
-        "Left<context=\"ECS3D panel\"/>": ["Links","Izquierda","Gauche","左","왼쪽","Левый","左"],
-        "Right<context=\"ECS3D panel\"/>": ["Rechts","Derecha","Droite","右","오른쪽","Правый","右"],
-        "Rows<context=\"ECS3D panel\"/>": ["Zeilenweise","Filas","Lignes","行交互","행 교차","По строкам","逐行交错"],
-        "Columns<context=\"ECS3D panel\"/>": ["Spaltenweise","Columnas","Colonnes","列交互","열 교차","По столбцам","逐列交错"],
-        "Swap eyes<context=\"ECS3D panel\"/>": ["Augen tauschen","Invertir ojos","Inverser les yeux","左右を交換","좌우 교환","Поменять глаза","交换左右眼"],
-        "Stereo preview<context=\"ECS3D panel\"/>": ["Stereo-Vorschau","Vista estéreo","Aperçu stéréo","立体プレビュー","입체 미리보기","Стереопросмотр","立体预览"],
-        "Original / corrected<context=\"ECS3D panel\"/>": ["Original / Korrektur umschalten","Original / corregido","Original / corrigé","元画像／補正","원본 / 보정","Оригинал / коррекция","原图／校正"],
-        "Original active · enable correction<context=\"ECS3D panel\"/>": ["Original aktiv · Korrektur einschalten","Original activo · corregir","Original actif · corriger","元画像表示中・補正する","원본 표시 중 · 보정 켜기","Оригинал · включить коррекцию","原图显示中 · 启用校正"],
-        "Create output composition<context=\"ECS3D panel\"/>": ["Ausgabe-Komposition für gewählte Ansicht erstellen","Crear composición de salida","Créer la composition de sortie","出力コンポジションを作成","출력 컴포지션 만들기","Создать выходную композицию","创建输出合成"],
-        "Editable preview keyframes<context=\"ECS3D panel\"/>": ["Editierbare Keyframes in der Vorschau","Fotogramas clave editables","Images clés modifiables","編集可能なキーフレーム","키프레임 편집","Ключи в окне просмотра","编辑预览关键帧"],
-        "Previous keyframe<context=\"ECS3D panel\"/>": ["Voriger Keyframe","Clave anterior","Clé précédente","前のキー","이전 키","Предыдущий ключ","上一关键帧"],
-        "Next keyframe<context=\"ECS3D panel\"/>": ["Nächster Keyframe","Clave siguiente","Clé suivante","次のキー","다음 키","Следующий ключ","下一关键帧"],
-        "Follow playhead<context=\"ECS3D panel\"/>": ["Regler beim Verschieben des Abspielkopfs aktualisieren","Seguir el cabezal","Suivre la tête de lecture","再生位置に追従","재생 위치 따라가기","Следить за курсором","跟随播放头"],
-        "Geometry<context=\"ECS3D panel\"/>": ["Geometrie","Geometría","Géométrie","幾何補正","기하 보정","Геометрия","几何"],
-        "Convergence<context=\"ECS3D panel\"/>": ["Konvergenz","Convergencia","Convergence","輻輳","수렴","Конвергенция","会聚"],
-        "Color<context=\"ECS3D panel\"/>": ["Farbe","Color","Couleur","色","색상","Цвет","颜色"],
-        "Analysis<context=\"ECS3D panel\"/>": ["Analyse","Análisis","Analyse","解析","분석","Анализ","分析"],
-        "Points<context=\"ECS3D panel\"/>": ["Punkte","Puntos","Points","対応点","대응점","Точки","匹配点"],
-        "Manual<context=\"ECS3D panel\"/>": ["Unverändert / manuell","Manual","Manuel","手動","수동","Вручную","手动"],
-        "Automatic<context=\"ECS3D panel\"/>": ["Automatisch","Automático","Automatique","自動","자동","Автоматически","自动"],
-        "Foreground at screen depth<context=\"ECS3D panel\"/>": ["Vordergrund auf Nullebene","Primer plano en pantalla","Premier plan à l’écran","前景を画面位置に","전경을 화면에","Передний план на экране","前景置于屏幕平面"],
-        "Subject at screen depth<context=\"ECS3D panel\"/>": ["Motiv auf Nullebene","Sujeto en pantalla","Sujet à l’écran","被写体を画面位置に","피사체를 화면에","Объект на экране","主体置于屏幕平面"],
-        "Front (%)<context=\"ECS3D panel\"/>": ["Vor der Leinwand (%)","Delante (%)","Devant (%)","手前 (%)","앞 (%)","Перед экраном (%)","屏前 (%)"],
-        "Behind (%)<context=\"ECS3D panel\"/>": ["Dahinter (%)","Detrás (%)","Derrière (%)","奥 (%)","뒤 (%)","За экраном (%)","屏后 (%)"],
-        "Front weight (%)<context=\"ECS3D panel\"/>": ["Gewicht vorn (%)","Peso frontal (%)","Poids avant (%)","前景の重み (%)","전경 가중치 (%)","Вес переднего плана (%)","前景权重 (%)"],
-        "Smoothing (s)<context=\"ECS3D panel\"/>": ["Glättung (s)","Suavizado (s)","Lissage (s)","平滑化 (秒)","평활화 (초)","Сглаживание (с)","平滑（秒）"],
-        "Subject X (%)<context=\"ECS3D panel\"/>": ["Motiv X (%)","Sujeto X (%)","Sujet X (%)","被写体 X (%)","피사체 X (%)","Объект X (%)","主体 X (%)"],
-        "Add subject point<context=\"ECS3D panel\"/>": ["Motivpunkt anlegen","Crear punto del sujeto","Créer un point cible","被写体点を作成","피사체 지점 추가","Задать точку объекта","添加主体点"],
-        "Automatic floating window<context=\"ECS3D panel\"/>": ["Floating Window automatisch setzen","Ventana flotante automática","Fenêtre flottante automatique","フローティングウィンドウ自動設定","자동 플로팅 윈도우","Автоматическое плавающее окно","自动浮动窗口"],
-        "Color smoothing (s)<context=\"ECS3D panel\"/>": ["Farbglättung (s)","Suavizado de color (s)","Lissage couleur (s)","色の平滑化 (秒)","색상 평활화 (초)","Сглаживание цвета (с)","颜色平滑（秒）"],
-        "Pair<context=\"ECS3D panel\"/>": ["Paar","Par","Paire","ペア","쌍","Пара","点对"],
-        "Show pair<context=\"ECS3D panel\"/>": ["Paar anzeigen","Mostrar par","Afficher la paire","ペアを表示","쌍 표시","Показать пару","显示点对"],
-        "Save pair<context=\"ECS3D panel\"/>": ["Paar übernehmen","Guardar par","Enregistrer la paire","ペアを保存","쌍 저장","Сохранить пару","保存点对"],
-        "Refit geometry at this point<context=\"ECS3D panel\"/>": ["Geometrie an diesem Justagepunkt neu optimieren","Reajustar geometría aquí","Réajuster la géométrie ici","この位置の幾何補正を再計算","현재 지점 기하 재계산","Уточнить геометрию здесь","重新优化此处几何"],
-        "Interval (s)<context=\"ECS3D panel\"/>": ["Intervall (Sekunden)","Intervalo (s)","Intervalle (s)","間隔 (秒)","간격 (초)","Интервал (с)","间隔（秒）"],
-        "Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>": ["Zweistufige Suche (80 und 160 Pixel breit)","Búsqueda en dos etapas (80 y 160 px)","Recherche en deux passes (80 et 160 px)","2段階探索 (80・160 px)","2단계 탐색 (80, 160 px)","Два прохода (80 и 160 пикс.)","两阶段搜索（80 和 160 像素）"],
-        "Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>": ["Einfachere Geometrie anhand von Kontrollpunkten bevorzugen","Preferir geometría simple según puntos de control","Privilégier la géométrie simple selon les points de contrôle","検証点に基づき単純な補正を優先","검증점에 따라 단순한 보정 우선","Предпочитать простую модель по контрольным точкам","依据验证点优先采用简单模型"],
-        "Detect cuts and large changes<context=\"ECS3D panel\"/>": ["Szenenschnitte und starke Bildänderungen prüfen","Detectar cortes y cambios fuertes","Détecter les coupes et changements importants","カットと大きな変化を検出","장면 전환과 큰 변화 감지","Искать склейки и резкие изменения","检测切镜和显著变化"],
-        "Cache samples<context=\"ECS3D panel\"/>": ["Bildproben puffern","Guardar muestras","Mémoriser les échantillons","サンプルをキャッシュ","샘플 캐시","Кэшировать отсчёты","缓存采样"],
-        "Clear cache<context=\"ECS3D panel\"/>": ["Puffer leeren","Vaciar caché","Vider le cache","キャッシュを消去","캐시 지우기","Очистить кэш","清空缓存"],
-        "Error (px)<context=\"ECS3D panel\"/>": ["Fehler (px)","Error (px)","Erreur (px)","誤差 (px)","오차 (px)","Ошибка (пикс.)","误差（像素）"],
-        "Geometry smoothing (s)<context=\"ECS3D panel\"/>": ["Geometrie glätten (Sekunden)","Suavizado geométrico (s)","Lissage géométrique (s)","幾何補正の平滑化 (秒)","기하 평활화 (초)","Сглаживание геометрии (с)","几何平滑（秒）"],
-        "Apply local stereo matching<context=\"ECS3D panel\"/>": ["Lokalen Stereoabgleich anwenden","Aplicar ajuste estéreo local","Appliquer la correction stéréo locale","局所ステレオ補正を適用","국소 입체 보정 적용","Локальная стереокоррекция","应用局部立体匹配"],
-        "Analyze work area and set keyframes<context=\"ECS3D panel\"/>": ["Arbeitsbereich analysieren und Keyframes setzen","Analizar área y crear fotogramas clave","Analyser la zone et créer les images clés","作業領域を解析してキーを設定","작업 영역 분석 및 키 설정","Анализировать область и создать ключи","分析工作区并设置关键帧"],
-        "Restore automatic geometry<context=\"ECS3D panel\"/>": ["Automatische Geometrie wiederherstellen","Restaurar geometría automática","Restaurer la géométrie automatique","自動幾何補正を復元","자동 기하 보정 복원","Вернуть автоматическую геометрию","恢复自动几何校正"],
-        "Set up lens correction for both eyes<context=\"ECS3D panel\"/>": ["Objektivkorrektur für beide Augen einrichten","Configurar corrección de lentes","Configurer la correction optique","両眼のレンズ補正を設定","양쪽 렌즈 보정 설정","Настроить коррекцию объективов","设置双眼镜头校正"],
-        "Crop after analysis and restore<context=\"ECS3D panel\"/>": ["Bildränder nach Analyse und Wiederherstellung beschneiden","Recortar al analizar y restaurar","Recadrer après analyse et restauration","解析・復元後に切り抜く","분석 및 복원 후 자르기","Кадрировать после анализа и восстановления","分析及恢复后裁剪"],
-        "Calculate common crop<context=\"ECS3D panel\"/>": ["Gemeinsamen Bildbeschnitt berechnen","Calcular recorte común","Calculer le recadrage commun","共通範囲を計算","공통 자르기 계산","Рассчитать общее кадрирование","计算共同裁剪区域"],
-        "Restore automatic color<context=\"ECS3D panel\"/>": ["Automatische Farbe wiederherstellen","Restaurar color automático","Restaurer la couleur automatique","自動色補正を復元","자동 색상 복원","Вернуть автоматический цвет","恢复自动颜色校正"],
-        "Edit local matching mask<context=\"ECS3D panel\"/>": ["Freie Maske für lokalen Abgleich bearbeiten","Editar máscara de ajuste local","Modifier le masque de correction locale","局所補正マスクを編集","국소 보정 마스크 편집","Изменить маску локальной коррекции","编辑局部校正蒙版"],
-        "Live adjustment (set keyframes)<context=\"ECS3D panel\"/>": ["Live-Justage (Keyframe beim Ändern setzen)","Ajuste en vivo con claves","Réglage en direct avec clés","リアルタイム調整（キー設定）","실시간 조정 및 키 설정","Ставить ключи при правке","实时调整并设置关键帧"],
-        "Correct this frame only<context=\"ECS3D panel\"/>": ["Nur dieses Einzelbild korrigieren","Corregir solo este fotograma","Corriger cette image uniquement","このフレームのみ補正","현재 프레임만 보정","Исправить только этот кадр","仅校正当前帧"],
-        "Key selected values<context=\"ECS3D panel\"/>": ["Markierte Werte als Justagepunkt setzen","Crear claves de valores seleccionados","Créer les clés des valeurs sélectionnées","選択値にキーを設定","선택 값에 키 설정","Создать ключи выбранных значений","为选中值设置关键帧"],
-        "Replace existing keys in range<context=\"ECS3D panel\"/>": ["Vorhandene Schlüssel im Bereich ersetzen","Reemplazar claves del intervalo","Remplacer les clés de la plage","範囲内のキーを置換","범위 내 키 교체","Заменить ключи в диапазоне","替换范围内已有关键帧"],
-        "Apply saved analysis to range<context=\"ECS3D panel\"/>": ["Gespeicherte Analyse im Bereich anwenden","Aplicar análisis guardado al intervalo","Appliquer l’analyse enregistrée à la plage","保存した解析を範囲に適用","저장된 분석을 범위에 적용","Применить сохранённый анализ к диапазону","在范围内应用已保存分析"],
-        "Import external analysis …<context=\"ECS3D panel\"/>": ["Externe Analyse importieren …","Importar análisis externo…","Importer une analyse externe…","外部解析を読み込む…","외부 분석 가져오기…","Импорт анализа…","导入外部分析…"],
-        "Mark keyframes in preview<context=\"ECS3D panel\"/>": ["Keyframes in Vorschau markieren","Marcar claves en la vista previa","Marquer les clés dans l’aperçu","プレビューでキーをマーク","미리보기에 키 표시","Отметить ключи в просмотре","在预览中标记关键帧"],
-        "Cancel<context=\"ECS3D panel\"/>": ["Abbrechen","Cancelar","Annuler","キャンセル","취소","Отмена","取消"],
-        "Rotation (°)<context=\"ECS3D panel\"/>": ["Rotation (°)","Rotación (°)","Rotation (°)","回転 (°)","회전 (°)","Поворот (°)","旋转 (°)"],
-        "Height (px)<context=\"ECS3D panel\"/>": ["Höhe (px)","Altura (px)","Hauteur (px)","高さ (px)","높이 (px)","Высота (пикс.)","高度（像素）"],
-        "Scale<context=\"ECS3D panel\"/>": ["Maßstab","Escala","Échelle","拡大率","배율","Масштаб","缩放"],
-        "Perspective X<context=\"ECS3D panel\"/>": ["Perspektive X","Perspectiva X","Perspective X","遠近 X","원근 X","Перспектива X","透视 X"],
-        "Perspective Y<context=\"ECS3D panel\"/>": ["Perspektive Y","Perspectiva Y","Perspective Y","遠近 Y","원근 Y","Перспектива Y","透视 Y"],
-        "Convergence (px)<context=\"ECS3D panel\"/>": ["Konvergenz (px)","Convergencia (px)","Convergence (px)","輻輳 (px)","수렴 (px)","Конвергенция (пикс.)","会聚（像素）"],
-        "Red gain<context=\"ECS3D panel\"/>": ["Rot Faktor","Ganancia roja","Gain rouge","赤ゲイン","빨강 게인","Усиление красного","红色增益"],
-        "Green gain<context=\"ECS3D panel\"/>": ["Grün Faktor","Ganancia verde","Gain vert","緑ゲイン","초록 게인","Усиление зелёного","绿色增益"],
-        "Blue gain<context=\"ECS3D panel\"/>": ["Blau Faktor","Ganancia azul","Gain bleu","青ゲイン","파랑 게인","Усиление синего","蓝色增益"],
-        "Red offset<context=\"ECS3D panel\"/>": ["Rot Offset","Desplazamiento rojo","Décalage rouge","赤オフセット","빨강 오프셋","Смещение красного","红色偏移"],
-        "Green offset<context=\"ECS3D panel\"/>": ["Grün Offset","Desplazamiento verde","Décalage vert","緑オフセット","초록 오프셋","Смещение зелёного","绿色偏移"],
-        "Blue offset<context=\"ECS3D panel\"/>": ["Blau Offset","Desplazamiento azul","Décalage bleu","青オフセット","파랑 오프셋","Смещение синего","蓝色偏移"]
+        "Use Rust/WASM analysis<context=\"ECS3D panel\"/>": ["Use Rust/WASM analysis","Rust/WASM-Analyse verwenden","Usar análisis Rust/WASM","Analyse Rust/WASM","Rust/WASM 解析を使用","Rust/WASM 분석 사용","Анализ Rust/WASM","使用 Rust/WASM 分析"],
+        "Edit in image<context=\"ECS3D panel\"/>": ["Edit in image","Im Bild bearbeiten","Editar en la imagen","Modifier dans l’image","画像上で編集","영상에서 편집","Править на изображении","在图像中编辑"],
+        "Read image points<context=\"ECS3D panel\"/>": ["Read image points","Bildpunkte in die Felder übernehmen","Leer puntos de la imagen","Lire les points de l’image","画像上の点を読み込む","영상 좌표 읽기","Считать координаты точек","读取图像坐标"],
+        "Compact view<context=\"ECS3D panel\"/>": ["Compact view","Kompaktansicht","Vista compacta","Vue compacte","コンパクト表示","간단히 보기","Компактный вид","紧凑视图"],
+        "Composition range<context=\"ECS3D panel\"/>": ["Composition range","Zeitbereich der Komposition","Rango de composición","Plage de composition","コンポジション範囲","컴포지션 범위","Диапазон композиции","合成范围"],
+        "Work area<context=\"ECS3D panel\"/>": ["Work area","Arbeitsbereich","Área de trabajo","Zone de travail","作業領域","작업 영역","Рабочая область","工作区"],
+        "Custom seconds<context=\"ECS3D panel\"/>": ["Custom seconds","Eigene Sekunden","Segundos personalizados","Secondes définies","秒数を指定","초 단위 지정","Задать секунды","自定义秒数"],
+        "Entire analysis<context=\"ECS3D panel\"/>": ["Entire analysis","Gesamte Analyse","Análisis completo","Analyse entière","解析全体","전체 분석","Весь анализ","全部分析"],
+        "From<context=\"ECS3D panel\"/>": ["From","Von","Desde","De","開始","시작","От","起点"],
+        "End (exclusive)<context=\"ECS3D panel\"/>": ["End (exclusive)","Bis (exkl.)","Fin (excl.)","Fin (exclue)","終了（含まず）","끝(제외)","До (искл.)","终点（不含）"],
+        "Adaptive preview<context=\"ECS3D panel\"/>": ["Adaptive preview","Adaptive Vorschau","Vista adaptativa","Aperçu adaptatif","自動解像度","적응형 미리보기","Адаптивный просмотр","自适应预览"],
+        "Set up right layer<context=\"ECS3D panel\"/>": ["Set up right layer","Rechte Ebene einrichten","Preparar capa derecha","Configurer le calque droit","右レイヤーを設定","오른쪽 레이어 설정","Настроить правый слой","设置右图层"],
+        "Read at playhead<context=\"ECS3D panel\"/>": ["Read at playhead","Werte am Abspielkopf lesen","Leer en el cabezal","Lire à la tête de lecture","現在値を取得","현재 값 읽기","Считать текущие значения","读取当前位置"],
+        "Red/cyan anaglyph<context=\"ECS3D panel\"/>": ["Red/cyan anaglyph","Anaglyph Rot/Cyan","Anaglifo rojo/cian","Anaglyphe rouge/cyan","赤・シアン","적청 입체","Красный/циан","红青立体"],
+        "Overlay<context=\"ECS3D panel\"/>": ["Overlay","Überlagerung","Superposición","Superposition","重ね合わせ","겹치기","Наложение","叠加"],
+        "Difference<context=\"ECS3D panel\"/>": ["Difference","Differenz","Diferencia","Différence","差分","차이","Разность","差值"],
+        "Left<context=\"ECS3D panel\"/>": ["Left","Links","Izquierda","Gauche","左","왼쪽","Левый","左"],
+        "Right<context=\"ECS3D panel\"/>": ["Right","Rechts","Derecha","Droite","右","오른쪽","Правый","右"],
+        "Rows<context=\"ECS3D panel\"/>": ["Rows","Zeilenweise","Filas","Lignes","行交互","행 교차","По строкам","逐行交错"],
+        "Columns<context=\"ECS3D panel\"/>": ["Columns","Spaltenweise","Columnas","Colonnes","列交互","열 교차","По столбцам","逐列交错"],
+        "Swap eyes<context=\"ECS3D panel\"/>": ["Swap eyes","Augen tauschen","Invertir ojos","Inverser les yeux","左右を交換","좌우 교환","Поменять глаза","交换左右眼"],
+        "Stereo preview<context=\"ECS3D panel\"/>": ["Stereo preview","Stereo-Vorschau","Vista estéreo","Aperçu stéréo","立体プレビュー","입체 미리보기","Стереопросмотр","立体预览"],
+        "Original / corrected<context=\"ECS3D panel\"/>": ["Original / corrected","Original / Korrektur umschalten","Original / corregido","Original / corrigé","元画像／補正","원본 / 보정","Оригинал / коррекция","原图／校正"],
+        "Original active · enable correction<context=\"ECS3D panel\"/>": ["Original active · enable correction","Original aktiv · Korrektur einschalten","Original activo · corregir","Original actif · corriger","元画像表示中・補正する","원본 표시 중 · 보정 켜기","Оригинал · включить коррекцию","原图显示中 · 启用校正"],
+        "Create output composition<context=\"ECS3D panel\"/>": ["Create output composition","Ausgabe-Komposition für gewählte Ansicht erstellen","Crear composición de salida","Créer la composition de sortie","出力コンポジションを作成","출력 컴포지션 만들기","Создать выходную композицию","创建输出合成"],
+        "Editable preview keyframes<context=\"ECS3D panel\"/>": ["Editable preview keyframes","Editierbare Keyframes in der Vorschau","Fotogramas clave editables","Images clés modifiables","編集可能なキーフレーム","키프레임 편집","Ключи в окне просмотра","编辑预览关键帧"],
+        "Previous keyframe<context=\"ECS3D panel\"/>": ["Previous keyframe","Voriger Keyframe","Clave anterior","Clé précédente","前のキー","이전 키","Предыдущий ключ","上一关键帧"],
+        "Next keyframe<context=\"ECS3D panel\"/>": ["Next keyframe","Nächster Keyframe","Clave siguiente","Clé suivante","次のキー","다음 키","Следующий ключ","下一关键帧"],
+        "Follow playhead<context=\"ECS3D panel\"/>": ["Follow playhead","Regler beim Verschieben des Abspielkopfs aktualisieren","Seguir el cabezal","Suivre la tête de lecture","再生位置に追従","재생 위치 따라가기","Следить за курсором","跟随播放头"],
+        "Geometry<context=\"ECS3D panel\"/>": ["Geometry","Geometrie","Geometría","Géométrie","幾何補正","기하 보정","Геометрия","几何"],
+        "Convergence<context=\"ECS3D panel\"/>": ["Convergence","Konvergenz","Convergencia","Convergence","輻輳","수렴","Конвергенция","会聚"],
+        "Color<context=\"ECS3D panel\"/>": ["Color","Farbe","Color","Couleur","色","색상","Цвет","颜色"],
+        "Analysis<context=\"ECS3D panel\"/>": ["Analysis","Analyse","Análisis","Analyse","解析","분석","Анализ","分析"],
+        "Points<context=\"ECS3D panel\"/>": ["Points","Punkte","Puntos","Points","対応点","대응점","Точки","匹配点"],
+        "Manual<context=\"ECS3D panel\"/>": ["Manual","Unverändert / manuell","Manual","Manuel","手動","수동","Вручную","手动"],
+        "Automatic<context=\"ECS3D panel\"/>": ["Automatic","Automatisch","Automático","Automatique","自動","자동","Автоматически","自动"],
+        "Foreground at screen depth<context=\"ECS3D panel\"/>": ["Foreground at screen depth","Vordergrund auf Nullebene","Primer plano en pantalla","Premier plan à l’écran","前景を画面位置に","전경을 화면에","Передний план на экране","前景置于屏幕平面"],
+        "Subject at screen depth<context=\"ECS3D panel\"/>": ["Subject at screen depth","Motiv auf Nullebene","Sujeto en pantalla","Sujet à l’écran","被写体を画面位置に","피사체를 화면에","Объект на экране","主体置于屏幕平面"],
+        "Front (%)<context=\"ECS3D panel\"/>": ["Front (%)","Vor der Leinwand (%)","Delante (%)","Devant (%)","手前 (%)","앞 (%)","Перед экраном (%)","屏前 (%)"],
+        "Behind (%)<context=\"ECS3D panel\"/>": ["Behind (%)","Dahinter (%)","Detrás (%)","Derrière (%)","奥 (%)","뒤 (%)","За экраном (%)","屏后 (%)"],
+        "Front weight (%)<context=\"ECS3D panel\"/>": ["Front weight (%)","Gewicht vorn (%)","Peso frontal (%)","Poids avant (%)","前景の重み (%)","전경 가중치 (%)","Вес переднего плана (%)","前景权重 (%)"],
+        "Smoothing (s)<context=\"ECS3D panel\"/>": ["Smoothing (s)","Glättung (s)","Suavizado (s)","Lissage (s)","平滑化 (秒)","평활화 (초)","Сглаживание (с)","平滑（秒）"],
+        "Subject X (%)<context=\"ECS3D panel\"/>": ["Subject X (%)","Motiv X (%)","Sujeto X (%)","Sujet X (%)","被写体 X (%)","피사체 X (%)","Объект X (%)","主体 X (%)"],
+        "Add subject point<context=\"ECS3D panel\"/>": ["Add subject point","Motivpunkt anlegen","Crear punto del sujeto","Créer un point cible","被写体点を作成","피사체 지점 추가","Задать точку объекта","添加主体点"],
+        "Automatic floating window<context=\"ECS3D panel\"/>": ["Automatic floating window","Floating Window automatisch setzen","Ventana flotante automática","Fenêtre flottante automatique","フローティングウィンドウ自動設定","자동 플로팅 윈도우","Автоматическое плавающее окно","自动浮动窗口"],
+        "Color smoothing (s)<context=\"ECS3D panel\"/>": ["Color smoothing (s)","Farbglättung (s)","Suavizado de color (s)","Lissage couleur (s)","色の平滑化 (秒)","색상 평활화 (초)","Сглаживание цвета (с)","颜色平滑（秒）"],
+        "Pair<context=\"ECS3D panel\"/>": ["Pair","Paar","Par","Paire","ペア","쌍","Пара","点对"],
+        "Show pair<context=\"ECS3D panel\"/>": ["Show pair","Paar anzeigen","Mostrar par","Afficher la paire","ペアを表示","쌍 표시","Показать пару","显示点对"],
+        "Save pair<context=\"ECS3D panel\"/>": ["Save pair","Paar übernehmen","Guardar par","Enregistrer la paire","ペアを保存","쌍 저장","Сохранить пару","保存点对"],
+        "Refit geometry at this point<context=\"ECS3D panel\"/>": ["Refit geometry at this point","Geometrie an diesem Justagepunkt neu optimieren","Reajustar geometría aquí","Réajuster la géométrie ici","この位置の幾何補正を再計算","현재 지점 기하 재계산","Уточнить геометрию здесь","重新优化此处几何"],
+        "Interval (s)<context=\"ECS3D panel\"/>": ["Interval (s)","Intervall (Sekunden)","Intervalo (s)","Intervalle (s)","間隔 (秒)","간격 (초)","Интервал (с)","间隔（秒）"],
+        "Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>": ["Two-stage search (80 and 160 px)","Zweistufige Suche (80 und 160 Pixel breit)","Búsqueda en dos etapas (80 y 160 px)","Recherche en deux passes (80 et 160 px)","2段階探索 (80・160 px)","2단계 탐색 (80, 160 px)","Два прохода (80 и 160 пикс.)","两阶段搜索（80 和 160 像素）"],
+        "Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>": ["Prefer simpler geometry using validation points","Einfachere Geometrie anhand von Kontrollpunkten bevorzugen","Preferir geometría simple según puntos de control","Privilégier la géométrie simple selon les points de contrôle","検証点に基づき単純な補正を優先","검증점에 따라 단순한 보정 우선","Предпочитать простую модель по контрольным точкам","依据验证点优先采用简单模型"],
+        "Detect cuts and large changes<context=\"ECS3D panel\"/>": ["Detect cuts and large changes","Szenenschnitte und starke Bildänderungen prüfen","Detectar cortes y cambios fuertes","Détecter les coupes et changements importants","カットと大きな変化を検出","장면 전환과 큰 변화 감지","Искать склейки и резкие изменения","检测切镜和显著变化"],
+        "Cache samples<context=\"ECS3D panel\"/>": ["Cache samples","Bildproben puffern","Guardar muestras","Mémoriser les échantillons","サンプルをキャッシュ","샘플 캐시","Кэшировать отсчёты","缓存采样"],
+        "Clear cache<context=\"ECS3D panel\"/>": ["Clear cache","Puffer leeren","Vaciar caché","Vider le cache","キャッシュを消去","캐시 지우기","Очистить кэш","清空缓存"],
+        "Error (px)<context=\"ECS3D panel\"/>": ["Error (px)","Fehler (px)","Error (px)","Erreur (px)","誤差 (px)","오차 (px)","Ошибка (пикс.)","误差（像素）"],
+        "Geometry smoothing (s)<context=\"ECS3D panel\"/>": ["Geometry smoothing (s)","Geometrie glätten (Sekunden)","Suavizado geométrico (s)","Lissage géométrique (s)","幾何補正の平滑化 (秒)","기하 평활화 (초)","Сглаживание геометрии (с)","几何平滑（秒）"],
+        "Apply local stereo matching<context=\"ECS3D panel\"/>": ["Apply local stereo matching","Lokalen Stereoabgleich anwenden","Aplicar ajuste estéreo local","Appliquer la correction stéréo locale","局所ステレオ補正を適用","국소 입체 보정 적용","Локальная стереокоррекция","应用局部立体匹配"],
+        "Analyze work area and set keyframes<context=\"ECS3D panel\"/>": ["Analyze work area and set keyframes","Arbeitsbereich analysieren und Keyframes setzen","Analizar área y crear fotogramas clave","Analyser la zone et créer les images clés","作業領域を解析してキーを設定","작업 영역 분석 및 키 설정","Анализировать область и создать ключи","分析工作区并设置关键帧"],
+        "Restore automatic geometry<context=\"ECS3D panel\"/>": ["Restore automatic geometry","Automatische Geometrie wiederherstellen","Restaurar geometría automática","Restaurer la géométrie automatique","自動幾何補正を復元","자동 기하 보정 복원","Вернуть автоматическую геометрию","恢复自动几何校正"],
+        "Set up lens correction for both eyes<context=\"ECS3D panel\"/>": ["Set up lens correction for both eyes","Objektivkorrektur für beide Augen einrichten","Configurar corrección de lentes","Configurer la correction optique","両眼のレンズ補正を設定","양쪽 렌즈 보정 설정","Настроить коррекцию объективов","设置双眼镜头校正"],
+        "Crop after analysis and restore<context=\"ECS3D panel\"/>": ["Crop after analysis and restore","Bildränder nach Analyse und Wiederherstellung beschneiden","Recortar al analizar y restaurar","Recadrer après analyse et restauration","解析・復元後に切り抜く","분석 및 복원 후 자르기","Кадрировать после анализа и восстановления","分析及恢复后裁剪"],
+        "Calculate common crop<context=\"ECS3D panel\"/>": ["Calculate common crop","Gemeinsamen Bildbeschnitt berechnen","Calcular recorte común","Calculer le recadrage commun","共通範囲を計算","공통 자르기 계산","Рассчитать общее кадрирование","计算共同裁剪区域"],
+        "Restore automatic color<context=\"ECS3D panel\"/>": ["Restore automatic color","Automatische Farbe wiederherstellen","Restaurar color automático","Restaurer la couleur automatique","自動色補正を復元","자동 색상 복원","Вернуть автоматический цвет","恢复自动颜色校正"],
+        "Edit local matching mask<context=\"ECS3D panel\"/>": ["Edit local matching mask","Freie Maske für lokalen Abgleich bearbeiten","Editar máscara de ajuste local","Modifier le masque de correction locale","局所補正マスクを編集","국소 보정 마스크 편집","Изменить маску локальной коррекции","编辑局部校正蒙版"],
+        "Live adjustment (set keyframes)<context=\"ECS3D panel\"/>": ["Live adjustment (set keyframes)","Live-Justage (Keyframe beim Ändern setzen)","Ajuste en vivo con claves","Réglage en direct avec clés","リアルタイム調整（キー設定）","실시간 조정 및 키 설정","Ставить ключи при правке","实时调整并设置关键帧"],
+        "Correct this frame only<context=\"ECS3D panel\"/>": ["Correct this frame only","Nur dieses Einzelbild korrigieren","Corregir solo este fotograma","Corriger cette image uniquement","このフレームのみ補正","현재 프레임만 보정","Исправить только этот кадр","仅校正当前帧"],
+        "Key selected values<context=\"ECS3D panel\"/>": ["Key selected values","Markierte Werte als Justagepunkt setzen","Crear claves de valores seleccionados","Créer les clés des valeurs sélectionnées","選択値にキーを設定","선택 값에 키 설정","Создать ключи выбранных значений","为选中值设置关键帧"],
+        "Replace existing keys in range<context=\"ECS3D panel\"/>": ["Replace existing keys in range","Vorhandene Schlüssel im Bereich ersetzen","Reemplazar claves del intervalo","Remplacer les clés de la plage","範囲内のキーを置換","범위 내 키 교체","Заменить ключи в диапазоне","替换范围内已有关键帧"],
+        "Apply saved analysis to range<context=\"ECS3D panel\"/>": ["Apply saved analysis to range","Gespeicherte Analyse im Bereich anwenden","Aplicar análisis guardado al intervalo","Appliquer l’analyse enregistrée à la plage","保存した解析を範囲に適用","저장된 분석을 범위에 적용","Применить сохранённый анализ к диапазону","在范围内应用已保存分析"],
+        "Import external analysis …<context=\"ECS3D panel\"/>": ["Import external analysis …","Externe Analyse importieren …","Importar análisis externo…","Importer une analyse externe…","外部解析を読み込む…","외부 분석 가져오기…","Импорт анализа…","导入外部分析…"],
+        "Mark keyframes in preview<context=\"ECS3D panel\"/>": ["Mark keyframes in preview","Keyframes in Vorschau markieren","Marcar claves en la vista previa","Marquer les clés dans l’aperçu","プレビューでキーをマーク","미리보기에 키 표시","Отметить ключи в просмотре","在预览中标记关键帧"],
+        "Cancel<context=\"ECS3D panel\"/>": ["Cancel","Abbrechen","Cancelar","Annuler","キャンセル","취소","Отмена","取消"],
+        "Rotation (°)<context=\"ECS3D panel\"/>": ["Rotation (°)","Rotation (°)","Rotación (°)","Rotation (°)","回転 (°)","회전 (°)","Поворот (°)","旋转 (°)"],
+        "Height (px)<context=\"ECS3D panel\"/>": ["Height (px)","Höhe (px)","Altura (px)","Hauteur (px)","高さ (px)","높이 (px)","Высота (пикс.)","高度（像素）"],
+        "Scale<context=\"ECS3D panel\"/>": ["Scale","Maßstab","Escala","Échelle","拡大率","배율","Масштаб","缩放"],
+        "Perspective X<context=\"ECS3D panel\"/>": ["Perspective X","Perspektive X","Perspectiva X","Perspective X","遠近 X","원근 X","Перспектива X","透视 X"],
+        "Perspective Y<context=\"ECS3D panel\"/>": ["Perspective Y","Perspektive Y","Perspectiva Y","Perspective Y","遠近 Y","원근 Y","Перспектива Y","透视 Y"],
+        "Convergence (px)<context=\"ECS3D panel\"/>": ["Convergence (px)","Konvergenz (px)","Convergencia (px)","Convergence (px)","輻輳 (px)","수렴 (px)","Конвергенция (пикс.)","会聚（像素）"],
+        "Red gain<context=\"ECS3D panel\"/>": ["Red gain","Rot Faktor","Ganancia roja","Gain rouge","赤ゲイン","빨강 게인","Усиление красного","红色增益"],
+        "Green gain<context=\"ECS3D panel\"/>": ["Green gain","Grün Faktor","Ganancia verde","Gain vert","緑ゲイン","초록 게인","Усиление зелёного","绿色增益"],
+        "Blue gain<context=\"ECS3D panel\"/>": ["Blue gain","Blau Faktor","Ganancia azul","Gain bleu","青ゲイン","파랑 게인","Усиление синего","蓝色增益"],
+        "Red offset<context=\"ECS3D panel\"/>": ["Red offset","Rot Offset","Desplazamiento rojo","Décalage rouge","赤オフセット","빨강 오프셋","Смещение красного","红色偏移"],
+        "Green offset<context=\"ECS3D panel\"/>": ["Green offset","Grün Offset","Desplazamiento verde","Décalage vert","緑オフセット","초록 오프셋","Смещение зелёного","绿色偏移"],
+        "Blue offset<context=\"ECS3D panel\"/>": ["Blue offset","Blau Offset","Desplazamiento azul","Décalage bleu","青オフセット","파랑 오프셋","Смещение синего","蓝色偏移"],
+        "Number required.<context=\"ECS3D panel\"/>": ["Number required.","Zahl erforderlich.","Se requiere un número.","Nombre requis.","数値が必要です。","숫자가 필요합니다.","Введите число.","请输入数字。"],
+        "Select parameters.<context=\"ECS3D panel\"/>": ["Select parameters.","Parameter auswählen.","Selecciona parámetros.","Sélectionnez des paramètres.","パラメーターを選択してください。","매개변수를 선택하세요.","Выберите параметры.","请选择参数。"],
+        "Cannot read file.<context=\"ECS3D panel\"/>": ["Cannot read file.","Datei nicht lesbar.","No se puede leer el archivo.","Fichier illisible.","ファイルを読み込めません。","파일을 읽을 수 없습니다.","Не удалось прочитать файл.","无法读取文件。"],
+        "Invalid analysis.<context=\"ECS3D panel\"/>": ["Invalid analysis.","Ungültige Analyse.","Análisis no válido.","Analyse non valide.","解析が無効です。","분석이 유효하지 않습니다.","Некорректный анализ.","分析无效。"],
+        "No project analysis<context=\"ECS3D panel\"/>": ["No project analysis","Keine Projektanalyse","Sin análisis del proyecto","Aucune analyse du projet","プロジェクト解析なし","프로젝트 분석 없음","Нет анализа проекта","无项目分析"],
+        "Image cache cleared.<context=\"ECS3D panel\"/>": ["Image cache cleared.","Bildpuffer geleert.","Caché de imágenes vaciada.","Cache d’images vidé.","画像キャッシュを消去しました。","이미지 캐시를 비웠습니다.","Кэш изображений очищен.","已清空图像缓存。"],
+        "Starting analysis…<context=\"ECS3D panel\"/>": ["Starting analysis…","Analyse startet …","Iniciando análisis…","Démarrage de l’analyse…","解析を開始中…","분석 시작 중…","Запуск анализа…","正在启动分析…"],
+        "Playhead outside selection.<context=\"ECS3D panel\"/>": ["Playhead outside selection.","Abspielkopf außerhalb der Auswahl.","Cabezal fuera de la selección.","Tête de lecture hors sélection.","再生ヘッドが選択範囲外です。","재생 헤드가 선택 범위 밖에 있습니다.","Курсор вне выделения.","播放头在选区外。"],
+        "No analysis on this layer.<context=\"ECS3D panel\"/>": ["No analysis on this layer.","Keine Analyse auf dieser Ebene.","Esta capa no tiene análisis.","Aucune analyse sur ce calque.","このレイヤーに解析はありません。","이 레이어에 분석이 없습니다.","На слое нет анализа.","此图层没有分析数据。"],
+        "Project alignment points<context=\"ECS3D panel\"/>": ["Project alignment points","Justagepunkte im Projekt","Puntos de ajuste del proyecto","Points de réglage du projet","プロジェクトの調整点","프로젝트 조정점","Точки выравнивания проекта","项目校准点"]
     };
+    // END generated i18x
     var language=panel.add("dropdownlist",undefined,["Auto"].concat(locales),{name:"panelLanguage"});
     var preference="Auto";
     try {
         if (app.settings.haveSetting("ECS3D","language")) preference=app.settings.getSetting("ECS3D","language");
     } catch (ignored) {}
     language.selection=locales.indexOf(preference)+1;
-    var bindings=[], byGerman={};
-    for (var key in catalog) if (catalog.hasOwnProperty(key)) byGerman[catalog[key][0]]=key;
+    // ScriptUI source labels stay stable when translators revise German wording.
+    var bindings=[];
+    var byGerman={
+        "Rust/WASM-Analyse verwenden": "Use Rust/WASM analysis<context=\"ECS3D panel\"/>",
+        "Im Bild bearbeiten": "Edit in image<context=\"ECS3D panel\"/>",
+        "Bildpunkte in die Felder übernehmen": "Read image points<context=\"ECS3D panel\"/>",
+        "Kompaktansicht": "Compact view<context=\"ECS3D panel\"/>",
+        "Zeitbereich der Komposition": "Composition range<context=\"ECS3D panel\"/>",
+        "Arbeitsbereich": "Work area<context=\"ECS3D panel\"/>",
+        "Eigene Sekunden": "Custom seconds<context=\"ECS3D panel\"/>",
+        "Gesamte Analyse": "Entire analysis<context=\"ECS3D panel\"/>",
+        "Von": "From<context=\"ECS3D panel\"/>",
+        "Bis (exkl.)": "End (exclusive)<context=\"ECS3D panel\"/>",
+        "Adaptive Vorschau": "Adaptive preview<context=\"ECS3D panel\"/>",
+        "Rechte Ebene einrichten": "Set up right layer<context=\"ECS3D panel\"/>",
+        "Werte am Abspielkopf lesen": "Read at playhead<context=\"ECS3D panel\"/>",
+        "Anaglyph Rot/Cyan": "Red/cyan anaglyph<context=\"ECS3D panel\"/>",
+        "Überlagerung": "Overlay<context=\"ECS3D panel\"/>",
+        "Differenz": "Difference<context=\"ECS3D panel\"/>",
+        "Links": "Left<context=\"ECS3D panel\"/>",
+        "Rechts": "Right<context=\"ECS3D panel\"/>",
+        "Zeilenweise": "Rows<context=\"ECS3D panel\"/>",
+        "Spaltenweise": "Columns<context=\"ECS3D panel\"/>",
+        "Augen tauschen": "Swap eyes<context=\"ECS3D panel\"/>",
+        "Stereo-Vorschau": "Stereo preview<context=\"ECS3D panel\"/>",
+        "Original / Korrektur umschalten": "Original / corrected<context=\"ECS3D panel\"/>",
+        "Original aktiv · Korrektur einschalten": "Original active · enable correction<context=\"ECS3D panel\"/>",
+        "Ausgabe-Komposition für gewählte Ansicht erstellen": "Create output composition<context=\"ECS3D panel\"/>",
+        "Editierbare Keyframes in der Vorschau": "Editable preview keyframes<context=\"ECS3D panel\"/>",
+        "Voriger Keyframe": "Previous keyframe<context=\"ECS3D panel\"/>",
+        "Nächster Keyframe": "Next keyframe<context=\"ECS3D panel\"/>",
+        "Regler beim Verschieben des Abspielkopfs aktualisieren": "Follow playhead<context=\"ECS3D panel\"/>",
+        "Geometrie": "Geometry<context=\"ECS3D panel\"/>",
+        "Konvergenz": "Convergence<context=\"ECS3D panel\"/>",
+        "Farbe": "Color<context=\"ECS3D panel\"/>",
+        "Analyse": "Analysis<context=\"ECS3D panel\"/>",
+        "Punkte": "Points<context=\"ECS3D panel\"/>",
+        "Unverändert / manuell": "Manual<context=\"ECS3D panel\"/>",
+        "Automatisch": "Automatic<context=\"ECS3D panel\"/>",
+        "Vordergrund auf Nullebene": "Foreground at screen depth<context=\"ECS3D panel\"/>",
+        "Motiv auf Nullebene": "Subject at screen depth<context=\"ECS3D panel\"/>",
+        "Vor der Leinwand (%)": "Front (%)<context=\"ECS3D panel\"/>",
+        "Dahinter (%)": "Behind (%)<context=\"ECS3D panel\"/>",
+        "Gewicht vorn (%)": "Front weight (%)<context=\"ECS3D panel\"/>",
+        "Glättung (s)": "Smoothing (s)<context=\"ECS3D panel\"/>",
+        "Motiv X (%)": "Subject X (%)<context=\"ECS3D panel\"/>",
+        "Motivpunkt anlegen": "Add subject point<context=\"ECS3D panel\"/>",
+        "Floating Window automatisch setzen": "Automatic floating window<context=\"ECS3D panel\"/>",
+        "Farbglättung (s)": "Color smoothing (s)<context=\"ECS3D panel\"/>",
+        "Paar": "Pair<context=\"ECS3D panel\"/>",
+        "Paar anzeigen": "Show pair<context=\"ECS3D panel\"/>",
+        "Paar übernehmen": "Save pair<context=\"ECS3D panel\"/>",
+        "Geometrie an diesem Justagepunkt neu optimieren": "Refit geometry at this point<context=\"ECS3D panel\"/>",
+        "Intervall (Sekunden)": "Interval (s)<context=\"ECS3D panel\"/>",
+        "Zweistufige Suche (80 und 160 Pixel breit)": "Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>",
+        "Einfachere Geometrie anhand von Kontrollpunkten bevorzugen": "Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>",
+        "Szenenschnitte und starke Bildänderungen prüfen": "Detect cuts and large changes<context=\"ECS3D panel\"/>",
+        "Bildproben puffern": "Cache samples<context=\"ECS3D panel\"/>",
+        "Puffer leeren": "Clear cache<context=\"ECS3D panel\"/>",
+        "Fehler (px)": "Error (px)<context=\"ECS3D panel\"/>",
+        "Geometrie glätten (Sekunden)": "Geometry smoothing (s)<context=\"ECS3D panel\"/>",
+        "Lokalen Stereoabgleich anwenden": "Apply local stereo matching<context=\"ECS3D panel\"/>",
+        "Arbeitsbereich analysieren und Keyframes setzen": "Analyze work area and set keyframes<context=\"ECS3D panel\"/>",
+        "Automatische Geometrie wiederherstellen": "Restore automatic geometry<context=\"ECS3D panel\"/>",
+        "Objektivkorrektur für beide Augen einrichten": "Set up lens correction for both eyes<context=\"ECS3D panel\"/>",
+        "Bildränder nach Analyse und Wiederherstellung beschneiden": "Crop after analysis and restore<context=\"ECS3D panel\"/>",
+        "Gemeinsamen Bildbeschnitt berechnen": "Calculate common crop<context=\"ECS3D panel\"/>",
+        "Automatische Farbe wiederherstellen": "Restore automatic color<context=\"ECS3D panel\"/>",
+        "Freie Maske für lokalen Abgleich bearbeiten": "Edit local matching mask<context=\"ECS3D panel\"/>",
+        "Live-Justage (Keyframe beim Ändern setzen)": "Live adjustment (set keyframes)<context=\"ECS3D panel\"/>",
+        "Nur dieses Einzelbild korrigieren": "Correct this frame only<context=\"ECS3D panel\"/>",
+        "Markierte Werte als Justagepunkt setzen": "Key selected values<context=\"ECS3D panel\"/>",
+        "Vorhandene Schlüssel im Bereich ersetzen": "Replace existing keys in range<context=\"ECS3D panel\"/>",
+        "Gespeicherte Analyse im Bereich anwenden": "Apply saved analysis to range<context=\"ECS3D panel\"/>",
+        "Externe Analyse importieren …": "Import external analysis …<context=\"ECS3D panel\"/>",
+        "Keyframes in Vorschau markieren": "Mark keyframes in preview<context=\"ECS3D panel\"/>",
+        "Abbrechen": "Cancel<context=\"ECS3D panel\"/>",
+        "Rotation (°)": "Rotation (°)<context=\"ECS3D panel\"/>",
+        "Höhe (px)": "Height (px)<context=\"ECS3D panel\"/>",
+        "Maßstab": "Scale<context=\"ECS3D panel\"/>",
+        "Perspektive X": "Perspective X<context=\"ECS3D panel\"/>",
+        "Perspektive Y": "Perspective Y<context=\"ECS3D panel\"/>",
+        "Konvergenz (px)": "Convergence (px)<context=\"ECS3D panel\"/>",
+        "Rot Faktor": "Red gain<context=\"ECS3D panel\"/>",
+        "Grün Faktor": "Green gain<context=\"ECS3D panel\"/>",
+        "Blau Faktor": "Blue gain<context=\"ECS3D panel\"/>",
+        "Rot Offset": "Red offset<context=\"ECS3D panel\"/>",
+        "Grün Offset": "Green offset<context=\"ECS3D panel\"/>",
+        "Blau Offset": "Blue offset<context=\"ECS3D panel\"/>",
+        "Zahl erforderlich.": "Number required.<context=\"ECS3D panel\"/>",
+        "Parameter auswählen.": "Select parameters.<context=\"ECS3D panel\"/>",
+        "Datei nicht lesbar.": "Cannot read file.<context=\"ECS3D panel\"/>",
+        "Ungültige Analyse.": "Invalid analysis.<context=\"ECS3D panel\"/>",
+        "Keine Projektanalyse": "No project analysis<context=\"ECS3D panel\"/>",
+        "Bildpuffer geleert.": "Image cache cleared.<context=\"ECS3D panel\"/>",
+        "Analyse startet …": "Starting analysis…<context=\"ECS3D panel\"/>",
+        "Abspielkopf außerhalb der Auswahl.": "Playhead outside selection.<context=\"ECS3D panel\"/>",
+        "Keine Analyse auf dieser Ebene.": "No analysis on this layer.<context=\"ECS3D panel\"/>",
+        "Justagepunkte im Projekt": "Project alignment points<context=\"ECS3D panel\"/>"
+    };
     function _Translate(text) {
         var key=byGerman[text];
-        if (!key) return text;
+        if (!key || !catalog[key]) return text;
         var index=language.selection ? language.selection.index-1 : -1;
         if (index<0) {
             var host=String(app.isoLanguage || $.locale || "en").slice(0,2).toLowerCase();
             for (var i=0;i<locales.length;i++) if (locales[i].slice(0,2)===host) index=i;
         }
-        return catalog[key][index-1] || key.split("<context=")[0];
+        return catalog[key][Math.max(0,index)];
     }
     function _BindLabels(widget) {
         if (widget===language || widget===compare) return;
@@ -1760,7 +1870,7 @@ function ProjectAnalysis(layer, data) {
     reuse.helpTip="Bei Medienwechsel oder Änderungen an der Quelle den Puffer leeren.";
     cacheRow.add("button",undefined,"Puffer leeren").onClick=function () {
         imageCache={order:[]};
-        status.text="Bildpuffer geleert.";
+        status.text=_Translate("Bildpuffer geleert.");
     };
     var tolerance=_Input(raster,"Fehler (px)",2);
     tolerance.helpTip="Bei adaptiver Analyse Zwischenpunkte behalten, wenn der interpolierte Fehler diesen Wert überschreitet und die Korrektur hilft.";
@@ -2010,13 +2120,13 @@ function ProjectAnalysis(layer, data) {
     function _Run(_action) {
         return function () {
             try { status.text = _action(); }
-            catch (error) { status.text = String(error); }
+            catch (error) { status.text = _Translate(String(error.message || error)); }
         };
     }
     function _ShowAnalysis(saved) {
         data = saved;
         apply.enabled = !!saved;
-        source.text = saved ? "Im Projekt: " + saved.keys.length + " Justagepunkte" : "Keine Projektanalyse";
+        source.text = saved ? _Translate("Justagepunkte im Projekt") + ": " + saved.keys.length : _Translate("Keine Projektanalyse");
     }
     function _AnalysisSelection() {
         var ids = [];
@@ -2121,7 +2231,7 @@ function ProjectAnalysis(layer, data) {
         try {
             AlignmentTarget(true);
             read.onClick();
-        } catch (error) { status.text = String(error); }
+        } catch (error) { status.text = _Translate(String(error.message || error)); }
     };
     read.onClick = _Run(function () {
         var effect = AlignmentTarget();

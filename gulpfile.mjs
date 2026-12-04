@@ -77,7 +77,7 @@ async function Releases() {
 }
 Releases.µAutoClose = false;
 
-async function Manual() {
+async function checkReleaseLanguages(history) {
     for (const locale of ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"]) {
         const file = "i18x/gulp/" + locale + ".json";
         const messages = await _ReadJson(file);
@@ -87,12 +87,18 @@ async function Manual() {
             }
         }
     }
+}
+
+async function Manual() {
+    await checkReleaseLanguages(await _ReadJson("RELEASES.json"));
     await access(MANUAL);
     execFileSync("powershell.exe", ["-NoProfile", "-Command", "Invoke-Item -LiteralPath '" + MANUAL + "'"]);
 }
 
 async function Check() {
+    await buildPanelLanguages(true);
     const history = await _ReadJson("RELEASES.json");
+    await checkReleaseLanguages(history);
     const manifest = await _ReadJson("package.json");
     if (_Version(history[0]) !== manifest.version) {
         throw new Error('Version mismatch<context="release check"/>'.i18xTrans());
@@ -344,10 +350,12 @@ function _VerifyPanel() {
 }
 
 export async function installPanel() {
+    await panelLanguages();
     await _InstallFiles([[panelFile, await readFile(panelSource)]], _VerifyPanel);
 }
 
 export async function setup() {
+    await panelLanguages();
     ReportProgress(0.05, "EffectCraft");
     await Promise.all([access(editor), access(cli)]);
     const manifest = await _ReadJson(path.join(root, "package.json"));
@@ -401,3 +409,51 @@ installPanel.µGroup = Plugin.µGroup;
 setupRust.µGroup = Plugin.µGroup;
 setupRust.µDisplayName = 'Install Rust and build WASM<context="µDisplayName"/>'.i18xRegister();
 installPanel.µDisplayName = 'Install or update ECS3D panel<context="µDisplayName"/>'.i18xRegister();
+
+async function buildPanelLanguages(checkOnly) {
+    const locales = ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"];
+    const catalog = {};
+    for (const locale of locales) {
+        const messages = await _ReadJson("i18x/panel/" + locale + ".json");
+        if (locale === "en-US") {
+            for (const key of Object.keys(messages)) catalog[key] = [];
+        }
+        for (const key of Object.keys(catalog)) {
+            if (!messages[key]?.trim()) throw new Error(locale + " missing " + key);
+            catalog[key].push(messages[key]);
+        }
+        for (const key of Object.keys(messages)) {
+            if (!Object.hasOwn(catalog, key)) throw new Error(locale + " unknown " + key);
+        }
+    }
+    const source = await readFile(panelSource, "utf8");
+    const labels = JSON.parse(source.match(/var byGerman=(\{[\s\S]*?\});/)[1]);
+    const keys = new Set(Object.values(labels));
+    for (const key of keys) {
+        if (!catalog[key]) throw new Error("Missing panel translation: " + key);
+    }
+    for (const key of Object.keys(catalog)) {
+        if (!keys.has(key)) throw new Error("Missing ScriptUI label: " + key);
+    }
+    const block = /    \/\/ BEGIN generated i18x[\s\S]*?    \/\/ END generated i18x/;
+    if (!block.test(source)) throw new Error("Missing panel translation markers");
+    const rows = Object.entries(catalog).map(([key, values]) =>
+        "        " + JSON.stringify(key) + ": " + JSON.stringify(values));
+    const generated = [
+        "    // BEGIN generated i18x",
+        "    var locales=" + JSON.stringify(locales) + ";",
+        "    var catalog={",
+        rows.join(",\n"),
+        "    };",
+        "    // END generated i18x"
+    ].join("\n").replaceAll("\n", source.includes("\r\n") ? "\r\n" : "\n");
+    const updated = source.replace(block, () => generated);
+    if (updated === source) return;
+    if (checkOnly) throw new Error("Run gulp panelLanguages to refresh ECS3D.jsx");
+    await writeFile(panelSource, updated);
+}
+
+export async function panelLanguages() {
+    await buildPanelLanguages(false);
+}
+panelLanguages.µGroup = Plugin.µGroup;

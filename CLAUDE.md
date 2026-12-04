@@ -161,3 +161,8 @@ Die WASM-Feinanalyse verfeinert die Rastertreffer direkt im Quellbild. Normalisi
 Aktueller CHD-Vergleich mit tools/check_alignment.py, 515 Paare an sechs Zeitpunkten, Fehler in Quellpixeln. Mittel / Median / P95 jetzt 1,700 / 0,741 / 7,832 gegenüber bisherigem WASM 1,757 / 0,751 / 7,585. Der Mittelwert verbessert sich, große Restfehler bleiben ein Schwerpunkt. Die CHD-Szene diente zur Variantenwahl. Weitere unabhängige Szenen sind erforderlich. CHD-Auto bleibt die dokumentierte JSX-Referenz. Zum Nachmessen CHD.ecproj neu analysieren und die gespeicherte Kopie mit --project prüfen.
 
 Versuch mit Rasterabstand 2 statt 3 im Feindurchlauf von Grid::matches ergibt 1,693 / 0,712 / 7,506, benötigt aber rund 160 statt 30 Sekunden. Standard bleibt Abstand 3. Für einen späteren Präzisionsmodus zuerst die wiederholte Berechnung beim Auslesen des Ergebnisses untersuchen.
+## Panel-Sprachen und Veröffentlichung
+
+Die acht UTF-8-Kataloge unter i18x/panel enthalten englische Schlüssel mit Kontext. Neue ScriptUI-Quelltexte in byGerman in ECS3D.jsx zuordnen. Diese Zuordnung bleibt beim redaktionellen Ändern der deutschen Übersetzung stabil. Den generierten Block ausschließlich mit gulp panelLanguages aktualisieren. setup und installPanel erzeugen ihn vor der Installation. gulp check prüft Schlüssel, Übersetzungen, eingebetteten Stand und Release-Texte. Dynamische Meldungen, Tooltips und WASM-Parameter noch auf vollständige Abdeckung prüfen.
+
+Die öffentliche README in allen Sprachen frei von internen Git-, Backup- und Netzwerkdetails halten. Social Preview mit beiden Original-Logos unter docs/social-preview.jpg. Das deutsche Word-Handbuch wird zunächst vom Autor überarbeitet. Übersetzungen erst nach Freigabe dieser Fassung.

@@ -81,23 +81,6 @@ This example analyzes seconds 10 to just before 20. The MP4 name supplies the JS
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
-### Project tasks
-
-Run `npm install` with microGulp alongside ECS3D. In Windows PowerShell, `npx gulp manual` opens Word, `releases` shows changes and `check` checks versions, Python syntax and the Word document. Set `ECS3D_PYTHON` to select the interpreter. Without arguments `preview` shows help.
-
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-Review changes with `gitStatus`. `gitCommit` commits all changes using optional `ECS3D_COMMIT`. `gitPush` sets up origin if needed, merges remote main and pushes without force. Resolve conflicts, commit and retry.
-
-**The NAS mirror deletes obsolete files and folders.** It includes Git history and skips caches and test images. Override the destination with `MU_NAS_BACKUP` pointing to a dedicated ECS3D folder.
-
-`npx gulp backup:nas` → `\\192.168.0.197\nas16tb\Projects\ECS3D`
-
-<a id="de"></a>
-
 ## Deutsch
 
 Punktsuche, evolutionäre Justage und Farbabgleich laufen in Rust/WASM. Bei Bedarf übernimmt automatisch JSX.
@@ -120,28 +103,9 @@ ECS3D ist die Neuauflage von **AES3D** für EffectCraft. Die ursprünglichen Skr
 
 [Deutsches Handbuch](docs/manual/de-DE.src.docx) · [Versionshistorie](RELEASES.json)
 
-Für µGulp einmal `npm install` ausführen. Die lokale API liegt im Nachbarprojekt microGulp.
-`npx gulp manual` öffnet Word unter Windows, `releases` zeigt die Historie und `check` prüft Versionsgleichheit, Python-Syntax und den Zugriff auf den Word-Dokumentteil.
-`preview` zeigt ohne Argumente die CLI-Hilfe. Beispiel für PowerShell:
+### Optionaler Python-Export
 
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-Bei Bedarf den Interpreter über ECS3D_PYTHON auswählen.
-
-### NAS-Sicherung
-
-Der Task backup:nas (Standardziel \\192.168.0.197\nas16tb\Projects\ECS3D) ersetzt die NAS-Kopie einschließlich Git-Historie und löscht veraltete Dateien und Ordner. Das Ziel (optional MU_NAS_BACKUP) muss ECS3D heißen. Caches und Testbilder werden ausgespart.
-
-### Git in µGulp
-
-1. `gitStatus` zeigt die Änderungen einschließlich neuer Dateien.
-2. `gitCommit` übernimmt alle Änderungen im Projekt. Optional bestimmt die Umgebungsvariable `ECS3D_COMMIT` den Commit-Text.
-3. `gitPush` richtet bei Bedarf origin für mamekudz/ECS3D ein, integriert einen vorhandenen main-Branch und pusht ohne Force. Bei Konflikten die Dateien prüfen, Konflikte auflösen, committen und erneut pushen.
-
-Offline-Prototyp für zwei synchronisierte SDR-Videos mit konstanter Bildrate. Python 3.11 oder neuer installieren. In PowerShell im Projektordner ausführen:
+Für zwei synchronisierte SDR-Clips mit gleicher konstanter Bildrate Python ab Version 3.11 installieren und im Projektordner ausführen.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -236,23 +200,6 @@ Este ejemplo analiza desde el segundo 10 hasta antes del 20. El nombre MP4 sirve
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
-### Tareas del proyecto
-
-Ejecuta `npm install` con microGulp junto a ECS3D. En PowerShell, `npx gulp manual` abre Word, `releases` muestra cambios y `check` verifica versiones, sintaxis Python y documento Word. Selecciona el intérprete con `ECS3D_PYTHON`. Sin argumentos, `preview` muestra ayuda.
-
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-Revisa con `gitStatus`. `gitCommit` confirma todo con el mensaje opcional `ECS3D_COMMIT`. `gitPush` configura origin si hace falta, integra main remoto y envía sin forzar. Resuelve conflictos, confirma y repite.
-
-**La réplica NAS elimina archivos y carpetas obsoletos.** Incluye Git y omite cachés e imágenes de prueba. Para otro destino, asigna una carpeta exclusiva ECS3D a `MU_NAS_BACKUP`.
-
-`npx gulp backup:nas` → `\\192.168.0.197\nas16tb\Projects\ECS3D`
-
-<a id="fr"></a>
-
 ## Français
 
 La recherche de correspondances, l’alignement évolutif et la correction colorimétrique utilisent Rust/WASM avec repli automatique sur JSX.
@@ -309,23 +256,6 @@ Cet exemple analyse de 10 à 20 secondes, fin exclue. Le nom MP4 sert de base au
 ```powershell
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
-
-### Tâches du projet
-
-Lancez `npm install` avec microGulp à côté d’ECS3D. Dans PowerShell, `npx gulp manual` ouvre Word, `releases` affiche les changements et `check` vérifie les versions, la syntaxe Python et le document Word. Choisissez l’interpréteur via `ECS3D_PYTHON`. Sans arguments, `preview` affiche l’aide.
-
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-Vérifiez avec `gitStatus`. `gitCommit` valide tout avec le message facultatif `ECS3D_COMMIT`. `gitPush` configure origin au besoin, fusionne main distant et envoie sans forcer. Résolvez les conflits, validez et réessayez.
-
-**Le miroir NAS supprime les fichiers et dossiers obsolètes.** Il inclut Git et exclut les caches et images de test. Pour changer de destination, indiquez un dossier ECS3D dédié dans `MU_NAS_BACKUP`.
-
-`npx gulp backup:nas` → `\\192.168.0.197\nas16tb\Projects\ECS3D`
-
-<a id="ja"></a>
 
 ## 日本語
 
@@ -384,23 +314,6 @@ File → Scripts → Install Script UI Panel で `ECS3D.jsx` を導入し Window
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
-### プロジェクト作業
-
-隣に microGulp を置き `npm install` を実行します。PowerShell の `npx gulp manual` は Word、`releases` は履歴を開き、`check` は版、Python 構文、Word 文書を確認します。`ECS3D_PYTHON` で実行環境を選択します。`preview` は引数なしでヘルプを表示します。
-
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-`gitStatus` で確認し `gitCommit` で全変更を記録します。メッセージは `ECS3D_COMMIT` で指定できます。`gitPush` は必要なら origin を設定し、リモート main を統合して通常のプッシュを行います。競合は解決してコミット後に再試行します。
-
-**NAS ミラーは不要なファイルとフォルダーを削除します。** Git 履歴を含み、キャッシュとテスト画像を除きます。別の専用 ECS3D フォルダーは `MU_NAS_BACKUP` で指定します。
-
-`npx gulp backup:nas` → `\\192.168.0.197\nas16tb\Projects\ECS3D`
-
-<a id="ko"></a>
-
 ## 한국어
 
 대응점 검색, 진화 알고리즘 정렬, 색상 일치를 Rust/WASM으로 처리하며 필요하면 JSX로 자동 전환합니다.
@@ -457,23 +370,6 @@ File → Scripts → Install Script UI Panel에서 `ECS3D.jsx`를 설치하고 W
 ```powershell
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
-
-### 프로젝트 작업
-
-옆 폴더에 microGulp를 두고 `npm install`을 실행합니다. PowerShell에서 `npx gulp manual`은 Word를 열고 `releases`는 기록을 표시하며 `check`는 버전, Python 구문과 Word 문서를 검사합니다. `ECS3D_PYTHON`으로 인터프리터를 지정합니다. 인수 없는 `preview`는 도움말을 표시합니다.
-
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-`gitStatus`로 확인하고 `gitCommit`으로 모두 커밋합니다. 메시지는 `ECS3D_COMMIT`으로 지정합니다. `gitPush`는 필요하면 origin을 설정하고 원격 main을 병합한 뒤 일반 푸시합니다. 충돌을 해결하고 커밋한 뒤 재시도하세요.
-
-**NAS 미러는 오래된 파일과 폴더를 삭제합니다.** Git 기록을 포함하고 캐시와 테스트 이미지는 제외합니다. 별도 ECS3D 폴더는 `MU_NAS_BACKUP`으로 지정합니다.
-
-`npx gulp backup:nas` → `\\192.168.0.197\nas16tb\Projects\ECS3D`
-
-<a id="ru"></a>
 
 ## Русский
 
@@ -532,23 +428,6 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 stereo.mp4 --mode s
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
-### Задачи проекта
-
-Разместите microGulp рядом и выполните `npm install`. В PowerShell `npx gulp manual` открывает Word, `releases` показывает историю, `check` проверяет версии, синтаксис Python и документ Word. Интерпретатор задаёт `ECS3D_PYTHON`. Без аргументов `preview` выводит справку.
-
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-`gitStatus` показывает изменения. `gitCommit` фиксирует всё с необязательным сообщением `ECS3D_COMMIT`. `gitPush` при необходимости настраивает origin, объединяет удалённую main и отправляет без принуждения. Разрешите конфликты, зафиксируйте и повторите.
-
-**Зеркало NAS удаляет устаревшие файлы и папки.** История Git сохраняется, кеши и тестовые изображения исключаются. Другую выделенную папку ECS3D задаёт `MU_NAS_BACKUP`.
-
-`npx gulp backup:nas` → `\\192.168.0.197\nas16tb\Projects\ECS3D`
-
-<a id="zh"></a>
-
 ## 简体中文
 
 对应点搜索、进化式对齐和颜色匹配由 Rust/WASM 执行，必要时自动切换到 JSX。
@@ -605,18 +484,3 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 stereo.mp4 --mode s
 ```powershell
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
-
-### 项目任务
-
-将 microGulp 放在同级目录并运行 `npm install`。在 PowerShell 中，`npx gulp manual` 打开 Word，`releases` 显示历史，`check` 检查版本、Python 语法和 Word 文档。用 `ECS3D_PYTHON` 指定解释器。`preview` 无参数时显示帮助。
-
-```powershell
-$env:ECS3D_ARGS = '["examples/CHD/left.mp4","examples/CHD/right.mp4","test.mp4","--mode","tb"]'
-npx gulp preview
-```
-
-`gitStatus` 查看更改，`gitCommit` 提交全部更改，可用 `ECS3D_COMMIT` 指定说明。`gitPush` 按需设置 origin，合并远程 main 后正常推送。如有冲突，请解决并提交后重试。
-
-**NAS 镜像会删除过时的文件和目录。** 包含 Git 历史，排除缓存和测试图像。可用 `MU_NAS_BACKUP` 指定其他专用 ECS3D 目录。
-
-`npx gulp backup:nas` → `\\192.168.0.197\nas16tb\Projects\ECS3D`

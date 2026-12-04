@@ -1,4 +1,5 @@
 {
+	"Manage panel translations in eight languages with i18x.<context=\"release info\"/>": "Manage panel translations in eight languages with i18x.",
 	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "Fine analysis refines stereo correspondences in the original image at subpixel precision.",
 	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.",
 	"Edit stereo keyframes, switch preview layouts and explore the corrected CHD demo.<context=\"release info\"/>": "Edit stereo keyframes, switch preview layouts and explore the corrected CHD demo.",
