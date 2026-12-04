@@ -1,6 +1,8 @@
 # ECS3D
 
-µGulp verwendet project.title und project.logo aus microgulp.config.json mit dem historischen AES3D-PNG. Tasknamen über µDisplayName und i18xRegister pflegen.
+Einziges Git-Beispiel ist das CHD-Stereopaar unter examples/CHD (left.mp4, right.mp4). Quelle: AES3D S3D Resources/templates/{{template}}_CHD_l.mov und _r.mov. Beide Augen mit Lanczos auf 1448 × 540 verkleinert, H.264 CRF 24, preset slow, 482 Bilder bei 24 fps. Für Messungen in Originalauflösung die externen MOV-Dateien verwenden.
+
+µGulp verwendet project.title und project.logo aus microgulp.config.json. README und µGulp verwenden docs/s3d_logo.png, einen transparenten Export (902 × 1021 Pixel) aus der Illustrator-Vorlage. Das historische 19 × 21 Pixel große Panel-Icon eignet sich nur für kleine Schaltflächen. Tasknamen über µDisplayName und i18xRegister pflegen.
 
 Der Task backup:nas (Standardziel \\192.168.0.197\nas16tb\Projects\ECS3D) ersetzt die NAS-Kopie einschließlich Git-Historie und löscht veraltete Dateien und Ordner. Das Ziel (optional MU_NAS_BACKUP) muss ECS3D heißen. Caches und Testbilder werden ausgespart.
 
