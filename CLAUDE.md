@@ -183,12 +183,13 @@ Stand 05.12.2026, 0.2.0-beta. Diese Liste bei weiteren Änderungen fortschreiben
 
 ### GitHub und nächste testbare Beta
 
-- [x] Zwölf GitHub Topics gesetzt. ECS3D im ArtCraft-Discord unter artcraft-plugins mit Tag EffectCraft vorgestellt.
+- [x] 18 GitHub Topics und englische About-Beschreibung am 05.12.2026 öffentlich geprüft. Vorstellung im ArtCraft-Discord unter artcraft-plugins mit Tag EffectCraft bereits erfolgt.
 - [x] Social Preview mit Original-S3D-Logo und µGulp-ready-Logo erstellt (`docs/social-preview.jpg`, 1280 × 640). Interne Git- und NAS-Anleitungen in allen acht README-Sprachabschnitten entfernt.
-- [ ] Auf GitHub unter Settings → General → Social preview prüfen, ob der manuelle Upload bereits erfolgt ist. Falls nötig die JPG-Datei hochladen. Gespeicherte Vorschau mit beiden Logos kontrollieren. Der automatische Chrome-Upload war blockiert.
+- [x] Hinterlegte GitHub Social Preview am 05.12.2026 mit beiden Logos geprüft.
 - [ ] Lokale Änderungen einschließlich neuer Sprachdateien und JPG prüfen, über den vorgesehenen µGulp-Ablauf committen und pushen. Öffentliche README, Links, Demo und Repository-Stand anschließend kontrollieren.
-- [ ] Vollständigen `gulp check` mit ausführbarem Python wiederholen (bei Bedarf ECS3D_PYTHON setzen). Letzter Lauf erreichte die Python-Prüfung und scheiterte mit EPERM. Rust-Tests, WASM-Build, JSX-Fallback und EffectCraft-CLI einschließlich Speichern und Wiederöffnen prüfen.
-- [ ] Reproduzierbaren Gulp-Task für ein versioniertes Installations-ZIP erstellen. Panel, kompilierte WASM-Module, Manifeste, Laufzeitdateien und kurze Installations-/Updateanleitung aufnehmen. Demo mit relativen Medienpfaden verlinken. Installation ohne Entwicklerwerkzeuge auf einem frischen System testen, unterstützte Host-Versionen dokumentieren.
+- [x] gulp check mit ECS3D_PYTHON erfolgreich wiederholt.
+- [ ] Rust-Tests, WASM-Build, JSX-Fallback sowie Speichern und Wiederöffnen in EffectCraft prüfen.
+- [x] Reproduzierbares Installations-ZIP und isolierter Installationstest über libraryPrepare. Zweites Windows-System noch prüfen.
 - [ ] README auf veraltete Installationsschritte, Dateinamen und Messwerte prüfen. Einfachen Download und Einstieg in allen acht Sprachen hervorheben. Versionsstände, RELEASES.json und übersetzte Release-Texte abgleichen. Nach Freigabe GitHub-Prerelease mit Tag und geprüftem ZIP veröffentlichen.
 
 ### i18x und Bedienoberfläche
@@ -200,8 +201,9 @@ Stand 05.12.2026, 0.2.0-beta. Diese Liste bei weiteren Änderungen fortschreiben
 
 ### Handbuch nach Freigabe durch Meinolf
 
-- [ ] Meinolf überarbeitet Inhalt und Layout der vorhandenen `docs/manual/de-DE.src.docx` am Wochenende selbst. Bis zur Freigabe die Word-Quelle vor automatischem Überschreiben schützen.
-- [ ] Anschließend die freigegebene Datei als verbindliche Vorlage für die sieben weiteren Sprachen verwenden. Manuelle Änderungen, Abbildungen, Formatvorlagen, Kopf-/Fußzeilen und Seitenzahlen übernehmen. Umbrüche, Verzeichnisse und Begriffe gegen das jeweilige Panel prüfen. Handbücher in README und Auslieferung verlinken.
+- [x] Manuelles Layout übernommen. docs/manual/de-DE.src.docx mit +++VERSION+++ bleibt die geschützte Quelle.
+- [x] Acht PDF- und Word-Ausgaben vorhanden und verlinkt. LibreOffice aktualisiert die Felder über GulpHelper.API_UpdateAndPDFExport.
+- [ ] Übersetzungen und Seitenumbrüche redaktionell prüfen.
 
 ### Justage und Leistung
 
@@ -214,4 +216,93 @@ Stand 05.12.2026, 0.2.0-beta. Diese Liste bei weiteren Änderungen fortschreiben
 ### Weitere Bekanntmachung
 
 - [ ] Kurze Vorher-nachher-Demo mit Anaglyphenansicht, automatischer Analyse und manueller Keyframe-Korrektur vorbereiten.
-- [ ] Prüfen, ob ArtCraft ein Plugin-Verzeichnis anbietet. Nach Freigabe den Download im bestehenden Discord-Thread ergänzen und geeignete Stereoskopie-Communitys ansprechen.
+- [ ] Katalogstatus erneut prüfen. Nach Freigabe den Download im bestehenden Discord-Thread ergänzen und geeignete Stereoskopie-Communitys ansprechen.
+
+## Website, GitHub und Suchmaschinen · 05.12.2026
+
+### Öffentlicher Stand und Quellen
+
+- Ziel ist https://mamekudz.github.io/ECS3D/ mit Englisch am Projektstamm und de/, es/, fr/, ja/, ko/, ru/, zh/. Den Großbuchstaben im Projektpfad beibehalten. GitHub Pages steht auf GitHub Actions. Bei der Prüfung lieferte die Zieladresse noch „Site not found“. Die neue README und die Website benötigen Commit, Push und Deployment.
+- Die englische About-Beschreibung bezeichnet ECS3D als unabhängiges stereoskopisches EffectCraft-Plugin und nennt Synchronisation, Justage, Farbe, Keyframes und Ausgabe. Alle zwölf bisherigen Topics blieben erhalten. Hinzu kamen s3d, stereo-alignment, video-synchronization, wasm, visual-effects und motion-graphics. Die gesetzte Grafik docs/social-preview.jpg zeigt beide Originalmarken und dient auch als Social Card.
+- README.md enthält alle acht Sprachabschnitte. Die englische Hauptüberschrift, Einstiege, stabile Sprachanker, Links und die Erklärung von S3D gegenüber Objektrendering wurden ergänzt. Die GitHub-Releases-Seite war leer. Bis zum geprüften Paket auf das Quell-ZIP und Windows-Setup verweisen. Bei Veröffentlichung den Hinweis availability, den Download und den Beta-Status aktualisieren.
+- package.json bezieht gulp-mu-gulp-api aus npm (^0.8.1). Das beseitigt die Abhängigkeit vom lokalen Nachbarprojekt beim Installieren aus GitHub. Bei lokaler API-Entwicklung bei Bedarf npm link separat verwenden. Die Website selbst läuft mit Node 22.16+ ohne npm-Installation im Pages-Runner.
+- website/en-US.src.json liefert die englischen Texte. i18x/website/<locale>.json verwendet die englische Phrase mit stabilem Kontext wie die Taskkataloge. websiteTranslations gleicht die Schlüssel ab. Neue Zieltexte redaktionell ergänzen und den Task erneut ausführen. Fehlende Übersetzungen sperren den Build. Tasktexte über i18x/gulp pflegen. Bei Änderungen auch die entsprechenden README-Abschnitte prüfen.
+- website/build.mjs erzeugt statisches HTML mit Sprachlinks, selbstreferenziellen Canonicals, x-default, Open Graph, Twitter Cards, SoftwareApplication, WebPage und BreadcrumbList für Unterseiten. package.json liefert die Version, RELEASES.json führt die Historie. Die Sitemap enthält die acht kanonischen Seiten. Alle fertigen Handbücher werden explizit kopiert. Die deutsche Word-Quelle bleibt außerhalb des Builds.
+- website/effectcraft.webp und videos.webp sind zugeschnittene echte Aufnahmen des CHD-Auto-Projekts mit Geometrie- und Videos-Panel. before.webp und after.webp zeigen Frame 120 bei 24 fps aus CHD Original SBS und CHD Stereo, jeweils Rot links und Grün/Blau rechts. Die Messung 1,826 → 1,719 px betrifft 515 unabhängige Paare des Clips. Bei Bildwechsel Herkunft und Veröffentlichungsrechte erneut prüfen.
+
+### Betrieb über µGulp
+
+- Gruppe Website mit lokalisierten Namen, Versionsplatzhalter, Icons und Tooltips. websiteBuild erzeugt und prüft website/dist. websitePreview öffnet die lokale Ausgabe. websiteTranslations aktualisiert Kataloge. websiteSeo prüft zusätzlich externe HTTP-Ziele. websiteSitemap erzeugt Sitemap und robots.txt. websiteLive, websiteGoogle und websiteBing öffnen die jeweiligen Dienste.
+- Git und NAS sichern die Quellen einschließlich Bilder und Workflow. website/dist ist reproduzierbar und von Git und NAS ausgeschlossen. Nur das frisch erzeugte dist aus dem Actions-Runner wird ausgeliefert.
+- [ ] Änderungen prüfen und über gitStatus, gitCommit und gitPush auf main bringen. websitePublish prüft einen sauberen und mit GitHub identischen Stand und startet website.yml. Ohne angemeldete GitHub CLI öffnet sich die Workflow-Seite. Dort „Run workflow“ für main auswählen. Alternativ direkt https://github.com/mamekudz/ECS3D/actions/workflows/website.yml verwenden. Bei der ersten Ausführung ggf. die Umgebung github-pages freigeben. Der Workflow ist bewusst manuell. Ein Push allein startet kein Deployment.
+- [ ] Nach grünem Lauf öffentliche Seiten, Bilder, Downloads und Sitemap prüfen. In GitHub About die Website https://mamekudz.github.io/ECS3D/ eintragen. Installation aus einem frischen öffentlichen ZIP auf einem zweiten Windows-System prüfen. Die Beta-Veröffentlichung separat freigeben.
+- Lokale Prüfung mit Node 22, gulp check (ECS3D_PYTHON), Website-Build, Katalogen und Links. Separater Test mit dem API-Quellstand 0.8.1 und beiden Verifizierungsvariablen. Browserprüfung aller Sprachen und der mobilen Breite. GitHub-Links einschließlich ZIP im Browser geprüft. Die Shell konnte GitHub und externe HTTP-Ziele nicht erreichen. websiteSeo auf einem Rechner mit Netz wiederholen.
+
+### Eigentum, Indexierung und Erfolgskontrolle
+
+1. In https://search.google.com/search-console/ eine URL-Präfix-Property für die exakte Projektadresse einschließlich abschließendem Schrägstrich hinzufügen. HTML-Tag wählen. Unter GitHub → Settings → Secrets and variables → Actions → Variables den reinen content-Wert als GOOGLE_SITE_VERIFICATION speichern. Die öffentliche Kennung beim nächsten Deployment einbetten, danach in Google bestätigen und dauerhaft behalten.
+2. In https://www.bing.com/webmasters/ die bestätigte Google-Property importieren oder separat per Meta-Tag bestätigen. Dafür den content-Wert als BING_SITE_VERIFICATION setzen und neu veröffentlichen. Beide Variablen können gemeinsam gesetzt werden.
+3. In beiden Diensten https://mamekudz.github.io/ECS3D/sitemap.xml einreichen. Startseite und Sprachseiten per URL-Prüfung live testen und die erste Indexierung anfordern. Später Abruf, gewählte Canonical, Indexstatus und Ausschlussgründe nachsehen.
+4. Nur https://mamekudz.github.io/robots.txt gilt für den Host. Die Projektdatei unter /ECS3D/ dient als Vorlage. Falls das Benutzerseiten-Repository verwaltet wird, dort die Sitemap-Zeile ergänzen und bestehende Regeln für andere Projekte respektieren.
+5. Impressionen, Klicks, Suchbegriffe und Zielseiten für EffectCraft, ECS3D, S3D, Stereo Alignment und AE S3D monatlich vergleichen. In Google den Bericht zur generativen Suche verwenden, sofern freigeschaltet. In Bing AI Performance die zitierten URLs und Suchanfragen verfolgen. Stichproben mit Sprache, Datum und Quellen protokollieren. Indexierung und Erwähnungen in KI-Antworten entscheiden die jeweiligen Dienste.
+
+### EffectCraft und Community
+
+Die [Plugin-Dokumentation](https://github.com/storytold/effectcraft/blob/main/docs/plugins.md) beschreibt die Plug-in Library. Die [Katalogvorlage](https://github.com/storytold/effectcraft/tree/main/examples/plugin-catalog) enthält das Einreichungsverfahren. Das dort verlinkte Repository storytold/effectcraft-plugins lieferte beim Aufruf 404. Im Hauptprojekt war kein Discussions-Reiter sichtbar. Den aktiven Einreichungsort beim Maintainer klären. Der bestehende ArtCraft-Discord-Thread ist ein möglicher Kontakt.
+
+- [x] Lizenz, Paket-IDs, Host und lokale Validierung sind im Abschnitt EffectCraft Plugin Library dokumentiert. Öffentliche Einreichung bleibt offen.
+- [ ] Folgenden englischen Entwurf vor Verwendung freigeben lassen. Kein Beitrag und kein PR wurde abgesendet.
+
+#### Discussion draft
+
+**ECS3D — stereoscopic video alignment and synchronization for EffectCraft**
+
+Hi EffectCraft team,
+
+I built ECS3D mainly for my own stereo footage. It follows AE S3D, my earlier After Effects script used on *Bunker of the Dead*.
+
+ECS3D opens left and right recordings, estimates a whole-frame offset from motion and lets you check the timing manually. You can align one shot at a time, match color and contrast, and refine convergence with editable EffectCraft keyframes. The repository includes a stereo pair from the film, a worked project and manuals in eight languages.
+
+The Windows beta combines a JSX panel with Rust/WebAssembly modules. What is the preferred place to list a community plugin with both components? Would you recommend submitting eligible WASM effects to the Plug-in Library and linking separate panel installation instructions?
+
+Project, source and demo: https://github.com/mamekudz/ECS3D
+
+Thanks,
+Meinolf Amekudzi
+
+## EffectCraft Plugin Library · Stand 05.12.2026
+
+Dieser Abschnitt aktualisiert die frühere Planung unter „GitHub und nächste testbare Beta“ sowie „EffectCraft und Community“. MIT für den ECS3D-Code wurde von Meinolf ausdrücklich gewählt. LICENSE und package.json sind angepasst. Film, Standbilder, Logos, Marken und Fremdinhalte sind ausgenommen. Rechte für eine weitergehende Nutzung der Medien gesondert klären.
+
+### Offizielle Vorgaben und Status
+
+- [Katalog](https://github.com/storytold/effectcraft-plugins) beim erneuten direkten Aufruf in GitHub mit HTTP 404. Keine öffentlich erreichbare Einreichung und kein verifizierbarer Fork. Ein privates oder umbenanntes Repository ist möglich. Der Quellcode der Plug-in Library und die Anleitung nennen weiterhin diese Adresse. Einträge werden nach CI und Review durch die Maintainer übernommen. Eine Aufnahme oder dauerhafte Verlinkung ist bislang offen.
+- Geprüft wurden [Veröffentlichung](https://github.com/storytold/effectcraft/blob/main/docs/publishing-plugins.md), [Plugin-API](https://github.com/storytold/effectcraft/blob/main/docs/plugins.md), [Katalogvorlage und CI](https://github.com/storytold/effectcraft/tree/main/examples/plugin-catalog) und der Parser in crates/engine/src/system/library.rs. Referenzcommit 0702e31545ece58f74b74884307e1ea3ba93ce17. Bei Eröffnung aktuelle Regeln und Zielbranch erneut prüfen.
+- Schema 1 mit packages, höchstens 4 MiB und 10.000 Paketen laut Schema. ID dauerhaft eindeutig, bis 100 Zeichen, Buchstaben/Ziffern/Punkt/Bindestrich/Unterstrich, keine doppelten oder randständigen Punkte. Effekt-IDs exakt aus dem Manifest, kein reserviertes ec.-Präfix. Name, zutreffende Beschreibung, Autor, offene SPDX-Lizenz mit Lizenzdatei, öffentliches Quellrepository und passende kleingeschriebene Tags pflegen. Keine fremden Adobe-Marken oder Medien im Eintrag. Optionales kurzes Vorschauvideo auf unterstütztem HTTPS-Host.
+- Pro Version genau ein WASM-Release-Asset im angegebenen GitHub-Repository, höchstens 64 MiB. Reproduzierbarer Quelltag, keine Imports, unterstützte ABI, korrekte effects-Liste, minApp, exakte Bytezahl und SHA-256. Version rein numerisch mit Punkten, maximal 32 Zeichen. Für v0.2.0-beta ist 0.2.0 vorgesehen. Sobald öffentlich gelistet, diese Nummer und die Assets niemals ersetzen. Auch für die folgende stabile Fassung eine höhere Nummer verwenden. Vorherige Versionen und Prüfsummen beim Ergänzen erhalten.
+- Aussagekräftige Vorgaben, reproduzierbare Ergebnisse bei verschiedenen Größen, funktionierende Live-Vorschau und manuelles Review gehören zur Aufnahme. Preview verändert das Beispiel sichtbar. Align startet absichtlich neutral. Local Match findet auf dem künstlichen Katalogbild keine wirksame Korrektur. Beide zeigen auf dem Testmotiv ein unverändertes Bild. Dies im Review offenlegen und bei Bedarf zunächst nur Preview einreichen. Die echten Screenshots stammen aus dem vollständigen Paket. Kein Video erfunden.
+
+### Technische Entscheidung und Testergebnisse
+
+- Installierter Host 0.26.0 unter Windows. Katalogformat, WASM-ABI und native Manifest-API sind getrennt versioniert. Format 1 funktioniert, Format 2 wurde ausdrücklich abgewiesen. Alle vier regulären Module exportieren ABI 1 und verwenden Manifest-API 1. Der Host unterstützt auch ABI 2 mit ec_render2 und Nachbarframes. Ein separater temporärer ABI-2-Test auf Basis von Preview mit Manifest-API 1 und Katalog-api 2 wurde erfolgreich mit 24 Frames gerendert und installiert. Er reicht den aktuellen Frame weiter und ist kein Release-Asset. ECS3D braucht für die vorhandenen Einzelbild-Effekte keine Nachbarframe-ABI. minApp 0.26.0 ist konservativ die getestete Version für den Katalog.
+- Paketnamespace io.github.mamekudz.ecs3d mit den Endungen .align, .preview und .local. Alle bisherigen Effekt-IDs de.dongleware.ecs3d.* bleiben für Projektkompatibilität stabil. Analysis liefert Messdaten für ScriptUI und gehört nur in das vollständige Paket. Die Library kann keine JSX-Panels oder Mehrdateipakete installieren. Ihr repo-Feld führt nach Aufnahme über „Open on GitHub“ zum ECS3D-Repository.
+- Vollständige Installation per entpacktem ZIP und Effect → Install Effect Plug-in Bundle (Folder). Das lokale Bündel enthält vier WASM-Dateien, ECS3D.jsx, INSTALL.txt und LICENSE. Entpacktes ZIP über die echte Desktop-Bridge in ein frisches EFFECTCRAFT_CONFIG_DIR installiert. Vier Effekte und Panel nach Neustart nachgewiesen, kopierte Dateien geprüft und JSX im CLI ausgeführt. Der reine Headless-Befehl effect.plugins.install hat in 0.26.0 keinen Installationsordner. Einzelpakete und Vollinstallation wegen identischer Effekt-IDs getrennt testen.
+- Offizielles Draft-2020-12-Schema gegen den HTTPS-Index und die kombinierte Vorlage mit Ajv erfolgreich geprüft. Originales scripts/validate.sh mit Git Bash, jq 1.8.2, curl, sha256sum und EFFECTCRAFT_CLI erfolgreich ausgeführt. Für file-URLs gemäß Anleitung SKIP_SCHEMA=1, da das öffentliche Schema HTTPS verlangt. Windows-jq läuft mit -b für LF. Alle drei Module geprüft, heruntergeladen, installiert, erneut geladen und nach Neustart im Desktop gefunden. Je 24 Vorschauframes. Absichtlich falsche Prüfsumme abgelehnt. Die echte öffentliche Downloadprüfung und die CI des Zielprojekts bleiben offen.
+- Local Match überschritt zunächst das WASM-Rechenlimit der Library-Vorschau. local.rs berechnet Summe und Varianz der 7×5-Fenster einmal pro Position und überspringt unbrauchbare Fenster. Ergebnis vor/nach der Änderung für CHD Frame 120 bei 320×60, 724×135 und 1448×270 jeweils in Ergebnis- und Kontrollansicht bitidentisch. Alle vier Module ohne Imports, doppelte deterministische Test-Render bei 320×180, 160×90 und 642×358 mit zwei Vorschaufaktoren. Dichte Suchraster, große Suchradien und weitere reale Szenen weiterhin separat auf Laufzeit prüfen.
+- rustc 1.100.1, wasm32-unknown-unknown, Edition 2021, -O und strip=symbols. Vier eigenständige Rust-Quellen ohne Cargo-Abhängigkeiten, deshalb kein Cargo.lock. Relative Quelldateinamen und LF für eingebettete Manifeste, Panel und Lizenz. Zwei Builds je Modul und wiederholte komplette Paketerstellung mit identischen SHA-256-Werten geprüft. Der Release-Build läuft getrennt von der regulären Plugin-Installation.
+
+### µGulp-Gruppe „EffectCraft Plugin Library“
+
+- Vorbereitung unter Windows mit npm install (einschließlich Ajv 8), Python 3, passendem rustc und EffectCraft. Bei Bedarf ECS3D_PYTHON und EFFECTCRAFT_HOME setzen. Git Bash und jq.exe auf PATH für die offizielle Prüfung bereitstellen. Im aktuellen Test wurden Ajv über NODE_PATH aus der vorhandenen µGulp-Installation und das anhand des Herstellerhashes geprüfte jq aus dem temporären Testordner verwendet.
+- libraryPrepare prüft das Projekt, baut und testet die Module, das vollständige ZIP und den Katalog. Startet vorübergehend eigene EffectCraft-Instanzen mit isolierten Profilen. libraryTest wiederholt die Library-Installation. libraryOpen öffnet die Ausgabe. libraryValidate nutzt die per Hash fixierte Referenz oder das ausdrücklich angegebene vertrauenswürdige ECS3D_CATALOG-Verzeichnis. Dessen Prüfskript wird ausgeführt.
+- dist/library/v0.2.0-beta/ enthält assets/ mit ZIP, vier Modulen und SHA256SUMS, release.md, index.json (öffentliche URLs), local.json (nur dieser Rechner), tests.json und pull-request.md. librarySubmission erzeugt submission.json und catalog.patch unter Erhalt älterer Versionen. Patch gegen die offizielle leere Vorlage mit git apply --check geprüft. Ausgaben sind regenerierbar und Git-ignoriert. Vor manuellen Änderungen Entwürfe außerhalb der Ausgabe sichern.
+- libraryDraft erstellt nach erfolgreicher Prüfung über gh ausschließlich einen GitHub-Entwurf für den geprüften, bereits gepushten Commit. libraryPublished vergleicht nach Veröffentlichung alle echten Downloads und startet das vollständige offizielle Skript. libraryFork prüft den Katalog und legt bei explizitem Taskstart über gh einen Fork an. Kein Task sendet einen PR oder ein Issue ab.
+- Englischer Feature Request für überprüfbare kombinierte Pakete und ausführliche Arbeitsschritte in [docs/plugin-library.md](docs/plugin-library.md). PR-Entwurf mit Links auf die echten Dateien website/effectcraft.webp und website/videos.webp am geplanten Tag. Diese Links werden erst mit dem öffentlichen Tag auflösbar.
+
+### Offene Schritte in Reihenfolge
+
+- [ ] Aktive Katalogadresse und Annahme von Beiträgen bei den Maintainern klären. Keine öffentliche Anfrage, kein Issue und kein Pull Request ohne ausdrückliche Freigabe.
+- [ ] Arbeitsstand einschließlich vorheriger Website-Änderungen prüfen, über µGulp committen und pushen. GitHub-CLI authentifizieren. Aktuell ist Git in der Arbeitsumgebung eingeschränkt und gh kann die Anmeldung nicht bestätigen.
+- [ ] libraryDraft ausführen, Entwurf und Medienrechte prüfen. Erst nach Freigabe Beta veröffentlichen. Danach libraryPublished, Quelltag, Screenshots und Downloads prüfen. Website und README auf das veröffentlichte Bundle umstellen.
+- [ ] Sobald erreichbar, libraryFork ausführen, Fork klonen und mit dem Zielbranch synchronisieren. Branch add-ecs3d anlegen. ECS3D_CATALOG auf den Fork setzen, librarySubmission wiederholen, Patch und bestehende IDs prüfen, vollständigen Index offiziell validieren, Commit vorbereiten und englischen Text überprüfen. Erst nach gesonderter Freigabe extern einreichen.
+- [ ] Bei Annahme die in der Library angezeigte Verlinkung und Installation auf einem zweiten System kontrollieren. Bei Bedarf den vorbereiteten JSX-Feature-Request nach Freigabe einreichen.

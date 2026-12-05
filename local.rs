@@ -24,6 +24,7 @@ struct Eye {
     height: usize,
     rgb: Vec<Pixel>,
     light: Vec<f32>,
+    statistics: Vec<(f32, f32)>,
 }
 
 impl Eye {
@@ -45,27 +46,46 @@ impl Eye {
                 light.push(0.2126*sum[0]+0.7152*sum[1]+0.0722*sum[2]);
             }
         }
-        Self {width:width.div_ceil(scale),height:height.div_ceil(scale),rgb,light}
+        let width = width.div_ceil(scale);
+        let height = height.div_ceil(scale);
+        // Each patch participates in many searches. Keep the original summation
+        // order so the cached variances give the same scores near the threshold.
+        let mut statistics = vec![(0., 0.); light.len()];
+        for y in 2..height.saturating_sub(2) {
+            for x in 3..width.saturating_sub(3) {
+                let mut sum = 0.;
+                let mut squares = 0.;
+                for row in y-2..=y+2 {
+                    let start = row*width+x-3;
+                    for &value in &light[start..start+7] {
+                        sum += value;
+                        squares += value*value;
+                    }
+                }
+                statistics[y*width+x] = (sum, squares-sum*sum/35.);
+            }
+        }
+        Self {width,height,rgb,light,statistics}
     }
 
     fn correlation(&self, other:&Eye, a:usize, b:usize) -> f32 {
-        let mut sx=0.; let mut sy=0.; let mut xx=0.; let mut yy=0.; let mut xy=0.;
+        let (sx,vx) = self.statistics[a];
+        let (sy,vy) = other.statistics[b];
+        if vy<0.0005 { return -1.; }
+        let mut xy=0.;
         for row in 0..5 {
             let i=a+row*self.width-2*self.width-3;
             let j=b+row*self.width-2*self.width-3;
-            for col in 0..7 {
-                let x=self.light[i+col]; let y=other.light[j+col];
-                sx+=x; sy+=y; xx+=x*x; yy+=y*y; xy+=x*y;
-            }
+            let left = &self.light[i..i+7];
+            let right = &other.light[j..j+7];
+            for col in 0..7 { xy += left[col]*right[col]; }
         }
-        let vx=xx-sx*sx/35.; let vy=yy-sy*sy/35.;
-        if vx<0.0005 || vy<0.0005 { return -1.; }
         (xy-sx*sy/35.)/(vx*vy).sqrt()
     }
 
     fn locate(&self, other:&Eye, x:usize, y:usize, rx:usize, ry:usize) -> Option<(usize,usize,f32)> {
         let a=y*self.width+x;
-        if self.rgb[a][3]<=0. {return None;}
+        if self.rgb[a][3]<=0. || self.statistics[a].1<0.0005 {return None;}
         let mut best=(-1.0,0,0);
         let mut second=-1.0_f32;
         for v in y.saturating_sub(ry).max(2)..=(y+ry).min(self.height-3) {

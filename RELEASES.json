@@ -3,9 +3,11 @@
         "main": 0,
         "minor": 2,
         "revision": 0,
-        "date": "2026-12-05 09:22",
+        "date": "2026-12-05 11:00",
         "beta": true,
         "info": [
+            "Install the complete stereo panel and effects from a local bundle. Local Match reuses image statistics to reduce rendering work.<context=\"release info\"/>",
+            "Explore ECS3D and read the manual in eight languages.<context=\"release info\"/>",
             "Open left and right videos and synchronize them by source frames or motion.<context=\"release info\"/>",
             "Manage panel translations in eight languages with i18x.<context=\"release info\"/>",
             "Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>",

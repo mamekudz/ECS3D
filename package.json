@@ -2,9 +2,11 @@
     "name": "ecs3d",
     "version": "0.2.0-beta",
     "private": true,
+    "license": "MIT",
     "scripts": { "check": "gulp check" },
     "devDependencies": {
+        "ajv": "^8.17.1",
         "gulp": "^5.0.1",
-        "gulp-mu-gulp-api": "file:../microGulp/gulp-mu-gulp-api"
+        "gulp-mu-gulp-api": "^0.8.1"
     }
 }

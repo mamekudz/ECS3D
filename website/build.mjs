@@ -1,0 +1,202 @@
+import fs from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+
+export const SITE = "https://mamekudz.github.io/ECS3D/";
+export const REPO = "https://github.com/mamekudz/ECS3D";
+export const DIST = path.join(import.meta.dirname, "dist");
+const ROOT = path.dirname(import.meta.dirname);
+const LOCALES = ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"];
+const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
+const SOURCE = read("website/en-US.src.json");
+const VERSION = read("package.json").version;
+const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
+const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+const fields = Object.entries(SOURCE);
+
+function _Catalog(locale, update) {
+    const file = "i18x/website/" + locale + ".json";
+    const previous = read(file);
+    const catalog = {};
+    const messages = {};
+    for (const [key, english] of fields) {
+        const id = english + '<context="website ' + key + '"/>';
+        catalog[id] = locale === "en-US" ? english : previous[id] || "";
+        messages[key] = catalog[id];
+    }
+    if (update) {
+        // Keep previous translations available until the replacement has been reviewed.
+        for (const [id, value] of Object.entries(previous)) {
+            if (!(id in catalog) && Object.values(catalog).includes("")) catalog[id] = value;
+        }
+        fs.writeFileSync(path.join(ROOT, file), JSON.stringify(catalog, null, "\t") + "\n");
+    }
+    else assert.deepEqual(previous, catalog, file + " needs websiteTranslations");
+    return messages;
+}
+
+export function UpdateTranslations() {
+    for (const locale of LOCALES) _Catalog(locale, true);
+}
+
+function _Write(file, content) {
+    const target = path.join(DIST, file);
+    fs.mkdirSync(path.dirname(target), {recursive:true});
+    fs.writeFileSync(target, content);
+}
+
+export function Sitemap() {
+    const urls = LOCALES.map(locale => "  <url><loc>" + SITE + route(locale) + "</loc></url>");
+    _Write("sitemap.xml", ['<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, "</urlset>", ""].join("\n"));
+    _Write("robots.txt", "User-agent: *\nAllow: /ECS3D/\nSitemap: " + SITE + "sitemap.xml\n");
+}
+
+function _Page(locale, translations) {
+    const raw = translations[locale];
+    const t = Object.fromEntries(Object.entries(raw).map(([key,value]) => [key,escape(value)]));
+    const url = SITE + route(locale);
+    const base = route(locale) ? "../" : "./";
+    const title = "ECS3D – " + t.title;
+    const image = SITE + "social-preview.jpg";
+    const schema = {
+        "@context":"https://schema.org", "@graph":[
+            {"@type":"SoftwareApplication", "@id":SITE+"#software", name:"ECS3D",
+                url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:"Windows",
+                applicationCategory:"MultimediaApplication", softwareRequirements:"EffectCraft",
+                author:{"@type":"Person",name:"Meinolf Amekudzi"}, image, sameAs:REPO,
+                downloadUrl:REPO+"/releases", inLanguage:LOCALES, featureList:[raw.sync,raw.geometry,raw.keys,raw.formatsA]},
+            {"@type":"WebPage",url,inLanguage:locale,name:"ECS3D – "+raw.title,about:{"@id":SITE+"#software"}},
+            ...(url===SITE ? [] : [{"@type":"BreadcrumbList",itemListElement:[
+                {"@type":"ListItem",position:1,name:"ECS3D",item:SITE},
+                {"@type":"ListItem",position:2,name:raw.language,item:url}]}])
+        ]
+    };
+    const alternate = [...LOCALES,"x-default"].map(code =>
+        `<link rel="alternate" hreflang="${code}" href="${SITE}${code==="x-default"?"":route(code)}">`).join("\n");
+    const verification = [["google-site-verification",process.env.GOOGLE_SITE_VERIFICATION],["msvalidate.01",process.env.BING_SITE_VERIFICATION]]
+        .filter(([,token])=>token).map(([name,token])=>`<meta name="${name}" content="${escape(token)}">`).join("\n");
+    const languages = LOCALES.map(code=>`<a lang="${code}" hreflang="${code}" href="${base}${route(code)}">${escape(translations[code].language)}</a>`).join("\n");
+    const manuals = LOCALES.map(code=>`<div><b lang="${code}">${escape(translations[code].language)}</b>
+        <a hreflang="${code}" href="${base}manual/${code}.pdf">PDF</a> · <a hreflang="${code}" href="${base}manual/${code}.docx">Word</a></div>`).join("\n");
+    const compare = ["before","after"].map(state=>`<figure><a href="${base}${state}.webp"><img loading="lazy" width="1448" height="540" src="${base}${state}.webp" alt="${t.alignment} · ${t[state]} · CHD 00:05 · R/C"></a><figcaption><strong>${t[state]}</strong> · CHD 00:05</figcaption></figure>`).join("\n");
+    const panel = `<div class="screens">
+<figure><a href="${base}effectcraft.webp"><img loading="lazy" width="2433" height="1330" src="${base}effectcraft.webp" alt="EffectCraft · ECS3D · ${t.alignment} · CHD Anaglyph · ${t.keys}"></a><figcaption>EffectCraft · CHD Anaglyph · ECS3D</figcaption></figure>
+<figure><a href="${base}videos.webp"><img loading="lazy" width="664" height="980" src="${base}videos.webp" alt="ECS3D · Videos · ${t.sync}"></a><figcaption>ECS3D · Videos</figcaption></figure></div>`;
+    return `<!doctype html>
+<html lang="${locale}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${t.summary}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="${url}">
+${alternate}
+${verification}
+<meta property="og:type" content="website"><meta property="og:site_name" content="ECS3D">
+<meta property="og:locale" content="${locale.replace("-","_")}"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${t.summary}">
+<meta property="og:image" content="${image}"><meta property="og:image:alt" content="${title} · µGulp ready">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${t.summary}"><meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${title} · µGulp ready">
+<link rel="icon" href="${base}s3d_logo.png"><link rel="stylesheet" href="${base}site.css">
+<link rel="preload" as="image" href="${base}after.webp">
+<script type="application/ld+json">${JSON.stringify(schema).replaceAll("<","\\u003c")}</script>
+</head><body>
+<header><a class="brand" href="${base}"><img width="37" height="42" src="${base}s3d_logo.png" alt="">ECS3D</a>
+<nav><a href="#manuals">${t.manuals}</a><a href="#faq">FAQ</a><a href="${REPO}">GitHub</a>
+<details><summary>${t.language}</summary><div class="languages">${languages}</div></details></nav></header>
+<main>
+<section class="hero"><div><small>ECS3D / ${VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
+<div class="actions"><a href="#install">${t.install} ↓</a><a href="${base}manual/${locale}.pdf">${t.manuals} · PDF</a></div></div></section>
+<section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
+${panel}
+<div class="pair">${compare}</div>
+<p>${t.measurement} · <strong>1.826 → 1.719 px</strong> · <a href="${REPO}/blob/main/tools/check_alignment.py">Python</a></p>
+<a href="${REPO}/tree/main/examples/CHD">Bunker of the Dead · CHD · EffectCraft 0.24.1</a></section>
+<section id="install"><h2>${t.install}</h2>
+<p>${t.availability}</p>
+<a href="${REPO}/archive/refs/heads/main.zip">${t.source} (.zip)</a> · <a href="${REPO}/releases">GitHub Releases</a> · <a href="https://github.com/storytold/effectcraft">EffectCraft</a>
+<p>${t.instructions}</p><pre><code>npm install
+npx gulp setup</code></pre><p>${t.restart}</p></section>
+<section id="manuals"><h2>${t.manuals}</h2><div class="books">${manuals}</div></section>
+<section id="faq"><h2>FAQ</h2>${["stereo","formats","history"].map(key=>`<h3>${t[key+"Q"]}</h3><p>${t[key+"A"]}</p>`).join("\n")}</section>
+</main><footer><span>ECS3D · Meinolf Amekudzi · <a href="${REPO}">GitHub</a></span><a href="https://microgulp.dev/"><img src="${base}microgulp-ready.png" alt="µGulp ready"></a></footer>
+<script>
+if (location.protocol === "file:") {
+    for (const link of document.querySelectorAll('header a[href$="/"]')) link.href += "index.html";
+}
+</script></body></html>\n`;
+}
+
+export function CheckSite() {
+    const titles = new Set();
+    const descriptions = new Set();
+    const external = new Set();
+    const sitemap = fs.readFileSync(path.join(DIST,"sitemap.xml"),"utf8");
+    assert(fs.readFileSync(path.join(DIST,"robots.txt"),"utf8").includes(SITE+"sitemap.xml"));
+    for (const locale of LOCALES) {
+        const url = SITE + route(locale);
+        const html = fs.readFileSync(path.join(DIST,route(locale),"index.html"),"utf8");
+        assert(html.includes('lang="'+locale+'"') && html.includes('rel="canonical" href="'+url+'"'));
+        assert(sitemap.includes("<loc>"+url+"</loc>"));
+        for (const code of [...LOCALES,"x-default"]) {
+            assert(html.includes('hreflang="'+code+'" href="'+SITE+(code==="x-default"?"":route(code))+'"'));
+        }
+        titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
+        descriptions.add(html.match(/name="description" content="([^"]+)"/)[1]);
+        assert(html.includes('property="og:url" content="'+url+'"') && html.includes("twitter:card"));
+        for (const tag of ["og:title","og:description","og:image","twitter:title","twitter:description","twitter:image"]) {
+            assert(html.includes('"'+tag+'" content="'),tag);
+        }
+        assert.equal((html.match(/<h1>/g)||[]).length,1);
+        assert.equal((html.match(/rel="alternate"/g)||[]).length,9);
+        for (const code of LOCALES) {
+            for (const ext of ["pdf","docx"]) assert(html.includes("manual/"+code+"."+ext+'"'));
+        }
+        const schema = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1]);
+        assert(schema["@graph"].some(item=>item["@type"]==="SoftwareApplication" && item.softwareVersion===VERSION));
+        assert(!/undefined|\+\+\+VERSION|<img(?![^>]* alt=)/.test(html));
+        for (const [,link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+            const target = new URL(link,url);
+            if (target.hash) assert(html.includes('id="'+target.hash.slice(1)+'"'));
+            if (!target.href.startsWith(SITE)) {
+                assert.equal(target.protocol,"https:");
+                external.add(target.href);
+                continue;
+            }
+            const file = target.pathname.slice(new URL(SITE).pathname.length);
+            if (file.endsWith("/")) assert(LOCALES.some(code=>route(code)===file),link);
+            assert(fs.statSync(path.join(DIST,file,file.endsWith("/")||!file?"index.html":"")).size>0,link);
+        }
+    }
+    assert.equal((sitemap.match(/<loc>/g)||[]).length,LOCALES.length);
+    assert.equal(titles.size,8);
+    assert.equal(descriptions.size,8);
+    console.log("8 locales verified. External URLs:", [...external]);
+    return external;
+}
+
+export function Build() {
+    const translations = {};
+    for (const locale of LOCALES) {
+        translations[locale] = _Catalog(locale,false);
+        for (const value of Object.values(translations[locale])) assert(value.trim(),locale+" missing translation");
+        for (const ext of ["docx","pdf"]) {
+            const file = "manual/"+locale+"."+ext;
+            _Write(file,fs.readFileSync(path.join(ROOT,"docs",file)));
+        }
+    }
+    for (const file of ["s3d_logo.png","microgulp-ready.png","social-preview.jpg"]) {
+        _Write(file,fs.readFileSync(path.join(ROOT,"docs",file)));
+    }
+    for (const file of ["site.css","effectcraft.webp","videos.webp","before.webp","after.webp"]) {
+        _Write(file,fs.readFileSync(path.join(import.meta.dirname,file)));
+    }
+    for (const locale of LOCALES) _Write(route(locale)+"index.html",_Page(locale,translations));
+    Sitemap();
+    return CheckSite();
+}
+
+if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) Build();

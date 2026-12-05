@@ -1,4 +1,16 @@
-# ECS3D for EffectCraft
+# ECS3D – Stereoscopic 3D (S3D) Plugin for EffectCraft
+
+[MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
+
+**Installation options.** The complete ECS3D bundle includes four WASM modules and the JSX panel. In EffectCraft 0.26.0, extract a prepared bundle and choose **Effect → Install Effect Plug-in Bundle (Folder)**. Restart and open **Window → ECS3D**. Individual Library entries are proposed for Align, Preview and Local Match. The panel provides video import, synchronization and automatic keyframes. Use the source setup below while the release is pending.
+
+Synchronize left and right video, automate stereo alignment and fine-tune depth with editable keyframes in EffectCraft.
+
+S3D means stereoscopic video. ECS3D aligns left and right camera views for depth perception. Conventional 3D rendering creates images from object models. This independent plugin succeeds Meinolf Amekudzi’s AE S3D script for After Effects.
+
+[Website](https://mamekudz.github.io/ECS3D/) · [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) · [Installation](https://mamekudz.github.io/ECS3D/#install)
+
+[Download source ZIP](https://github.com/mamekudz/ECS3D/archive/refs/heads/main.zip) · [Windows setup](#windows-setup)
 
 > **Development preview** · The plug-in is under active development. Expect incomplete features and changes between versions.
 
@@ -20,9 +32,26 @@ The same project includes **CHD Original SBS** and **CHD Top-and-Bottom Full**. 
 
 [English](#en) · [Deutsch](#de) · [Español](#es) · [Français](#fr) · [日本語](#ja) · [한국어](#ko) · [Русский](#ru) · [简体中文](#zh)
 
+### Windows setup
+
+Install EffectCraft, Node.js 22 and Rust with rustup. Extract the ZIP and run the following commands from the ECS3D folder.
+
+```powershell
+npm install
+npx gulp setup
+```
+
+Restart EffectCraft and open **Window → ECS3D**. Try `examples/CHD/CHD-Auto.ecproj` with both MP4 files in the same directory. The setup task builds the Rust/WebAssembly modules and installs the panel. Python is optional.
+
 <a id="en"></a>
 
 ## English
+
+**ECS3D – Stereoscopic 3D (S3D) Plugin for EffectCraft**
+
+Synchronize left and right video, automate stereo alignment and fine-tune depth with editable keyframes in EffectCraft. Stereoscopic video gives each eye a different view. Horizontal disparity conveys depth. A 3D object renderer creates images from models. ECS3D aligns two recorded views.
+
+[Website](https://mamekudz.github.io/ECS3D/) · [Install](https://mamekudz.github.io/ECS3D/#install) · [Word](docs/manual/en-US.docx)
 
 **Start with two videos.** In **Videos**, open the left clip first, then the right. Use matching dimensions, pixel aspect and constant frame rate. ECS3D creates a full side-by-side composition. Synchronize before adjusting geometry.
 
@@ -36,7 +65,7 @@ Global stereo matching, evolutionary alignment and color matching now run in Rus
 
 Panel 4 estimates convergence, RGB contrast and brightness in one pass. Use the Convergence tab for depth limits, subject selection and optional floating windows. Process each shot separately.
 
-Run `npx gulp installPanel` on Windows and reopen ECS3D from Window. The CHD demo uses native controls. Manual adjustment needs no analysis file. Live mode writes a keyframe as you drag. If available, use the ≡ panel menu → **Move Panel to New Window** for a second monitor.
+For a panel-only update, run `npx gulp installPanel` on Windows and reopen ECS3D from Window. The CHD demo uses native controls. Manual adjustment needs no analysis file. Live mode writes a keyframe as you drag. If available, use the ≡ panel menu → **Move Panel to New Window** for a second monitor.
 
 [Automatically aligned demo · CHD-Auto.ecproj](examples/CHD/CHD-Auto.ecproj)
 
@@ -50,7 +79,7 @@ Open CHD Anaglyph → ECS3D Controls → Effects to edit the 72 keyframes. Use t
 
 ECS3D brings **AES3D** to EffectCraft. The original Adobe After Effects scripts were used for stereoscopic post-production on *Bunker of the Dead*. The included CHD stereo pair comes from a scene in the film.
 
-In **Analyse**, set the interval (default 5 seconds) and click **Arbeitsbereich analysieren und Keyframes setzen**. Save the project to retain the latest measurements and native keys. Python is optional.
+In the analysis tab, set the interval (default 5 seconds) and run work area analysis to write keyframes. Save the project to retain the latest measurements and native keys. Python is optional.
 
 ### Prepare the clips
 
@@ -85,7 +114,15 @@ This example analyzes seconds 10 to just before 20. The MP4 name supplies the JS
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
+<a id="de"></a>
+
 ## Deutsch
+
+**ECS3D – Plugin für stereoskopisches 3D (S3D) in EffectCraft**
+
+Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und korrigiere die Tiefe mit editierbaren Keyframes in EffectCraft. Beim stereoskopischen Video sieht jedes Auge einen eigenen Blickwinkel. Der horizontale Versatz vermittelt Tiefe. Ein 3D-Renderer erzeugt Bilder aus Modellen. ECS3D justiert zwei aufgenommene Ansichten.
+
+[Website](https://mamekudz.github.io/ECS3D/de/) · [Installation](https://mamekudz.github.io/ECS3D/de/#install) · [Word](docs/manual/de-DE.docx)
 
 **Zwei Videos öffnen.** Im Reiter **Videos** zuerst die linke, dann die rechte Aufnahme auswählen. Beide benötigen dieselbe Bildgröße, dasselbe Pixelseitenverhältnis und dieselbe konstante Bildrate. ECS3D erstellt eine Side-by-Side-Komposition in voller Breite. Die zeitliche Synchronisation erfolgt vor der geometrischen Justage.
 
@@ -157,6 +194,12 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ## Español
 
+**ECS3D – Plugin de 3D estereoscópico (S3D) para EffectCraft**
+
+Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y ajusta la profundidad con fotogramas clave en EffectCraft. Cada ojo recibe una vista distinta. La disparidad horizontal transmite profundidad. Un motor 3D genera imágenes de modelos. ECS3D alinea dos vistas grabadas.
+
+[Sitio web](https://mamekudz.github.io/ECS3D/es/) · [Instalación](https://mamekudz.github.io/ECS3D/es/#install) · [Word](docs/manual/es-ES.docx)
+
 En **Vídeos**, abre primero el vídeo izquierdo y después el derecho. Ambos deben tener el mismo tamaño, aspecto de píxel y frecuencia constante. Introduce los fotogramas de un mismo evento desde cero o compara el movimiento en el cursor (±24 fotogramas por defecto). Revisa la propuesta y crea una copia sincronizada antes de ajustar la geometría. La copia usa el intervalo común de los originales con controles nuevos.
 
 La búsqueda de puntos, el ajuste evolutivo y la igualación del color se ejecutan en Rust/WASM con retorno automático a JSX.
@@ -214,7 +257,15 @@ Este ejemplo analiza desde el segundo 10 hasta antes del 20. El nombre MP4 sirve
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
+<a id="fr"></a>
+
 ## Français
+
+**ECS3D – Extension de 3D stéréoscopique (S3D) pour EffectCraft**
+
+Synchronisez les vidéos gauche et droite, automatisez leur alignement et réglez la profondeur par images clés dans EffectCraft. Chaque œil reçoit une vue distincte. La disparité horizontale restitue le relief. Un moteur 3D produit des images de modèles. ECS3D aligne deux vues filmées.
+
+[Site web](https://mamekudz.github.io/ECS3D/fr/) · [Installation](https://mamekudz.github.io/ECS3D/fr/#install) · [Word](docs/manual/fr-FR.docx)
 
 Dans **Vidéos**, ouvrez la vue gauche puis la droite, de mêmes dimensions, format de pixel et cadence constante. Indiquez les images du même événement à partir de zéro ou comparez le mouvement au curseur (±24 images par défaut). Vérifiez le décalage puis créez une copie synchronisée avant le réglage géométrique. Elle reprend la durée commune des sources avec de nouveaux réglages.
 
@@ -273,7 +324,15 @@ Cet exemple analyse de 10 à 20 secondes, fin exclue. Le nom MP4 sert de base au
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
+<a id="ja"></a>
+
 ## 日本語
+
+**ECS3D – EffectCraft 用立体視 3D（S3D）プラグイン**
+
+左右の動画を同期し、ステレオ映像を自動調整。EffectCraft のキーフレームで奥行きを細かく編集できます。 左右の目に別々の映像を見せ、水平視差で奥行きを表現します。通常の3D描画はモデルから画像を生成します。ECS3D は撮影した左右の映像を整えます。
+
+[ウェブサイト](https://mamekudz.github.io/ECS3D/ja/) · [インストール](https://mamekudz.github.io/ECS3D/ja/#install) · [Word](docs/manual/ja-JP.docx)
 
 「動画」で左、右の順に開きます。サイズ、ピクセル比、固定フレームレートを揃えてください。同じ瞬間のフレーム番号（0始まり）を入力するか、再生ヘッド付近の動きを比較します（既定は±24フレーム）。結果を確認して同期コピーを作成し、位置を調整します。コピーには両素材の共通区間と新しいコントロールが入ります。
 
@@ -332,7 +391,15 @@ File → Scripts → Install Script UI Panel で `ECS3D.jsx` を導入し Window
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
+<a id="ko"></a>
+
 ## 한국어
+
+**ECS3D – EffectCraft용 입체 3D(S3D) 플러그인**
+
+좌우 영상을 동기화하고 자동으로 정렬한 뒤 EffectCraft 키프레임으로 깊이를 세밀하게 조절하세요. 두 눈에 서로 다른 영상을 보여 주며 수평 시차로 깊이를 표현합니다. 일반 3D 렌더러는 모델로 이미지를 만듭니다. ECS3D는 촬영한 두 영상을 정렬합니다.
+
+[웹사이트](https://mamekudz.github.io/ECS3D/ko/) · [설치](https://mamekudz.github.io/ECS3D/ko/#install) · [Word](docs/manual/ko-KR.docx)
 
 동영상 탭에서 왼쪽과 오른쪽 영상을 차례로 엽니다. 크기, 픽셀 비율, 고정 프레임률이 같아야 합니다. 같은 순간의 프레임 번호를 0부터 입력하거나 재생 위치의 움직임을 비교합니다(기본 ±24프레임). 결과를 확인하고 동기화 사본을 만든 뒤 정렬하세요. 사본에는 원본의 공통 구간과 새 컨트롤이 들어갑니다.
 
@@ -391,7 +458,15 @@ File → Scripts → Install Script UI Panel에서 `ECS3D.jsx`를 설치하고 W
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
+<a id="ru"></a>
+
 ## Русский
+
+**ECS3D – Плагин стереоскопического 3D (S3D) для EffectCraft**
+
+Синхронизируйте левую и правую записи, автоматически выравнивайте стереопару и настраивайте глубину по ключевым кадрам в EffectCraft. Каждый глаз видит свой ракурс. Горизонтальный параллакс передаёт глубину. Обычный 3D-рендерер строит изображения по моделям. ECS3D выравнивает две снятые проекции.
+
+[Сайт](https://mamekudz.github.io/ECS3D/ru/) · [Установка](https://mamekudz.github.io/ECS3D/ru/#install) · [Word](docs/manual/ru-RU.docx)
 
 На вкладке «Видео» откройте левую и правую записи с одинаковыми размерами, форматом пикселя и постоянной частотой кадров. Введите номера кадров одного события, считая с нуля, или сравните движение у курсора (по умолчанию ±24 кадра). Проверьте сдвиг и создайте синхронную копию до геометрической коррекции. Она содержит общий участок исходников с новыми регуляторами.
 
@@ -450,7 +525,15 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 stereo.mp4 --mode s
 python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range 10 20 --auto 2 --color
 ```
 
+<a id="zh"></a>
+
 ## 简体中文
+
+**ECS3D – 适用于 EffectCraft 的立体 3D（S3D）插件**
+
+同步左右视频，自动校正立体画面，并在 EffectCraft 中用关键帧精细调整景深位置。 立体视频让左右眼分别看到不同视角，通过水平视差呈现深度。普通三维渲染器根据模型生成图像。ECS3D 校正两个实拍视角。
+
+[网站](https://mamekudz.github.io/ECS3D/zh/) · [安装](https://mamekudz.github.io/ECS3D/zh/#install) · [Word](docs/manual/zh-CN.docx)
 
 在“视频”中依次打开左右视频。两者的尺寸、像素比例和固定帧率须一致。输入同一事件的帧号（从 0 开始），或比较播放头附近的运动（默认 ±24 帧）。确认偏移后创建同步副本，再进行几何校准。副本使用两段原始视频的重叠区间和新的控制参数。
 

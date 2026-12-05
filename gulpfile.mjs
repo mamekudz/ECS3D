@@ -1,4 +1,7 @@
 import path from "node:path";
+import * as Library from "./tools/library.mjs";
+import { pathToFileURL } from "node:url";
+import { Build, DIST, SITE, Sitemap, UpdateTranslations } from "./website/build.mjs";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -151,11 +154,11 @@ export async function setupRust() {
     _CompileWasm(_RustTool("rustup"), ["run", "stable", "rustc"]);
 }
 
-function _CompileWasm(command, prefix) {
+function _CompileWasm(command, prefix, destination = import.meta.dirname) {
     const args = ["--edition=2021", "--target=" + wasmTarget, "--crate-type=cdylib",
         "-O", "-C", "strip=symbols"];
     for (const {source,output} of modules) {
-        execFileSync(command, [...prefix, ...args, source, "-o", output], { cwd: import.meta.dirname, stdio: "inherit" });
+        execFileSync(command, [...prefix, ...args, path.basename(source), "-o", path.join(destination, path.basename(output))], { cwd: import.meta.dirname, stdio: "inherit" });
     }
 }
 
@@ -204,7 +207,7 @@ export async function BackupToNas() {
     const staging = await mkdtemp(path.join(tmpdir(), "ecs3d-mirror-"));
     try {
         await _Robocopy([source, staging, "/E",
-            "/XD", staging, "node_modules", ".microgulp", ".npm-cache", ".venv", "__pycache__", "target",
+              "/XD", staging, DIST, "node_modules", ".microgulp", ".npm-cache", ".venv", "__pycache__", "target",
             "/XF", "~$*.docx", "probeL.png", "probeR.png", "*.pyc"]);
         await access(path.join(staging, "gulpfile.mjs"));
         await _Robocopy([staging, resolved, "/E", "/PURGE", "/IS", "/IT"]);
@@ -457,3 +460,157 @@ export async function panelLanguages() {
     await buildPanelLanguages(false);
 }
 panelLanguages.µGroup = Plugin.µGroup;
+
+function _OpenWebsite(url) {
+    if (process.platform === "win32") {
+        execFileSync("rundll32.exe", ["url.dll,FileProtocolHandler", url]);
+    } else {
+        execFileSync(process.platform === "darwin" ? "open" : "xdg-open", [url]);
+    }
+}
+
+export async function websiteBuild() {
+    Build();
+}
+
+export async function libraryPrepare() {
+    await Check();
+    const rust = _RustTool("rustc");
+    await Library.Prepare({cli, modules, python:PYTHON, rust, compile:folder => _CompileWasm(rust, [], folder)});
+}
+
+export async function libraryTest() {
+    await Library.TestLocal(cli);
+}
+
+export async function libraryValidate() {
+    await Library.Validate(cli);
+}
+
+export async function librarySubmission() {
+    await Library.MergeCatalog(PYTHON);
+}
+
+export async function libraryFork() {
+    Library.ForkCatalog();
+}
+
+export async function libraryDraft() {
+    await libraryPrepare();
+    await libraryValidate();
+    await librarySubmission();
+    Library.DraftRelease();
+}
+
+export async function libraryPublished() {
+    await Library.Validate(cli,true);
+}
+
+export async function libraryOpen() {
+    _OpenWebsite(pathToFileURL(Library.OUTPUT).href);
+}
+
+function _LibraryTask(task, icon, label) {
+    task.µGroup = "EffectCraft Plugin Library";
+    task.µDisplayName = task.µTooltip = task.µDescription = label;
+    task.µIcon = icon;
+    task.µAutoClose = false;
+}
+
+_LibraryTask(libraryPrepare, "📦", 'Build and test release <version/><context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryTest, "🔬", 'Install from isolated test catalog<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryValidate, "✓", 'Run official local validation<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(librarySubmission, "⑂", 'Prepare catalog submission<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryDraft, "📝", 'Create GitHub release draft<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryPublished, "🌐", 'Verify published release downloads<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryOpen, "📂", 'Open release folder<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryFork, "⑂", 'Create official catalog fork on GitHub<context="µDisplayName"/>'.i18xRegister());
+
+export async function websitePreview() {
+    Build();
+    _OpenWebsite(pathToFileURL(path.join(DIST, "index.html")).href);
+}
+
+export async function websiteTranslations() {
+    UpdateTranslations();
+    Build();
+}
+
+export async function websiteSeo() {
+    const urls = Build();
+    const failures = [];
+    for (const url of urls) {
+        try {
+            const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+            await response.body?.cancel();
+            if (!response.ok) failures.push(url + " HTTP " + response.status);
+        } catch (error) {
+            failures.push(url + " " + error.message);
+        }
+    }
+    if (failures.length) throw new Error(failures.join("\n"));
+}
+
+export async function websiteSitemap() {
+    Sitemap();
+}
+
+export async function websitePublish() {
+    Build();
+    if (_Git("branch", "--show-current") !== "main" || _Git("status", "--porcelain")) {
+        throw new Error("Run gitStatus, gitCommit and gitPush on main before publishing.");
+    }
+    const repository = "mamekudz/ECS3D";
+    const remote = _Git("ls-remote", "https://github.com/" + repository + ".git", "refs/heads/main");
+    if (remote.split(/\s/)[0] !== _Git("rev-parse", "HEAD")) {
+        throw new Error("Synchronize main with GitHub before publishing.");
+    }
+    if (spawnSync("gh", ["auth", "status", "--hostname", "github.com"]).status !== 0) {
+        _OpenWebsite("https://github.com/" + repository + "/actions/workflows/website.yml");
+        console.log("GitHub Actions → Run workflow → main");
+        return;
+    }
+    execFileSync("gh", ["workflow", "run", "website.yml", "--repo", repository, "--ref", "main"], {stdio:"inherit"});
+    _OpenWebsite("https://github.com/" + repository + "/actions/workflows/website.yml");
+}
+
+export async function websiteLive() { _OpenWebsite(SITE); }
+export async function websiteGoogle() { _OpenWebsite("https://search.google.com/search-console?resource_id=" + encodeURIComponent(SITE)); }
+export async function websiteBing() { _OpenWebsite("https://www.bing.com/webmasters/"); }
+
+function _WebsiteTask(task, icon, label, tooltip) {
+    task.µGroup = 'Website<context="µGroup"/>'.i18xRegister();
+    task.µDisplayName = label;
+    task.µIcon = icon;
+    task.µTooltip = tooltip;
+    task.µDescription = tooltip;
+    task.µAutoClose = false;
+}
+
+_WebsiteTask(websiteBuild, "🔨",
+    'Build website · <version/><context="µDisplayName"/>'.i18xRegister(),
+    'Build website · website/dist<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websitePreview, "🔎",
+    'Preview locally<context="µDisplayName"/>'.i18xRegister(),
+    'Preview locally · index.html<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websiteTranslations, "🌐",
+    'Update translations<context="µDisplayName"/>'.i18xRegister(),
+    'Update translations · en-US.src.json → i18x/website<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websiteSeo, "✓",
+    'Check SEO and links<context="µDisplayName"/>'.i18xRegister(),
+    'Check SEO and links · HTML · JSON-LD · hreflang · HTTP<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websiteSitemap, "☷",
+    'Generate sitemap<context="µDisplayName"/>'.i18xRegister(),
+    'Generate sitemap · sitemap.xml · robots.txt<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websitePublish, "🚀",
+    'Publish main · <version/><context="µDisplayName"/>'.i18xRegister(),
+    'Publish main · GitHub Actions → https://mamekudz.github.io/ECS3D/<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websiteLive, "🌍",
+    'Open live site<context="µDisplayName"/>'.i18xRegister(),
+    'Open live site · https://mamekudz.github.io/ECS3D/<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websiteGoogle, "G",
+    'Open Google Search Console<context="µDisplayName"/>'.i18xRegister(),
+    'Open Google Search Console · search.google.com<context="µTooltip"/>'.i18xRegister());
+_WebsiteTask(websiteBing, "B",
+    'Open Bing Webmaster Tools<context="µDisplayName"/>'.i18xRegister(),
+    'Open Bing Webmaster Tools · bing.com/webmasters<context="µTooltip"/>'.i18xRegister());

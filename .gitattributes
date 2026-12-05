@@ -1,0 +1,7 @@
+# Rust embeds these manifests byte for byte. Keep release inputs portable.
+/manifest.json text eol=lf
+/local.json text eol=lf
+/preview.json text eol=lf
+/analysis.json text eol=lf
+/ECS3D.jsx text eol=lf
+/LICENSE text eol=lf

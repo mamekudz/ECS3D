@@ -1,4 +1,6 @@
 node_modules/
+/website/dist/
+/dist/library/
 .npm-cache/
 .venv/
 __pycache__/
