@@ -20,5 +20,6 @@
 	"On Windows install EffectCraft, Node.js and Rust via rustup. Unpack the source and run these commands in the project folder.<context=\"website instructions\"/>": "在 Windows 上安装 EffectCraft、Node.js，并通过 rustup 安装 Rust。解压源代码，在项目目录中运行以下命令。",
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "重启后打开窗口 → ECS3D。可试用与两个 MP4 放在同一目录的 CHD-Auto.ecproj。测试版请使用项目副本。",
 	"Source<context=\"website source\"/>": "源代码",
-	"The beta is available as source. A packaged release is planned.<context=\"website availability\"/>": "测试版提供源代码，计划发布安装包。"
+	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "解压 ZIP。在 Windows 版 EffectCraft 0.26.0 中选择 Effect → Install Effect Plug-in Bundle (Folder)，然后选择解压后的 ECS3D 文件夹。安装包包含面板和四个效果。",
+	"Download<context=\"website download\"/>": "下载"
 }

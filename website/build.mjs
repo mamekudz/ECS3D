@@ -10,7 +10,10 @@ const ROOT = path.dirname(import.meta.dirname);
 const LOCALES = ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"];
 const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
 const SOURCE = read("website/en-US.src.json");
-const VERSION = read("package.json").version;
+// Keep downloads on the published tag while development moves ahead.
+const PUBLISHED_VERSION = "0.2.0-beta";
+const VERSION = PUBLISHED_VERSION;
+const DOWNLOAD = REPO + "/releases/download/v" + VERSION + "/ECS3D-v" + VERSION + ".zip";
 const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const fields = Object.entries(SOURCE);
@@ -66,7 +69,7 @@ function _Page(locale, translations) {
                 url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:"Windows",
                 applicationCategory:"MultimediaApplication", softwareRequirements:"EffectCraft",
                 author:{"@type":"Person",name:"Meinolf Amekudzi"}, image, sameAs:REPO,
-                downloadUrl:REPO+"/releases", inLanguage:LOCALES, featureList:[raw.sync,raw.geometry,raw.keys,raw.formatsA]},
+                downloadUrl:DOWNLOAD, inLanguage:LOCALES, featureList:[raw.sync,raw.geometry,raw.keys,raw.formatsA]},
             {"@type":"WebPage",url,inLanguage:locale,name:"ECS3D – "+raw.title,about:{"@id":SITE+"#software"}},
             ...(url===SITE ? [] : [{"@type":"BreadcrumbList",itemListElement:[
                 {"@type":"ListItem",position:1,name:"ECS3D",item:SITE},
@@ -109,17 +112,18 @@ ${verification}
 <details><summary>${t.language}</summary><div class="languages">${languages}</div></details></nav></header>
 <main>
 <section class="hero"><div><small>ECS3D / ${VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
-<div class="actions"><a href="#install">${t.install} ↓</a><a href="${base}manual/${locale}.pdf">${t.manuals} · PDF</a></div></div></section>
+<div class="actions"><a href="${DOWNLOAD}">${t.download} · ZIP ↓</a><a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
 <section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
 ${panel}
 <div class="pair">${compare}</div>
 <p>${t.measurement} · <strong>1.826 → 1.719 px</strong> · <a href="${REPO}/blob/main/tools/check_alignment.py">Python</a></p>
 <a href="${REPO}/tree/main/examples/CHD">Bunker of the Dead · CHD · EffectCraft 0.24.1</a></section>
 <section id="install"><h2>${t.install}</h2>
-<p>${t.availability}</p>
-<a href="${REPO}/archive/refs/heads/main.zip">${t.source} (.zip)</a> · <a href="${REPO}/releases">GitHub Releases</a> · <a href="https://github.com/storytold/effectcraft">EffectCraft</a>
+<a href="${DOWNLOAD}">${t.download} · ECS3D ${VERSION} (ZIP)</a> · <a href="${REPO}/releases">GitHub Releases</a> · <a href="https://github.com/storytold/effectcraft">EffectCraft</a>
+<p>${t.availability}</p><p>${t.restart}</p>
+<details><summary>${t.source}</summary><a href="${REPO}/archive/refs/tags/v${VERSION}.zip">${t.source} (.zip)</a>
 <p>${t.instructions}</p><pre><code>npm install
-npx gulp setup</code></pre><p>${t.restart}</p></section>
+npx gulp setup</code></pre></details></section>
 <section id="manuals"><h2>${t.manuals}</h2><div class="books">${manuals}</div></section>
 <section id="faq"><h2>FAQ</h2>${["stereo","formats","history"].map(key=>`<h3>${t[key+"Q"]}</h3><p>${t[key+"A"]}</p>`).join("\n")}</section>
 </main><footer><span>ECS3D · Meinolf Amekudzi · <a href="${REPO}">GitHub</a></span><a href="https://microgulp.dev/"><img src="${base}microgulp-ready.png" alt="µGulp ready"></a></footer>

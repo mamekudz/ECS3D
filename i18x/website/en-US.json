@@ -20,5 +20,6 @@
 	"On Windows install EffectCraft, Node.js and Rust via rustup. Unpack the source and run these commands in the project folder.<context=\"website instructions\"/>": "On Windows install EffectCraft, Node.js and Rust via rustup. Unpack the source and run these commands in the project folder.",
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.",
 	"Source<context=\"website source\"/>": "Source",
-	"The beta is available as source. A packaged release is planned.<context=\"website availability\"/>": "The beta is available as source. A packaged release is planned."
+	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.",
+	"Download<context=\"website download\"/>": "Download"
 }

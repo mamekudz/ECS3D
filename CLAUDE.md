@@ -306,3 +306,9 @@ Dieser Abschnitt aktualisiert die frühere Planung unter „GitHub und nächste 
 - [ ] libraryDraft ausführen, Entwurf und Medienrechte prüfen. Erst nach Freigabe Beta veröffentlichen. Danach libraryPublished, Quelltag, Screenshots und Downloads prüfen. Website und README auf das veröffentlichte Bundle umstellen.
 - [ ] Sobald erreichbar, libraryFork ausführen, Fork klonen und mit dem Zielbranch synchronisieren. Branch add-ecs3d anlegen. ECS3D_CATALOG auf den Fork setzen, librarySubmission wiederholen, Patch und bestehende IDs prüfen, vollständigen Index offiziell validieren, Commit vorbereiten und englischen Text überprüfen. Erst nach gesonderter Freigabe extern einreichen.
 - [ ] Bei Annahme die in der Library angezeigte Verlinkung und Installation auf einem zweiten System kontrollieren. Bei Bedarf den vorbereiteten JSX-Feature-Request nach Freigabe einreichen.
+
+## Veröffentlichung am 05.12.2026
+
+Dieser Stand ersetzt die früheren offenen Punkte zu Pages und Release. Website und acht Sprachen sind live, About ist verlinkt. Google-Inhaberschaft bestätigt, Startseite zur Indexierung eingereicht, Sitemap im Live-Test erreichbar, Verarbeitung noch prüfen. Bing hat acht URLs erkannt und die Einreichungen angenommen.
+
+GitHub-Prerelease v0.2.0-beta ist öffentlich. Alle sechs GitHub-Digests stimmen mit dem lokalen Build überein. ZIP heruntergeladen und SHA-256 geprüft. Assets und Katalogversion 0.2.0 ab jetzt unveränderlich behandeln. Website und README lokal auf den Download umgestellt. Nach Push websitePublish ausführen und öffentliche Links prüfen. Bei künftigen Releases PUBLISHED_VERSION und README erst nach Veröffentlichung umstellen. Vollständiger Netztest libraryPublished und tatsächliche Katalogeinreichung bleiben offen.

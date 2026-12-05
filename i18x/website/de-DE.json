@@ -20,5 +20,6 @@
 	"On Windows install EffectCraft, Node.js and Rust via rustup. Unpack the source and run these commands in the project folder.<context=\"website instructions\"/>": "Installiere unter Windows EffectCraft, Node.js und Rust über rustup. Entpacke den Quellcode und führe im Projektordner diese Befehle aus.",
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "Starte EffectCraft neu und öffne Fenster → ECS3D. Probiere CHD-Auto.ecproj mit beiden MP4-Dateien im selben Ordner aus. Arbeite während der Beta mit einer Kopie.",
 	"Source<context=\"website source\"/>": "Quellcode",
-	"The beta is available as source. A packaged release is planned.<context=\"website availability\"/>": "Die Beta ist als Quellcode verfügbar. Ein Installationspaket ist geplant."
+	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "Entpacke die ZIP-Datei. Wähle in EffectCraft 0.26.0 unter Windows den Menüpunkt Effect → Install Effect Plug-in Bundle (Folder) und öffne den entpackten Ordner ECS3D. Das Paket enthält das Panel und alle vier Effekte.",
+	"Download<context=\"website download\"/>": "Herunterladen"
 }
