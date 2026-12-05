@@ -46,7 +46,7 @@ Open CHD Anaglyph → ECS3D Controls → Effects to edit the 72 keyframes. Use t
 
 ### Stereo video editing for EffectCraft
 
-[German manual](docs/manual/de-DE.src.docx) · [Release history](RELEASES.json)
+[User manual (PDF)](docs/manual/en-US.pdf) · [Release history](RELEASES.json)
 
 ECS3D brings **AES3D** to EffectCraft. The original Adobe After Effects scripts were used for stereoscopic post-production on *Bunker of the Dead*. The included CHD stereo pair comes from a scene in the film.
 
@@ -113,7 +113,7 @@ Für die CHD-Demo in µGulp **ECS3D-Panel installieren oder aktualisieren** ausf
 
 ECS3D ist die Neuauflage von **AES3D** für EffectCraft. Die ursprünglichen Skripte für Adobe After Effects kamen bei der stereoskopischen Postproduktion von *Bunker of the Dead* zum Einsatz. Das mitgelieferte CHD-Stereopaar zeigt eine Szene aus diesem Film.
 
-[Deutsches Handbuch](docs/manual/de-DE.src.docx) · [Versionshistorie](RELEASES.json)
+[Benutzerhandbuch (PDF)](docs/manual/de-DE.pdf) · [Versionshistorie](RELEASES.json)
 
 ### Optionaler Python-Export
 
@@ -175,7 +175,7 @@ Edita los 72 fotogramas clave en CHD Anaglyph → ECS3D Controls → Effects. Us
 
 ### Edición de vídeo estereoscópico en EffectCraft
 
-[Manual en alemán](docs/manual/de-DE.src.docx) · [Historial de versiones](RELEASES.json)
+[Manual de usuario (PDF)](docs/manual/es-ES.pdf) · [Historial de versiones](RELEASES.json)
 
 ECS3D es la nueva versión de **AES3D** para EffectCraft. Los scripts originales de Adobe After Effects se utilizaron en la posproducción estereoscópica de *Bunker of the Dead*. El par estéreo CHD incluido corresponde a una escena de la película.
 
@@ -234,7 +234,7 @@ Modifiez les 72 images clés dans CHD Anaglyph → ECS3D Controls → Effects. L
 
 ### Montage vidéo stéréoscopique dans EffectCraft
 
-[Manuel allemand](docs/manual/de-DE.src.docx) · [Historique des versions](RELEASES.json)
+[Manuel utilisateur (PDF)](docs/manual/fr-FR.pdf) · [Historique des versions](RELEASES.json)
 
 ECS3D est la nouvelle version d’**AES3D** pour EffectCraft. Les scripts originaux pour Adobe After Effects ont servi à la postproduction stéréoscopique de *Bunker of the Dead*. Le couple stéréo CHD fourni est extrait d’une scène du film.
 
@@ -293,7 +293,7 @@ CHD Anaglyph → ECS3D Controls → Effects で72個のキーフレームを編�
 
 ### EffectCraft の立体映像編集
 
-[ドイツ語マニュアル](docs/manual/de-DE.src.docx) · [更新履歴](RELEASES.json)
+[ユーザーガイド (PDF)](docs/manual/ja-JP.pdf) · [更新履歴](RELEASES.json)
 
 ECS3D は **AES3D** を EffectCraft 向けに刷新したプラグインです。元の Adobe After Effects 用スクリプトは、映画『Bunker of the Dead』の立体映像のポストプロダクションで使われました。付属の CHD 左右映像は、この映画のワンシーンです。
 
@@ -352,7 +352,7 @@ CHD Anaglyph → ECS3D Controls → Effects에서 키프레임 72개를 편집�
 
 ### EffectCraft 입체 영상 편집
 
-[독일어 설명서](docs/manual/de-DE.src.docx) · [버전 기록](RELEASES.json)
+[사용 설명서 (PDF)](docs/manual/ko-KR.pdf) · [버전 기록](RELEASES.json)
 
 ECS3D는 **AES3D** 를 EffectCraft용으로 새롭게 개발한 플러그인입니다. 원래의 Adobe After Effects 스크립트는 영화 《Bunker of the Dead》의 입체 영상 후반 작업에 사용되었습니다. 함께 제공하는 CHD 좌우 영상은 이 영화의 한 장면입니다.
 
@@ -411,7 +411,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Монтаж стереовидео в EffectCraft
 
-[Руководство на немецком](docs/manual/de-DE.src.docx) · [История версий](RELEASES.json)
+[Руководство пользователя (PDF)](docs/manual/ru-RU.pdf) · [История версий](RELEASES.json)
 
 ECS3D — новая версия **AES3D** для EffectCraft. Исходные скрипты Adobe After Effects использовались при стереоскопической постобработке фильма «Bunker of the Dead». Входящая в проект стереопара CHD взята из сцены этого фильма.
 
@@ -470,7 +470,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### EffectCraft 立体视频编辑
 
-[德语手册](docs/manual/de-DE.src.docx) · [版本历史](RELEASES.json)
+[用户手册 (PDF)](docs/manual/zh-CN.pdf) · [版本历史](RELEASES.json)
 
 ECS3D 是 **AES3D** 面向 EffectCraft 的全新版本。原版 Adobe After Effects 脚本曾用于电影《Bunker of the Dead》的立体影像后期制作。随附的 CHD 左右眼视频取自该片的一个场景。
 
