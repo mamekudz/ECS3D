@@ -94,5 +94,18 @@
 	"Starting analysis…<context=\"ECS3D panel\"/>": "Starting analysis…",
 	"Playhead outside selection.<context=\"ECS3D panel\"/>": "Playhead outside selection.",
 	"No analysis on this layer.<context=\"ECS3D panel\"/>": "No analysis on this layer.",
-	"Project alignment points<context=\"ECS3D panel\"/>": "Project alignment points"
+	"Project alignment points<context=\"ECS3D panel\"/>": "Project alignment points",
+	"Open two videos<context=\"ECS3D panel\"/>": "Open two videos",
+	"Videos<context=\"ECS3D panel\"/>": "Videos",
+	"Left video<context=\"ECS3D panel\"/>": "Left video",
+	"Right video<context=\"ECS3D panel\"/>": "Right video",
+	"Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": "Same event in both sources (first frame = 0)",
+	"Left frame<context=\"ECS3D panel\"/>": "Left frame",
+	"Right frame<context=\"ECS3D panel\"/>": "Right frame",
+	"Search radius in frames<context=\"ECS3D panel\"/>": "Search radius in frames",
+	"Compare motion at playhead<context=\"ECS3D panel\"/>": "Compare motion at playhead",
+	"Create synced copy from sources<context=\"ECS3D panel\"/>": "Create synced copy from sources",
+	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "Match video size, pixel aspect and frame rate",
+	"Check frame range<context=\"ECS3D panel\"/>": "Check frame range",
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Ambiguous motion. Try another moment."
 }

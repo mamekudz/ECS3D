@@ -1,4 +1,5 @@
 {
+	"Open left and right videos and synchronize them by source frames or motion.<context=\"release info\"/>": "Linkes und rechtes Video öffnen und über Quellframes oder Bewegung synchronisieren.",
 	"Manage panel translations in eight languages with i18x.<context=\"release info\"/>": "Paneltexte in acht Sprachen mit i18x verwalten.",
 	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "Die Feinanalyse präzisiert die Punktpaare im Originalbild auf Subpixelniveau.",
 	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "Punktsuche, evolutionäre Justage und Farbabgleich laufen in Rust/WASM. Bei Bedarf übernimmt automatisch JSX.",

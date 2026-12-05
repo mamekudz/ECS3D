@@ -1,5 +1,7 @@
 # ECS3D
 
+Aktuelle Prioritäten siehe [Offene Aufgaben](#offene-aufgaben) am Ende. Die fachlichen Details und Messverfahren stehen im Arbeitsplan vom 04.12.2026.
+
 examples/CHD/CHD.ecproj mit EffectCraft 0.24.1 erstellt. CHD Stereo enthält Left und Right als getrennte Ebenen. CHD Overlay 50% verwendet dieselbe Komposition zweimal versetzt. Korrekturen an Right in CHD Stereo durchführen. Beide Ansichten funktionieren ohne Zusatzplugin. Nach erneutem Speichern die Medienpfade auf left.mp4 und right.mp4 relativ zur Projektdatei prüfen, da der Host absolute Pfade schreibt. Beide Kompositionen aus verschobenem Ordner bei Frame 0, 240 und 481 per CLI getestet.
 
 Einziges Git-Beispiel ist das CHD-Stereopaar unter examples/CHD (left.mp4, right.mp4). Quelle: AES3D S3D Resources/templates/{{template}}_CHD_l.mov und _r.mov. Beide Augen mit Lanczos auf 1448 × 540 verkleinert, H.264 CRF 24, preset slow, 482 Bilder bei 24 fps. Für Messungen in Originalauflösung die externen MOV-Dateien verwenden.
@@ -166,3 +168,50 @@ Versuch mit Rasterabstand 2 statt 3 im Feindurchlauf von Grid::matches ergibt 1,
 Die acht UTF-8-Kataloge unter i18x/panel enthalten englische Schlüssel mit Kontext. Neue ScriptUI-Quelltexte in byGerman in ECS3D.jsx zuordnen. Diese Zuordnung bleibt beim redaktionellen Ändern der deutschen Übersetzung stabil. Den generierten Block ausschließlich mit gulp panelLanguages aktualisieren. setup und installPanel erzeugen ihn vor der Installation. gulp check prüft Schlüssel, Übersetzungen, eingebetteten Stand und Release-Texte. Dynamische Meldungen, Tooltips und WASM-Parameter noch auf vollständige Abdeckung prüfen.
 
 Die öffentliche README in allen Sprachen frei von internen Git-, Backup- und Netzwerkdetails halten. Social Preview mit beiden Original-Logos unter docs/social-preview.jpg. Das deutsche Word-Handbuch wird zunächst vom Autor überarbeitet. Übersetzungen erst nach Freigabe dieser Fassung.
+
+## Offene Aufgaben
+
+Stand 05.12.2026, 0.2.0-beta. Diese Liste bei weiteren Änderungen fortschreiben. Bei Widersprüchen zu älteren Zwischenständen gelten die jüngsten Messungen und der aktuelle Quellcode.
+
+### Videoimport und zeitliche Synchronisation vom 05.12.2026
+
+- [x] Reiter Videos in ECS3D.jsx. Links und rechts separat importieren, gleiches Format und konstante Bildrate voraussetzen. Full-SBS mit nativen Reglern erstellen. Zeitlich vor der geometrischen Justage synchronisieren.
+- [x] Quellframes ab 0. Versatz rechts minus links. Positive Werte überspringen rechts Frames, negative links. Bewegungssuche über zeitliche Helligkeitsänderungen auf 8 × 5 Feldern, bis zu 48 Übergänge nahe dem Abspielkopf, Suchradius 1 bis 240 Frames um die Vorgabe. Unsichere Treffer ablehnen. Erst auf Knopfdruck eine neue Komposition aus dem gemeinsamen Quellbereich erzeugen. Bei zwei Tonspuren links verwenden.
+- [x] EffectCraft-CLI mit CHD geprüft. Nullversatz und künstliche Verschiebungen um ±3 Frames erkannt, Ebenenzeiten und gemeinsame Dauer geprüft. Unbewegte und mehrdeutige Signale, fehlende Überlappung und gebrochene Framewerte abgewiesen. README und Kataloge in acht Sprachen ergänzt.
+- [ ] Panel über µGulp installPanel aktualisieren (Schreibzugriff auf das Benutzerprofil war gesperrt). Dateidialoge, Abbruch, Undo, Ton, Vorschau, Speichern und erneutes Öffnen im Desktop prüfen. Nach Freigabe ins Handbuch aufnehmen.
+- [ ] Als Ausbau Audio-Korrelation, längere Suchbereiche mit Fortschritt und Abbruch sowie Driftmessung zwischen mehreren Zeitpunkten prüfen. Derzeit gilt ein konstanter ganzzahliger Bildversatz.
+
+### GitHub und nächste testbare Beta
+
+- [x] Zwölf GitHub Topics gesetzt. ECS3D im ArtCraft-Discord unter artcraft-plugins mit Tag EffectCraft vorgestellt.
+- [x] Social Preview mit Original-S3D-Logo und µGulp-ready-Logo erstellt (`docs/social-preview.jpg`, 1280 × 640). Interne Git- und NAS-Anleitungen in allen acht README-Sprachabschnitten entfernt.
+- [ ] Auf GitHub unter Settings → General → Social preview prüfen, ob der manuelle Upload bereits erfolgt ist. Falls nötig die JPG-Datei hochladen. Gespeicherte Vorschau mit beiden Logos kontrollieren. Der automatische Chrome-Upload war blockiert.
+- [ ] Lokale Änderungen einschließlich neuer Sprachdateien und JPG prüfen, über den vorgesehenen µGulp-Ablauf committen und pushen. Öffentliche README, Links, Demo und Repository-Stand anschließend kontrollieren.
+- [ ] Vollständigen `gulp check` mit ausführbarem Python wiederholen (bei Bedarf ECS3D_PYTHON setzen). Letzter Lauf erreichte die Python-Prüfung und scheiterte mit EPERM. Rust-Tests, WASM-Build, JSX-Fallback und EffectCraft-CLI einschließlich Speichern und Wiederöffnen prüfen.
+- [ ] Reproduzierbaren Gulp-Task für ein versioniertes Installations-ZIP erstellen. Panel, kompilierte WASM-Module, Manifeste, Laufzeitdateien und kurze Installations-/Updateanleitung aufnehmen. Demo mit relativen Medienpfaden verlinken. Installation ohne Entwicklerwerkzeuge auf einem frischen System testen, unterstützte Host-Versionen dokumentieren.
+- [ ] README auf veraltete Installationsschritte, Dateinamen und Messwerte prüfen. Einfachen Download und Einstieg in allen acht Sprachen hervorheben. Versionsstände, RELEASES.json und übersetzte Release-Texte abgleichen. Nach Freigabe GitHub-Prerelease mit Tag und geprüftem ZIP veröffentlichen.
+
+### i18x und Bedienoberfläche
+
+- [x] Acht Panel-Kataloge angelegt, 96 Zuordnungen je Sprache geprüft und Generierung in Setup und Panelinstallation eingebunden.
+- [ ] Verbliebene fest codierte Texte systematisch erfassen. Dialoge, Fehler, Fortschritt, dynamische Statuszeilen mit Platzhaltern, Tooltips, Menüs, Parameter und Gulp-Ausgaben in allen acht Sprachen abdecken. Technische IDs, gespeicherte Projekte und Keyframe-Zuordnungen stabil halten. Sprachabhängige WASM-Anzeigen mit den Möglichkeiten des Hosts abgleichen.
+- [ ] i18x-Quellpflege und Aktualisierung nach µGulp-Vorbild einschließlich Kontext und .src-Dateien durchgängig prüfen. Fehlende, leere und veraltete Einträge beim Build erkennen. Sprachwechsel auch für bereits sichtbare Meldungen testen.
+- [ ] Auto-Erkennung, englischen Rückfall, gespeicherte Sprachwahl, Sonderzeichen und Platzbedarf in allen acht Sprachen direkt in EffectCraft abnehmen. Einzeln aufklappbare Gruppen und Layout bei verschiedenen Fenstergrößen und DPI prüfen.
+
+### Handbuch nach Freigabe durch Meinolf
+
+- [ ] Meinolf überarbeitet Inhalt und Layout der vorhandenen `docs/manual/de-DE.src.docx` am Wochenende selbst. Bis zur Freigabe die Word-Quelle vor automatischem Überschreiben schützen.
+- [ ] Anschließend die freigegebene Datei als verbindliche Vorlage für die sieben weiteren Sprachen verwenden. Manuelle Änderungen, Abbildungen, Formatvorlagen, Kopf-/Fußzeilen und Seitenzahlen übernehmen. Umbrüche, Verzeichnisse und Begriffe gegen das jeweilige Panel prüfen. Handbücher in README und Auslieferung verlinken.
+
+### Justage und Leistung
+
+- [ ] Große vertikale Restfehler priorisieren. Aktuelle WASM-Referenz auf CHD bei 515 Paaren in Quellpixeln dokumentieren und reproduzieren (Mittel 1,700, Median 0,741, P95 7,832). JSX-Demo gesondert ausweisen. Weitere unabhängige Szenen, Zwischenbilder und gerenderte Ergebnisse messen. Horizontale Disparität erhalten.
+- [ ] Referenzpunkte räumlich gleichmäßiger verteilen, Tiefensprünge und Ausreißer robuster behandeln, radiale Kalibrierung untersuchen und freie Referenzpaare bearbeitbar machen. Für den Präzisionsmodus wiederholte Berechnungen vermeiden und Laufzeit gegen Genauigkeit messen.
+- [ ] Detailpunkte des Arbeitsplans 1 bis 4 abarbeiten. Insbesondere manuelle und automatische Schlüssel unterscheiden, Bézier-/Hold-Kurven erhalten, Bereichsgrenzen, Abspielkopfsynchronisation, Schnittwechsel, zeitliche Stabilität und Tiefenwarnungen testen.
+- [ ] Lokalen Abgleich mit Nachbarbildern, Verdeckungen, Reflexionen und Objektgrenzen verbessern. Ergebnisse bei beliebiger Renderreihenfolge, Scrubbing und Parallelbetrieb prüfen. Frei verschiebbaren optimalen Beschnitt einschließlich Masken und Verzeichnung untersuchen.
+- [ ] Native 4K-Stereosequenzen über längere Zeit messen. Pixeltransfer, Cache-Invalidierung, CPU/GPU und Speicherbedarf prüfen. Die globale Analyse läuft bereits in Rust/WASM.
+
+### Weitere Bekanntmachung
+
+- [ ] Kurze Vorher-nachher-Demo mit Anaglyphenansicht, automatischer Analyse und manueller Keyframe-Korrektur vorbereiten.
+- [ ] Prüfen, ob ArtCraft ein Plugin-Verzeichnis anbietet. Nach Freigabe den Download im bestehenden Discord-Thread ergänzen und geeignete Stereoskopie-Communitys ansprechen.

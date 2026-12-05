@@ -94,5 +94,18 @@
 	"Starting analysis…<context=\"ECS3D panel\"/>": "Запуск анализа…",
 	"Playhead outside selection.<context=\"ECS3D panel\"/>": "Курсор вне выделения.",
 	"No analysis on this layer.<context=\"ECS3D panel\"/>": "На слое нет анализа.",
-	"Project alignment points<context=\"ECS3D panel\"/>": "Точки выравнивания проекта"
+	"Project alignment points<context=\"ECS3D panel\"/>": "Точки выравнивания проекта",
+	"Open two videos<context=\"ECS3D panel\"/>": "Открыть два видео",
+	"Videos<context=\"ECS3D panel\"/>": "Видео",
+	"Left video<context=\"ECS3D panel\"/>": "Левое видео",
+	"Right video<context=\"ECS3D panel\"/>": "Правое видео",
+	"Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": "Одно событие в обоих видео (с кадра 0)",
+	"Left frame<context=\"ECS3D panel\"/>": "Левый кадр",
+	"Right frame<context=\"ECS3D panel\"/>": "Правый кадр",
+	"Search radius in frames<context=\"ECS3D panel\"/>": "Радиус поиска в кадрах",
+	"Compare motion at playhead<context=\"ECS3D panel\"/>": "Сравнить движение у курсора",
+	"Create synced copy from sources<context=\"ECS3D panel\"/>": "Создать синхронную копию исходников",
+	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "Проверьте размер, формат пикселя и частоту кадров",
+	"Check frame range<context=\"ECS3D panel\"/>": "Проверьте диапазон кадров",
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Движение неоднозначно. Выберите другой момент."
 }

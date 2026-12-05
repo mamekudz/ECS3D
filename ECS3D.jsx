@@ -1,6 +1,117 @@
 var ECS3DControls = ["Rotation", "Height", "Scale", "Perspective X", "Perspective Y", "Convergence",
     "Red gain", "Green gain", "Blue gain", "Red offset", "Green offset", "Blue offset"];
 
+function StereoTiming(left, right, offset) {
+    var fps = left.frameRate;
+    if (!left.hasVideo || !right.hasVideo || !(fps > 0) ||
+        Math.abs(fps-right.frameRate)>0.00001 || left.width!==right.width ||
+        left.height!==right.height || Math.abs(left.pixelAspect-right.pixelAspect)>0.00001)
+        throw Error("Passende Videoformate erforderlich");
+    var firstLeft = Math.max(0,-offset), firstRight = Math.max(0,offset);
+    var frames = Math.min(Math.floor(left.duration*fps+0.0001)-firstLeft,
+                          Math.floor(right.duration*fps+0.0001)-firstRight);
+    if (!(frames>0) || offset!==Math.round(offset)) throw Error("Framebereich prüfen");
+    return {fps:fps, left:firstLeft, right:firstRight, frames:frames};
+}
+
+function CreateStereoPair(left, right, offset) {
+    var timing = StereoTiming(left,right,offset);
+    var duration = timing.frames/timing.fps, width = left.width;
+    var names = {}, name = "ECS3D Stereo", number = 1;
+    for (var i=1;i<=app.project.numItems;i++) names[app.project.item(i).name]=true;
+    while (names[name]) name="ECS3D Stereo "+(++number);
+    var comp = app.project.items.addComp(name,2*width,left.height,left.pixelAspect,duration,timing.fps);
+    function eye(source,label,first,x) {
+        var layer=comp.layers.add(source);
+        layer.name=label;
+        layer.startTime=-first/timing.fps;
+        layer.inPoint=0;
+        layer.outPoint=duration;
+        layer.property("ADBE Transform Group").property("ADBE Position").setValue([x,left.height/2]);
+        return layer;
+    }
+    try {
+        comp.comment="ECS3D.pair.v1";
+        var a=eye(left,"Left",timing.left,width/2);
+        var b=eye(right,"Right",timing.right,1.5*width);
+        if (a.hasAudio && b.hasAudio) b.audioEnabled=false;
+        SetupAlignment(b);
+        a.selected=false;
+        b.selected=true;
+        comp.openInViewer();
+        return comp;
+    } catch (error) {
+        comp.remove();
+        throw error;
+    }
+}
+
+// Compare changes between frames. Static backgrounds and constant exposure
+// differences contribute nothing. Each candidate uses the same left frames.
+function MotionTrace(text,layer,first,last,fps) {
+    var trace=[], previous=null;
+    for (var frame=first;frame<=last;frame++) {
+        var pixels=[], delta=[];
+        if (!SampleEye(text,layer,(frame+0.25)/fps,8,5,pixels,40,false))
+            throw Error("Bilddaten fehlen.");
+        if (previous) {
+            for (var i=0;i<pixels.length;i++)
+                delta.push(pixels[i][3]-previous[i][3]);
+            trace.push(delta);
+        }
+        previous=pixels;
+    }
+    return trace;
+}
+
+function MotionOffset(a,b,minimum) {
+    var best=-2, second=-2, offset=0;
+    for (var shift=0;shift<=b.length-a.length;shift++) {
+        var aa=0,bb=0,ab=0;
+        for (var i=0;i<a.length;i++) {
+            for (var j=0;j<a[i].length;j++) {
+                var x=a[i][j], y=b[i+shift][j];
+                aa+=x*x;
+                bb+=y*y;
+                ab+=x*y;
+            }
+        }
+        if (!(aa>0 && bb>0)) continue;
+        var score=ab/Math.sqrt(aa*bb);
+        if (score>best) {
+            second=best;
+            best=score;
+            offset=minimum+shift;
+        } else if (score>second) second=score;
+    }
+    if (best<0.35 || best-second<0.025) throw Error("Keine eindeutige Bewegung");
+    return offset;
+}
+
+function FindStereoOffset(left,right,center,guess,radius) {
+    var timing=StereoTiming(left,right,guess), fps=timing.fps;
+    var minimum=guess-radius, maximum=guess+radius;
+    var low=Math.max(0,-minimum);
+    var high=Math.min(Math.floor(left.duration*fps+0.0001),
+                      Math.floor(right.duration*fps+0.0001)-maximum)-1;
+    var first=Math.max(low,Math.min(center-24,high-48));
+    var last=Math.min(high,first+48);
+    if (last-first<8) throw Error("Framebereich prüfen");
+    var active=app.project.activeItem;
+    var temp=app.project.items.addComp("ECS3D Sync",left.width,left.height,left.pixelAspect,
+        Math.max(left.duration,right.duration),fps);
+    try {
+        var a=temp.layers.add(left), b=temp.layers.add(right);
+        var probe=temp.layers.addText("ECS3D");
+        var text=probe.property("ADBE Text Properties").property("ADBE Text Document");
+        return MotionOffset(MotionTrace(text,a,first,last,fps),
+            MotionTrace(text,b,first+minimum,last+maximum,fps),minimum);
+    } finally {
+        temp.remove();
+        if (!app.project.activeItem || app.project.activeItem.id!==active.id) active.openInViewer();
+    }
+}
+
 function AlignmentTarget(prepare) {
     var comp = app.project.activeItem;
     if (!comp || !comp.layers) throw new Error("Komposition öffnen.");
@@ -10,7 +121,8 @@ function AlignmentTarget(prepare) {
         if (!stereo || stereo.name !== "CHD Stereo") throw new Error("CHD Stereo öffnen.");
     }
     if (comp.comment === "ECS3D.preview.v1") stereo = comp.layer(1).source;
-    var layer = stereo.name === "CHD Stereo" || stereo !== comp ? stereo.layer("Right") :
+    var isPair=(stereo.comment || "").split("\n").indexOf("ECS3D.pair.v1")>=0;
+    var layer = stereo.name === "CHD Stereo" || isPair || stereo !== comp ? stereo.layer("Right") :
         (comp.selectedLayers.length === 1 ? comp.selectedLayers[0] : null);
     if (!layer) throw new Error("Rechte Ebene auswählen.");
     var effects = layer.property("ADBE Effect Parade");
@@ -1240,7 +1352,20 @@ function ProjectAnalysis(layer, data) {
         "Starting analysis…<context=\"ECS3D panel\"/>": ["Starting analysis…","Analyse startet …","Iniciando análisis…","Démarrage de l’analyse…","解析を開始中…","분석 시작 중…","Запуск анализа…","正在启动分析…"],
         "Playhead outside selection.<context=\"ECS3D panel\"/>": ["Playhead outside selection.","Abspielkopf außerhalb der Auswahl.","Cabezal fuera de la selección.","Tête de lecture hors sélection.","再生ヘッドが選択範囲外です。","재생 헤드가 선택 범위 밖에 있습니다.","Курсор вне выделения.","播放头在选区外。"],
         "No analysis on this layer.<context=\"ECS3D panel\"/>": ["No analysis on this layer.","Keine Analyse auf dieser Ebene.","Esta capa no tiene análisis.","Aucune analyse sur ce calque.","このレイヤーに解析はありません。","이 레이어에 분석이 없습니다.","На слое нет анализа.","此图层没有分析数据。"],
-        "Project alignment points<context=\"ECS3D panel\"/>": ["Project alignment points","Justagepunkte im Projekt","Puntos de ajuste del proyecto","Points de réglage du projet","プロジェクトの調整点","프로젝트 조정점","Точки выравнивания проекта","项目校准点"]
+        "Project alignment points<context=\"ECS3D panel\"/>": ["Project alignment points","Justagepunkte im Projekt","Puntos de ajuste del proyecto","Points de réglage du projet","プロジェクトの調整点","프로젝트 조정점","Точки выравнивания проекта","项目校准点"],
+        "Open two videos<context=\"ECS3D panel\"/>": ["Open two videos","Zwei Videos öffnen","Abrir dos vídeos","Ouvrir deux vidéos","動画を2本開く","동영상 두 개 열기","Открыть два видео","打开两个视频"],
+        "Videos<context=\"ECS3D panel\"/>": ["Videos","Videos","Vídeos","Vidéos","動画","동영상","Видео","视频"],
+        "Left video<context=\"ECS3D panel\"/>": ["Left video","Video links","Vídeo izquierdo","Vidéo gauche","左の動画","왼쪽 영상","Левое видео","左眼视频"],
+        "Right video<context=\"ECS3D panel\"/>": ["Right video","Video rechts","Vídeo derecho","Vidéo droite","右の動画","오른쪽 영상","Правое видео","右眼视频"],
+        "Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": ["Same event in both sources (first frame = 0)","Gleiches Ereignis in beiden Quellen (ab Frame 0)","Mismo evento en ambas fuentes (desde 0)","Même événement dans les deux sources (dès 0)","両素材の同じ瞬間（先頭は0）","두 원본의 같은 순간 (첫 프레임 0)","Одно событие в обоих видео (с кадра 0)","两段素材中的同一事件（从第0帧开始）"],
+        "Left frame<context=\"ECS3D panel\"/>": ["Left frame","Frame links","Fotograma izquierdo","Image gauche","左フレーム","왼쪽 프레임","Левый кадр","左帧"],
+        "Right frame<context=\"ECS3D panel\"/>": ["Right frame","Frame rechts","Fotograma derecho","Image droite","右フレーム","오른쪽 프레임","Правый кадр","右帧"],
+        "Search radius in frames<context=\"ECS3D panel\"/>": ["Search radius in frames","Suchradius in Frames","Radio en fotogramas","Rayon en images","探索半径（フレーム）","검색 반경 (프레임)","Радиус поиска в кадрах","搜索半径（帧）"],
+        "Compare motion at playhead<context=\"ECS3D panel\"/>": ["Compare motion at playhead","Bewegung am Abspielkopf vergleichen","Comparar movimiento en el cursor","Comparer le mouvement au curseur","再生ヘッド付近の動きを比較","재생 위치의 움직임 비교","Сравнить движение у курсора","比较播放头附近的运动"],
+        "Create synced copy from sources<context=\"ECS3D panel\"/>": ["Create synced copy from sources","Synchronisierte Kopie aus Quellen erstellen","Crear copia sincronizada de las fuentes","Créer une copie synchronisée des sources","素材から同期コピーを作成","원본에서 동기화 사본 만들기","Создать синхронную копию исходников","从源视频创建同步副本"],
+        "Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": ["Match video size, pixel aspect and frame rate","Passende Videoformate erforderlich","Iguala tamaño, aspecto de píxel y frecuencia","Vérifier taille, pixels et cadence","サイズ、ピクセル比、フレームレートを揃えてください","크기, 픽셀 비율, 프레임률을 맞추세요","Проверьте размер, формат пикселя и частоту кадров","请匹配尺寸、像素比例和帧率"],
+        "Check frame range<context=\"ECS3D panel\"/>": ["Check frame range","Framebereich prüfen","Revisa el intervalo","Vérifier la plage","範囲を確認してください","범위를 확인하세요","Проверьте диапазон кадров","检查帧范围"],
+        "Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": ["Ambiguous motion. Try another moment.","Keine eindeutige Bewegung","Movimiento ambiguo. Prueba otro instante.","Mouvement ambigu. Essayer un autre instant.","動きが不明確です。別の時点を選択してください。","움직임이 불분명합니다. 다른 시점을 선택하세요.","Движение неоднозначно. Выберите другой момент.","运动不明确，请换一个时间点。"]
     };
     // END generated i18x
     var language=panel.add("dropdownlist",undefined,["Auto"].concat(locales),{name:"panelLanguage"});
@@ -1252,6 +1377,19 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Zwei Videos öffnen": "Open two videos<context=\"ECS3D panel\"/>",
+        "Videos": "Videos<context=\"ECS3D panel\"/>",
+        "Video links": "Left video<context=\"ECS3D panel\"/>",
+        "Video rechts": "Right video<context=\"ECS3D panel\"/>",
+        "Gleiches Ereignis in beiden Quellen (ab Frame 0)": "Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>",
+        "Frame links": "Left frame<context=\"ECS3D panel\"/>",
+        "Frame rechts": "Right frame<context=\"ECS3D panel\"/>",
+        "Suchradius in Frames": "Search radius in frames<context=\"ECS3D panel\"/>",
+        "Bewegung am Abspielkopf vergleichen": "Compare motion at playhead<context=\"ECS3D panel\"/>",
+        "Synchronisierte Kopie aus Quellen erstellen": "Create synced copy from sources<context=\"ECS3D panel\"/>",
+        "Passende Videoformate erforderlich": "Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>",
+        "Framebereich prüfen": "Check frame range<context=\"ECS3D panel\"/>",
+        "Keine eindeutige Bewegung": "Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>",
         "Rust/WASM-Analyse verwenden": "Use Rust/WASM analysis<context=\"ECS3D panel\"/>",
         "Im Bild bearbeiten": "Edit in image<context=\"ECS3D panel\"/>",
         "Bildpunkte in die Felder übernehmen": "Read image points<context=\"ECS3D panel\"/>",
@@ -1598,6 +1736,90 @@ function ProjectAnalysis(layer, data) {
     };
     var tabs = panel.add("tabbedpanel");
     tabs.alignChildren = ["fill", "top"];
+    var syncTab=tabs.add("tab",undefined,"Videos");
+    syncTab.margins=[10,40,10,10];
+    syncTab.orientation="column";
+    syncTab.alignChildren=["fill","top"];
+    var openPair=syncTab.add("button",undefined,"Zwei Videos öffnen");
+    syncTab.add("statictext",undefined,"Gleiches Ereignis in beiden Quellen (ab Frame 0)");
+    function _FrameField(label,initial) {
+        var row=syncTab.add("group");
+        row.add("statictext",undefined,label);
+        var field=row.add("edittext",undefined,String(initial));
+        field.characters=9;
+        return field;
+    }
+    var leftFrame=_FrameField("Frame links",0);
+    var rightFrame=_FrameField("Frame rechts",0);
+    var radiusField=_FrameField("Suchradius in Frames",24);
+    radiusField.helpTip="1–240";
+    var findOffset=syncTab.add("button",undefined,"Bewegung am Abspielkopf vergleichen");
+    var applyOffset=syncTab.add("button",undefined,"Synchronisierte Kopie aus Quellen erstellen");
+    var syncInfo=syncTab.add("statictext",undefined,"");
+    var syncOwner=null;
+    leftFrame.onChanging=rightFrame.onChanging=function () { syncInfo.text=""; };
+    function _SourceFrame(field) {
+        var frame=_Number(field.text);
+        if (frame<0 || frame!==Math.round(frame)) throw Error("Framebereich prüfen");
+        return frame;
+    }
+    function _ShowPair(comp,offset) {
+        syncOwner=comp.id;
+        data=null;
+        leftFrame.text=String(Math.max(0,-offset));
+        rightFrame.text=String(Math.max(0,offset));
+        syncInfo.text="R − L = "+offset+" fr  ("+(1000*offset*comp.frameDuration).toFixed(2)+" ms)";
+        read.onClick();
+        return comp.name;
+    }
+    openPair.onClick=_Run(function () {
+        var leftFile=File.openDialog(_Translate("Video links"));
+        if (!leftFile) return status.text;
+        var rightFile=File.openDialog(_Translate("Video rechts"));
+        if (!rightFile) return status.text;
+        var left=null,right=null,comp=null;
+        app.beginUndoGroup("ECS3D Import");
+        try {
+            left=app.project.importFile(new ImportOptions(leftFile));
+            right=app.project.importFile(new ImportOptions(rightFile));
+            comp=CreateStereoPair(left,right,0);
+        } catch (error) {
+            if (right) right.remove();
+            if (left) left.remove();
+            throw error;
+        } finally {
+            app.endUndoGroup();
+        }
+        return _ShowPair(comp,0);
+    });
+    function _SyncSources() {
+        var target=AlignmentTarget(), stereo=target.layer.containingComp;
+        var left=stereo.layer("Left"), right=stereo.layer("Right");
+        if (!left || !right || !left.source || !right.source) throw Error("Passende Videoformate erforderlich");
+        var a=_SourceFrame(leftFrame), b=_SourceFrame(rightFrame);
+        var timing=StereoTiming(left.source,right.source,b-a);
+        if (a>=timing.left+timing.frames) throw Error("Framebereich prüfen");
+        return {left:left.source,right:right.source,offset:b-a,
+            center:Math.round((target.comp.time-left.startTime)*timing.fps)};
+    }
+    findOffset.onClick=_Run(function () {
+        syncInfo.text="";
+        var pair=_SyncSources(), radius=_SourceFrame(radiusField);
+        if (radius<1 || radius>240) throw Error("Framebereich prüfen");
+        var offset=FindStereoOffset(pair.left,pair.right,pair.center,pair.offset,radius);
+        leftFrame.text=String(Math.max(0,-offset));
+        rightFrame.text=String(Math.max(0,offset));
+        syncInfo.text="R − L = "+offset+" fr  ("+(1000*offset/pair.left.frameRate).toFixed(2)+" ms)";
+        return syncInfo.text;
+    });
+    applyOffset.onClick=_Run(function () {
+        var pair=_SyncSources();
+        app.beginUndoGroup("ECS3D Sync");
+        var comp;
+        try { comp=CreateStereoPair(pair.left,pair.right,pair.offset); }
+        finally { app.endUndoGroup(); }
+        return _ShowPair(comp,pair.offset);
+    });
     var geometry = tabs.add("tab", undefined, "Geometrie");
     var depthTab = tabs.add("tab", undefined, "Konvergenz");
     var color = tabs.add("tab", undefined, "Farbe");
@@ -2235,6 +2457,17 @@ function ProjectAnalysis(layer, data) {
     };
     read.onClick = _Run(function () {
         var effect = AlignmentTarget();
+        var pairComp=effect.layer.containingComp;
+        if (syncOwner!==pairComp.id && effect.layer.name==="Right") {
+            var leftEye=pairComp.layer("Left");
+            if (leftEye) {
+                var offset=Math.round((leftEye.startTime-effect.layer.startTime)/pairComp.frameDuration);
+                leftFrame.text=String(Math.max(0,-offset));
+                rightFrame.text=String(Math.max(0,offset));
+                syncInfo.text="R − L = "+offset+" fr";
+                syncOwner=pairComp.id;
+            }
+        }
         var comp = effect.comp;
         compareOriginal=(effect.layer.containingComp.comment || "").indexOf("ECS3D.bypass=")>=0;
         compare.text=_Translate(compareOriginal ? "Original aktiv · Korrektur einschalten" : "Original / Korrektur umschalten");

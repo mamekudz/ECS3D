@@ -94,5 +94,18 @@
 	"Starting analysis…<context=\"ECS3D panel\"/>": "분석 시작 중…",
 	"Playhead outside selection.<context=\"ECS3D panel\"/>": "재생 헤드가 선택 범위 밖에 있습니다.",
 	"No analysis on this layer.<context=\"ECS3D panel\"/>": "이 레이어에 분석이 없습니다.",
-	"Project alignment points<context=\"ECS3D panel\"/>": "프로젝트 조정점"
+	"Project alignment points<context=\"ECS3D panel\"/>": "프로젝트 조정점",
+	"Open two videos<context=\"ECS3D panel\"/>": "동영상 두 개 열기",
+	"Videos<context=\"ECS3D panel\"/>": "동영상",
+	"Left video<context=\"ECS3D panel\"/>": "왼쪽 영상",
+	"Right video<context=\"ECS3D panel\"/>": "오른쪽 영상",
+	"Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": "두 원본의 같은 순간 (첫 프레임 0)",
+	"Left frame<context=\"ECS3D panel\"/>": "왼쪽 프레임",
+	"Right frame<context=\"ECS3D panel\"/>": "오른쪽 프레임",
+	"Search radius in frames<context=\"ECS3D panel\"/>": "검색 반경 (프레임)",
+	"Compare motion at playhead<context=\"ECS3D panel\"/>": "재생 위치의 움직임 비교",
+	"Create synced copy from sources<context=\"ECS3D panel\"/>": "원본에서 동기화 사본 만들기",
+	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "크기, 픽셀 비율, 프레임률을 맞추세요",
+	"Check frame range<context=\"ECS3D panel\"/>": "범위를 확인하세요",
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "움직임이 불분명합니다. 다른 시점을 선택하세요."
 }

@@ -3,9 +3,10 @@
         "main": 0,
         "minor": 2,
         "revision": 0,
-        "date": "2026-12-04 12:59",
+        "date": "2026-12-05 09:22",
         "beta": true,
         "info": [
+            "Open left and right videos and synchronize them by source frames or motion.<context=\"release info\"/>",
             "Manage panel translations in eight languages with i18x.<context=\"release info\"/>",
             "Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>",
             "Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>",

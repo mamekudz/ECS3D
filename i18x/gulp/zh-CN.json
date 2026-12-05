@@ -1,4 +1,5 @@
 {
+	"Open left and right videos and synchronize them by source frames or motion.<context=\"release info\"/>": "打开左右视频并按帧或运动同步。",
 	"Manage panel translations in eight languages with i18x.<context=\"release info\"/>": "使用 i18x 管理面板的八种语言翻译。",
 	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "精细分析在原始图像中以亚像素精度校准匹配点。",
 	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "对应点搜索、进化式对齐和颜色匹配由 Rust/WASM 执行，必要时自动切换到 JSX。",

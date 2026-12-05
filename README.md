@@ -24,6 +24,10 @@ The same project includes **CHD Original SBS** and **CHD Top-and-Bottom Full**. 
 
 ## English
 
+**Start with two videos.** In **Videos**, open the left clip first, then the right. Use matching dimensions, pixel aspect and constant frame rate. ECS3D creates a full side-by-side composition. Synchronize before adjusting geometry.
+
+Enter the source frame numbers of the same event (counting from zero). Alternatively, move the playhead to distinctive motion and compare motion. The search uses the entered difference as its starting point and proposes a whole-frame offset. The default radius is ±24 frames. Create the synchronized copy to apply it. For example, left 100 and right 103 skips three frames at the start of the right clip. The new composition uses the overlapping source footage and fresh controls. Existing edits stay in the original composition. Check the result near both ends for drift.
+
 Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.
 
 **In development.** ECS3D is experimental. Features and project compatibility may change. Test with a copy of your project.
@@ -82,6 +86,14 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 ```
 
 ## Deutsch
+
+**Zwei Videos öffnen.** Im Reiter **Videos** zuerst die linke, dann die rechte Aufnahme auswählen. Beide benötigen dieselbe Bildgröße, dasselbe Pixelseitenverhältnis und dieselbe konstante Bildrate. ECS3D erstellt eine Side-by-Side-Komposition in voller Breite. Die zeitliche Synchronisation erfolgt vor der geometrischen Justage.
+
+1. Für die manuelle Synchronisation die Quellframes desselben Ereignisses eintragen. Die Zählung beginnt bei 0. Links 100 und rechts 103 bedeutet beispielsweise, dass rechts die ersten drei Frames entfallen.
+2. Für einen automatischen Vorschlag den Abspielkopf auf eine deutliche Bewegung setzen und **Bewegung am Abspielkopf vergleichen** wählen. Die Suche prüft standardmäßig ±24 Frames um die eingetragene Differenz. Bei größeren Abständen zunächst grob von Hand vorjustieren. Bei uneindeutiger Bewegung eine andere Stelle wählen.
+3. Den Vorschlag prüfen, gegebenenfalls korrigieren und **Synchronisierte Kopie aus Quellen erstellen** wählen. Die neue Komposition enthält die gemeinsame Laufzeit und frische Regler. Bisherige Effekte und Schlüssel bleiben in der Ausgangskomposition. Bei zwei Tonspuren ist links aktiv.
+
+Die Synchronisation verwendet einen konstanten Versatz in ganzen Frames. Bei längeren Aufnahmen Anfang und Ende auf zeitliche Drift prüfen.
 
 Punktsuche, evolutionäre Justage und Farbabgleich laufen in Rust/WASM. Bei Bedarf übernimmt automatisch JSX.
 
@@ -145,6 +157,8 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ## Español
 
+En **Vídeos**, abre primero el vídeo izquierdo y después el derecho. Ambos deben tener el mismo tamaño, aspecto de píxel y frecuencia constante. Introduce los fotogramas de un mismo evento desde cero o compara el movimiento en el cursor (±24 fotogramas por defecto). Revisa la propuesta y crea una copia sincronizada antes de ajustar la geometría. La copia usa el intervalo común de los originales con controles nuevos.
+
 La búsqueda de puntos, el ajuste evolutivo y la igualación del color se ejecutan en Rust/WASM con retorno automático a JSX.
 
 **En desarrollo.** ECS3D es experimental. Las funciones y la compatibilidad pueden cambiar. Utiliza una copia del proyecto.
@@ -201,6 +215,8 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 ```
 
 ## Français
+
+Dans **Vidéos**, ouvrez la vue gauche puis la droite, de mêmes dimensions, format de pixel et cadence constante. Indiquez les images du même événement à partir de zéro ou comparez le mouvement au curseur (±24 images par défaut). Vérifiez le décalage puis créez une copie synchronisée avant le réglage géométrique. Elle reprend la durée commune des sources avec de nouveaux réglages.
 
 La recherche de correspondances, l’alignement évolutif et la correction colorimétrique utilisent Rust/WASM avec repli automatique sur JSX.
 
@@ -259,6 +275,8 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ## 日本語
 
+「動画」で左、右の順に開きます。サイズ、ピクセル比、固定フレームレートを揃えてください。同じ瞬間のフレーム番号（0始まり）を入力するか、再生ヘッド付近の動きを比較します（既定は±24フレーム）。結果を確認して同期コピーを作成し、位置を調整します。コピーには両素材の共通区間と新しいコントロールが入ります。
+
 対応点探索、進化的な位置合わせ、色合わせを Rust/WASM で実行し、必要に応じて JSX に自動で切り替えます。
 
 **開発中です。** ECS3D は試験版です。機能や互換性が変わる場合があります。プロジェクトのコピーでお試しください。
@@ -315,6 +333,8 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 ```
 
 ## 한국어
+
+동영상 탭에서 왼쪽과 오른쪽 영상을 차례로 엽니다. 크기, 픽셀 비율, 고정 프레임률이 같아야 합니다. 같은 순간의 프레임 번호를 0부터 입력하거나 재생 위치의 움직임을 비교합니다(기본 ±24프레임). 결과를 확인하고 동기화 사본을 만든 뒤 정렬하세요. 사본에는 원본의 공통 구간과 새 컨트롤이 들어갑니다.
 
 대응점 검색, 진화 알고리즘 정렬, 색상 일치를 Rust/WASM으로 처리하며 필요하면 JSX로 자동 전환합니다.
 
@@ -373,6 +393,8 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ## Русский
 
+На вкладке «Видео» откройте левую и правую записи с одинаковыми размерами, форматом пикселя и постоянной частотой кадров. Введите номера кадров одного события, считая с нуля, или сравните движение у курсора (по умолчанию ±24 кадра). Проверьте сдвиг и создайте синхронную копию до геометрической коррекции. Она содержит общий участок исходников с новыми регуляторами.
+
 Поиск соответствий, эволюционное выравнивание и согласование цвета выполняются в Rust/WASM с автоматическим переходом на JSX.
 
 **В разработке.** ECS3D пока экспериментальный. Функции и совместимость могут измениться. Используйте копию проекта.
@@ -429,6 +451,8 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 ```
 
 ## 简体中文
+
+在“视频”中依次打开左右视频。两者的尺寸、像素比例和固定帧率须一致。输入同一事件的帧号（从 0 开始），或比较播放头附近的运动（默认 ±24 帧）。确认偏移后创建同步副本，再进行几何校准。副本使用两段原始视频的重叠区间和新的控制参数。
 
 对应点搜索、进化式对齐和颜色匹配由 Rust/WASM 执行，必要时自动切换到 JSX。
 

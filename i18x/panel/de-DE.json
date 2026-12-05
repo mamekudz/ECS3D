@@ -94,5 +94,18 @@
 	"Starting analysis…<context=\"ECS3D panel\"/>": "Analyse startet …",
 	"Playhead outside selection.<context=\"ECS3D panel\"/>": "Abspielkopf außerhalb der Auswahl.",
 	"No analysis on this layer.<context=\"ECS3D panel\"/>": "Keine Analyse auf dieser Ebene.",
-	"Project alignment points<context=\"ECS3D panel\"/>": "Justagepunkte im Projekt"
+	"Project alignment points<context=\"ECS3D panel\"/>": "Justagepunkte im Projekt",
+	"Open two videos<context=\"ECS3D panel\"/>": "Zwei Videos öffnen",
+	"Videos<context=\"ECS3D panel\"/>": "Videos",
+	"Left video<context=\"ECS3D panel\"/>": "Video links",
+	"Right video<context=\"ECS3D panel\"/>": "Video rechts",
+	"Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": "Gleiches Ereignis in beiden Quellen (ab Frame 0)",
+	"Left frame<context=\"ECS3D panel\"/>": "Frame links",
+	"Right frame<context=\"ECS3D panel\"/>": "Frame rechts",
+	"Search radius in frames<context=\"ECS3D panel\"/>": "Suchradius in Frames",
+	"Compare motion at playhead<context=\"ECS3D panel\"/>": "Bewegung am Abspielkopf vergleichen",
+	"Create synced copy from sources<context=\"ECS3D panel\"/>": "Synchronisierte Kopie aus Quellen erstellen",
+	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "Passende Videoformate erforderlich",
+	"Check frame range<context=\"ECS3D panel\"/>": "Framebereich prüfen",
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Keine eindeutige Bewegung"
 }

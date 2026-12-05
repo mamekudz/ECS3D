@@ -1,4 +1,5 @@
 {
+	"Open left and right videos and synchronize them by source frames or motion.<context=\"release info\"/>": "좌우 영상을 열고 프레임 또는 움직임으로 동기화합니다.",
 	"Manage panel translations in eight languages with i18x.<context=\"release info\"/>": "i18x로 패널의 8개 언어 번역을 관리합니다.",
 	"Fine analysis refines stereo correspondences in the original image at subpixel precision.<context=\"release info\"/>": "정밀 분석에서 원본 영상의 대응점을 서브픽셀 단위로 보정합니다.",
 	"Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.<context=\"release info\"/>": "대응점 검색, 진화 알고리즘 정렬, 색상 일치를 Rust/WASM으로 처리하며 필요하면 JSX로 자동 전환합니다.",

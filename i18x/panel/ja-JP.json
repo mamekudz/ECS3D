@@ -94,5 +94,18 @@
 	"Starting analysis…<context=\"ECS3D panel\"/>": "解析を開始中…",
 	"Playhead outside selection.<context=\"ECS3D panel\"/>": "再生ヘッドが選択範囲外です。",
 	"No analysis on this layer.<context=\"ECS3D panel\"/>": "このレイヤーに解析はありません。",
-	"Project alignment points<context=\"ECS3D panel\"/>": "プロジェクトの調整点"
+	"Project alignment points<context=\"ECS3D panel\"/>": "プロジェクトの調整点",
+	"Open two videos<context=\"ECS3D panel\"/>": "動画を2本開く",
+	"Videos<context=\"ECS3D panel\"/>": "動画",
+	"Left video<context=\"ECS3D panel\"/>": "左の動画",
+	"Right video<context=\"ECS3D panel\"/>": "右の動画",
+	"Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": "両素材の同じ瞬間（先頭は0）",
+	"Left frame<context=\"ECS3D panel\"/>": "左フレーム",
+	"Right frame<context=\"ECS3D panel\"/>": "右フレーム",
+	"Search radius in frames<context=\"ECS3D panel\"/>": "探索半径（フレーム）",
+	"Compare motion at playhead<context=\"ECS3D panel\"/>": "再生ヘッド付近の動きを比較",
+	"Create synced copy from sources<context=\"ECS3D panel\"/>": "素材から同期コピーを作成",
+	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "サイズ、ピクセル比、フレームレートを揃えてください",
+	"Check frame range<context=\"ECS3D panel\"/>": "範囲を確認してください",
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "動きが不明確です。別の時点を選択してください。"
 }

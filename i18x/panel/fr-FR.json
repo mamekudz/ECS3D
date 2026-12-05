@@ -94,5 +94,18 @@
 	"Starting analysis…<context=\"ECS3D panel\"/>": "Démarrage de l’analyse…",
 	"Playhead outside selection.<context=\"ECS3D panel\"/>": "Tête de lecture hors sélection.",
 	"No analysis on this layer.<context=\"ECS3D panel\"/>": "Aucune analyse sur ce calque.",
-	"Project alignment points<context=\"ECS3D panel\"/>": "Points de réglage du projet"
+	"Project alignment points<context=\"ECS3D panel\"/>": "Points de réglage du projet",
+	"Open two videos<context=\"ECS3D panel\"/>": "Ouvrir deux vidéos",
+	"Videos<context=\"ECS3D panel\"/>": "Vidéos",
+	"Left video<context=\"ECS3D panel\"/>": "Vidéo gauche",
+	"Right video<context=\"ECS3D panel\"/>": "Vidéo droite",
+	"Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": "Même événement dans les deux sources (dès 0)",
+	"Left frame<context=\"ECS3D panel\"/>": "Image gauche",
+	"Right frame<context=\"ECS3D panel\"/>": "Image droite",
+	"Search radius in frames<context=\"ECS3D panel\"/>": "Rayon en images",
+	"Compare motion at playhead<context=\"ECS3D panel\"/>": "Comparer le mouvement au curseur",
+	"Create synced copy from sources<context=\"ECS3D panel\"/>": "Créer une copie synchronisée des sources",
+	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "Vérifier taille, pixels et cadence",
+	"Check frame range<context=\"ECS3D panel\"/>": "Vérifier la plage",
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Mouvement ambigu. Essayer un autre instant."
 }

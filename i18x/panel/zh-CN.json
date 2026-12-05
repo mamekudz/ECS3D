@@ -94,5 +94,18 @@
 	"Starting analysis…<context=\"ECS3D panel\"/>": "正在启动分析…",
 	"Playhead outside selection.<context=\"ECS3D panel\"/>": "播放头在选区外。",
 	"No analysis on this layer.<context=\"ECS3D panel\"/>": "此图层没有分析数据。",
-	"Project alignment points<context=\"ECS3D panel\"/>": "项目校准点"
+	"Project alignment points<context=\"ECS3D panel\"/>": "项目校准点",
+	"Open two videos<context=\"ECS3D panel\"/>": "打开两个视频",
+	"Videos<context=\"ECS3D panel\"/>": "视频",
+	"Left video<context=\"ECS3D panel\"/>": "左眼视频",
+	"Right video<context=\"ECS3D panel\"/>": "右眼视频",
+	"Same event in both sources (first frame = 0)<context=\"ECS3D panel\"/>": "两段素材中的同一事件（从第0帧开始）",
+	"Left frame<context=\"ECS3D panel\"/>": "左帧",
+	"Right frame<context=\"ECS3D panel\"/>": "右帧",
+	"Search radius in frames<context=\"ECS3D panel\"/>": "搜索半径（帧）",
+	"Compare motion at playhead<context=\"ECS3D panel\"/>": "比较播放头附近的运动",
+	"Create synced copy from sources<context=\"ECS3D panel\"/>": "从源视频创建同步副本",
+	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "请匹配尺寸、像素比例和帧率",
+	"Check frame range<context=\"ECS3D panel\"/>": "检查帧范围",
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "运动不明确，请换一个时间点。"
 }
