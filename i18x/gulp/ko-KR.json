@@ -1,4 +1,9 @@
 {
+	"Stabilization runs in the background with frame counts and cancellation. Auto setup creates a separate stereo preview and opens it for review. Compact view keeps the main controls visible.<context=\"release info\"/>": "백그라운드 안정화 중 프레임 수를 확인하고 취소할 수 있습니다. 자동 처리 후 별도의 스테레오 미리보기가 열립니다. 간결한 보기에는 주요 컨트롤이 표시됩니다.",
+	"A separate window shows progress and lets you cancel. Analysis follows Videos. Missing linked preview controls are restored from the stereo layer so measurement points remain accessible.<context=\"release info\"/>": "별도 창에서 진행 상황을 확인하고 취소할 수 있습니다. 동영상 다음에 분석 탭을 배치했습니다. 누락된 연결 컨트롤을 스테레오 레이어에서 복원해 측정점을 표시합니다.",
+	"Local Match tests whether two depths explain mixed colors at boundaries. Direct3D reuses buffers. The manuals explain the protection controls.<context=\"release info\"/>": "경계에서 두 깊이의 색 혼합을 검사합니다. Direct3D 버퍼를 재사용하며 설명서에 보호 설정을 추가했습니다.",
+	"Local Match protects depth edges and colored reflections. Native processing filters temporal color changes separately and renders rows in parallel.<context=\"release info\"/>": "깊이 경계와 색 반사를 보호합니다. 네이티브 버전은 시간에 따른 색 변화를 별도로 처리하고 행을 병렬로 처리합니다.",
+	"Local Match samples the reference image at subpixel positions to reduce rounding jumps in detail transfer and highlight protection.<context=\"release info\"/>": "Local Match가 참조 영상을 서브픽셀 단위로 보간하여 디테일과 밝은 영역의 반올림 오차를 줄입니다.",
 	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "µGulp 작업 하나로 EXE와 ZIP을 빌드하고 검증한 뒤 GitHub에 게시합니다.",
 	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "커밋, 빌드, 푸시 및 GitHub 공개 · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "시간축 기하 보정을 개선하고 설명서를 갱신했으며 GitHub Pages 빌드를 통합했습니다.",

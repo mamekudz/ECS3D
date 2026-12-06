@@ -24,7 +24,7 @@ pub(super) fn gpu_matches(left:&Eye, right:&Eye, grid:[usize;5]) -> Option<Vec<P
     if ok==0 {None} else {Some(output)}
 }
 
-pub(super) fn parallel_rows(grid: &mut [Match], cols: usize, fill: impl Fn(usize, &mut [Match]) + Sync) {
+pub(super) fn parallel_rows<T: Send>(grid: &mut [T], cols: usize, fill: impl Fn(usize, &mut [T]) + Sync) {
     let workers = std::thread::available_parallelism().map_or(1, usize::from).min(8);
     let band = (grid.len() / cols).div_ceil(workers);
     std::thread::scope(|scope| {
@@ -101,14 +101,23 @@ pub(super) fn smooth(left:&Eye,right:&Eye,grid:&mut [Match],cols:usize,step:usiz
         });
         // Reject cuts and large camera jumps with little surviving correspondence.
         if tracks.iter().filter(|m| m.confidence > 0.).count() * 5 < valid { continue; }
-        for (sum, found) in sums.iter_mut().zip(tracks) {
+        for ((sum, found), current) in sums.iter_mut().zip(tracks).zip(grid.iter()) {
             if found.confidence <= 0. { continue; }
             let weight = strength*found.confidence;
             sum.confidence += weight;
             sum.dy += weight*found.dy;
+            // Reject transient colour changes independently of vertical tracking.
+            // Compare the two fitted curves at shadows and highlights.
+            let mut change=0_f32;
             for k in 0..3 {
-                sum.gain[k] += weight*found.gain[k];
-                sum.offset[k] += weight*found.offset[k];
+                let offset=found.offset[k]-current.offset[k];
+                let gain=found.gain[k]-current.gain[k];
+                change=change.max((offset+0.2*gain).abs()).max((offset+0.8*gain).abs());
+            }
+            let color_weight=weight*(1.-(change-0.04)/0.16).clamp(0.,1.);
+            for k in 0..3 {
+                sum.gain[k] += color_weight*(found.gain[k]-current.gain[k]);
+                sum.offset[k] += color_weight*(found.offset[k]-current.offset[k]);
             }
         }
     }
@@ -117,8 +126,8 @@ pub(super) fn smooth(left:&Eye,right:&Eye,grid:&mut [Match],cols:usize,step:usiz
         let weight = 1.+sum.confidence;
         sample.dy = (sample.dy+sum.dy)/weight;
         for k in 0..3 {
-            sample.gain[k] = (sample.gain[k]+sum.gain[k])/weight;
-            sample.offset[k] = (sample.offset[k]+sum.offset[k])/weight;
+            sample.gain[k] += sum.gain[k]/weight;
+            sample.offset[k] += sum.offset[k]/weight;
         }
     }
 }
@@ -142,6 +151,14 @@ fn temporal_filter_reduces_vertical_noise_without_changing_depth() {
     let center = grid[18*width+24];
     assert!(center.dy.abs() < 0.2);
     assert_eq!(center.dx,3.);
+    // The adjacent fit has unit gain. The deliberately different current
+    // colour curve must survive even though the vertical match is reliable.
+    assert_eq!(center.gain,[0.;3]);
+    for sample in &mut grid {
+        sample.gain=[0.98;3];
+    }
+    smooth(&left,&right,&mut grid,width,1,1,width,height,[Some(&frame),Some(&frame)],1.);
+    assert!(grid[18*width+24].gain[0]>0.98);
     assert!(inconsistency(&left,&right,24,18,center,1) < 0.1);
     let wrong = Match { dx:5., ..center };
     assert!(inconsistency(&left,&right,24,18,wrong,1) > 0.9);

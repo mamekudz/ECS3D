@@ -33,23 +33,25 @@ struct Matcher {
         return true;
     }
 
-    bool run(Geometry geometry, const void* left, const void* right, void* output) {
+    ComPtr<ID3D11Buffer> buffers[2], result, staging, constants;
+    ComPtr<ID3D11ShaderResourceView> inputs[2];
+    ComPtr<ID3D11UnorderedAccessView> target;
+    UINT inputBytes=0, outputBytes=0;
+
+    bool allocate(UINT inputSize, UINT outputSize) {
+        if (inputBytes==inputSize && outputBytes==outputSize) return true;
+        inputBytes=outputBytes=0;
         D3D11_BUFFER_DESC desc={};
-        desc.ByteWidth=geometry.width*geometry.height*16;
+        desc.ByteWidth=inputSize;
         desc.BindFlags=D3D11_BIND_SHADER_RESOURCE;
         desc.MiscFlags=D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
         desc.StructureByteStride=16;
-        ComPtr<ID3D11ShaderResourceView> inputs[2];
         for (int i=0;i<2;i++) {
-            D3D11_SUBRESOURCE_DATA data={i?right:left,0,0};
-            ComPtr<ID3D11Buffer> buffer;
-            if (FAILED(device->CreateBuffer(&desc,&data,&buffer)) ||
-                FAILED(device->CreateShaderResourceView(buffer.Get(),nullptr,&inputs[i]))) return false;
+            if (FAILED(device->CreateBuffer(&desc,nullptr,&buffers[i])) ||
+                FAILED(device->CreateShaderResourceView(buffers[i].Get(),nullptr,&inputs[i]))) return false;
         }
-        desc.ByteWidth=geometry.columns*geometry.rows*16;
+        desc.ByteWidth=outputSize;
         desc.BindFlags=D3D11_BIND_UNORDERED_ACCESS;
-        ComPtr<ID3D11Buffer> result, staging, constants;
-        ComPtr<ID3D11UnorderedAccessView> target;
         if (FAILED(device->CreateBuffer(&desc,nullptr,&result)) ||
             FAILED(device->CreateUnorderedAccessView(result.Get(),nullptr,&target))) return false;
         desc.BindFlags=desc.MiscFlags=desc.StructureByteStride=0;
@@ -60,21 +62,31 @@ struct Matcher {
         cb.ByteWidth=sizeof(Geometry);
         cb.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
         if (FAILED(device->CreateBuffer(&cb,nullptr,&constants))) return false;
+        inputBytes=inputSize;
+        outputBytes=outputSize;
+        return true;
+    }
+
+    bool run(Geometry geometry, const void* left, const void* right, void* output) {
+        if (!allocate(geometry.width*geometry.height*16,geometry.columns*geometry.rows*16)) return false;
+        context->UpdateSubresource(buffers[0].Get(),0,nullptr,left,0,0);
+        context->UpdateSubresource(buffers[1].Get(),0,nullptr,right,0,0);
         ID3D11ShaderResourceView* views[]={inputs[0].Get(),inputs[1].Get()};
         context->CSSetShader(shader.Get(),nullptr,0);
         context->CSSetShaderResources(0,2,views);
         context->CSSetUnorderedAccessViews(0,1,target.GetAddressOf(),nullptr);
         context->CSSetConstantBuffers(0,1,constants.GetAddressOf());
         // Bound individual dispatches even for large search radii.
-        for (geometry.firstRow=0;geometry.firstRow<geometry.rows;geometry.firstRow+=8) {
+        const UINT groupsPerBatch=(geometry.rx<=32 && geometry.ry<=8) ? 4 : 1;
+        for (geometry.firstRow=0;geometry.firstRow<geometry.rows;geometry.firstRow+=8*groupsPerBatch) {
             context->UpdateSubresource(constants.Get(),0,nullptr,&geometry,0,0);
-            context->Dispatch((geometry.columns+7)/8,1,1);
+            context->Dispatch((geometry.columns+7)/8,groupsPerBatch,1);
         }
         context->ClearState();
         context->CopyResource(staging.Get(),result.Get());
         D3D11_MAPPED_SUBRESOURCE mapped={};
         if (FAILED(context->Map(staging.Get(),0,D3D11_MAP_READ,0,&mapped))) return false;
-        memcpy(output,mapped.pData,desc.ByteWidth);
+        memcpy(output,mapped.pData,outputBytes);
         context->Unmap(staging.Get(),0);
         return true;
     }

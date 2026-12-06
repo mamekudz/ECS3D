@@ -28,6 +28,13 @@ function readmeHighlights(locale,t) {
     const list = keys => keys.map(key=>"- "+t[key]).join("\n");
     return [
         "<!-- highlights "+locale+" -->",
+        "### "+t.quickStart,
+        t.quickPair,
+        t.quickReview,
+        t.quickOptions,
+        t.quickTracking,
+        "**"+t.manualWorkflow+"**",
+        t.quickManual,
         "### "+t.highlights,
         list(features),
         "<!-- end highlights "+locale+" -->"
@@ -156,6 +163,11 @@ ${verification}
 <main>
 <section class="hero"><div><small>ECS3D / ${VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
 <div class="actions">${downloadLinks}<a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
+<section id="quick-start"><h2>${t.quickStart}</h2>
+<p>${escape(t.quickPair).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>
+<p>${t.quickReview}</p>
+<details><summary>${t.manualWorkflow}</summary>
+<p>${t.quickOptions}</p><p>${t.quickTracking}</p><p>${t.quickManual}</p></details></section>
 <section id="highlights"><h2>${t.highlights}</h2>
 <ul class="highlights">${highlights(features)}</ul></section>
 <section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>

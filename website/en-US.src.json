@@ -39,5 +39,12 @@
     "qualityHighlight": "Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error",
     "batchHighlight": "Process multiple stereo pairs and export editable projects, MP4 videos and quality reports",
     "nativeHighlight": "The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.",
-    "inspectionHighlight": "Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error."
+    "inspectionHighlight": "Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.",
+    "quickStart": "Quick start",
+    "quickPair": "Choose **Auto setup…** in ECS3D. Check the left and right clips or select two files. The assistant creates a new composition from their full overlap and sets editable geometry and convergence keys.",
+    "quickReview": "Enable synchronization for independent cameras. Add color matching, shared stabilization or cropping as needed. Start processing. The red/cyan preview opens automatically. Check moving edges at the beginning and end.",
+    "quickOptions": "Without synchronization, the current pair keeps its offset. Newly selected files start together. Check the result for drift. For corrected footage leave wide-angle correction off. Otherwise enter the strength before alignment. A blank right field uses the left value. Choose Original or a cinema ratio up to 2.39:1.",
+    "quickTracking": "Tracking runs in the background. Its counter starts at zero for this stage. Cancel stops tracking. If tracking ends early, check the two points on stationary details. The assistant returns to the aligned preview if available. Save the project after review.",
+    "manualWorkflow": "Manual adjustments",
+    "quickManual": "Turn off Compact view to show the tabs. ECS3D remembers this choice. Open Videos, then Analysis. Use the work area for selective changes. Missing linked preview controls are restored when read. Save to retain the repair. For Local Match, inspect moving edges and reflections in each eye and reduce detail transfer if outlines double."
 }

@@ -4,6 +4,11 @@
   "openComps": [
     3
   ],
+  "compTimes": {
+    "3": 2093489798400,
+    "97": 2093489798400,
+    "131": 2093489798400
+  },
   "schema": 2,
   "settings": {
     "bit_depth": "Bpc8",
@@ -114,6 +119,807 @@
         ],
         "layers": [
           {
+            "id": 203,
+            "name": "ECS3D Stereo Crop",
+            "source": {
+              "type": "Solid",
+              "item": 202
+            },
+            "label": "Red",
+            "comment": "ECS3D.crop.v1",
+            "start_time": 0,
+            "in_point": 0,
+            "out_point": 4576860288000,
+            "stretch": 100.0,
+            "switches": {
+              "video": true,
+              "audio": true,
+              "solo": false,
+              "locked": false,
+              "shy": false,
+              "collapse": false,
+              "quality": "Best",
+              "sampling": "Bilinear",
+              "effects": true,
+              "frame_blend": "Off",
+              "motion_blur": false,
+              "adjustment": true,
+              "three_d": false,
+              "guide": false
+            },
+            "blend_mode": "Normal",
+            "preserve_transparency": false,
+            "track_matte": null,
+            "parent": null,
+            "markers": [],
+            "auto_orient": "Off",
+            "props": {
+              "uid": 204,
+              "match": "layer",
+              "name": "ECS3D Stereo Crop",
+              "kind": {
+                "kind": "Plain"
+              },
+              "enabled": true,
+              "children": [
+                {
+                  "node": "Group",
+                  "uid": 205,
+                  "match": "masks",
+                  "name": "Masks",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": []
+                },
+                {
+                  "node": "Group",
+                  "uid": 206,
+                  "match": "effects",
+                  "name": "Effects",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Group",
+                      "uid": 226,
+                      "match": "de.dongleware.ecs3d.preview",
+                      "name": "ECS3D Preview",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "de.dongleware.ecs3d.preview"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 227,
+                          "match": "view",
+                          "name": "View",
+                          "value": {
+                            "t": "Enum",
+                            "v": 11
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Red / Cyan",
+                              "Overlay",
+                              "Difference",
+                              "Left",
+                              "Right",
+                              "Rows",
+                              "Columns",
+                              "Side by Side",
+                              "Top and Bottom",
+                              "Side by Side Half",
+                              "Top and Bottom Half",
+                              "Stereo crop",
+                              "Wide angle (single eye)"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 228,
+                          "match": "swap",
+                          "name": "Swap eyes",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 0.0,
+                            "max": 1.0,
+                            "slider_min": 0.0,
+                            "slider_max": 1.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 229,
+                          "match": "zoom",
+                          "name": "Stereo crop zoom (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 114.96
+                          },
+                          "keys": [
+                            {
+                              "time": 0,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 117.1
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            },
+                            {
+                              "time": 4572622454400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 117.1
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 100.0,
+                            "max": 400.0,
+                            "slider_min": 100.0,
+                            "slider_max": 400.0,
+                            "decimals": 3
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 230,
+                          "match": "radial",
+                          "name": "Wide angle correction (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 0.0,
+                            "max": 95.0,
+                            "slider_min": 0.0,
+                            "slider_max": 95.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 231,
+                          "match": "source_fraction",
+                          "name": "Source width (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 1.0,
+                            "max": 100.0,
+                            "slider_min": 1.0,
+                            "slider_max": 100.0,
+                            "decimals": 5
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 232,
+                          "match": "crop_x",
+                          "name": "Shared crop center X (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 6.50323298057715
+                          },
+                          "keys": [
+                            {
+                              "time": 0,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 7.300730422139168
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            },
+                            {
+                              "time": 4572622454400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 7.300730422139168
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -50.0,
+                            "max": 50.0,
+                            "slider_min": -50.0,
+                            "slider_max": 50.0,
+                            "decimals": 6
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 233,
+                          "match": "crop_y",
+                          "name": "Shared crop center Y (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "keys": [
+                            {
+                              "time": 0,
+                              "value": {
+                                "t": "Scalar",
+                                "v": -7.300642131144731
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            },
+                            {
+                              "time": 4572622454400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": -7.300642131144731
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -50.0,
+                            "max": 50.0,
+                            "slider_min": -50.0,
+                            "slider_max": 50.0,
+                            "decimals": 6
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 215,
+                  "match": "transform",
+                  "name": "Transform",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 207,
+                      "match": "anchor",
+                      "name": "Anchor Point",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          960.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 208,
+                      "match": "position",
+                      "name": "Position",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          960.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 209,
+                      "match": "scale",
+                      "name": "Scale",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          100.0,
+                          100.0,
+                          100.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 210,
+                      "match": "orientation",
+                      "name": "Orientation",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 211,
+                      "match": "rotationX",
+                      "name": "X Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 212,
+                      "match": "rotationY",
+                      "name": "Y Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 213,
+                      "match": "rotation",
+                      "name": "Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 214,
+                      "match": "opacity",
+                      "name": "Opacity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Slider",
+                        "min": 0.0,
+                        "max": 100.0,
+                        "slider_min": 0.0,
+                        "slider_max": 100.0,
+                        "decimals": 0
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 216,
+                  "match": "materialOptions",
+                  "name": "Material Options",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 217,
+                      "match": "castsShadows",
+                      "name": "Casts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 0
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 218,
+                      "match": "lightTransmission",
+                      "name": "Light Transmission",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 219,
+                      "match": "acceptsShadows",
+                      "name": "Accepts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 1
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 220,
+                      "match": "acceptsLights",
+                      "name": "Accepts Lights",
+                      "value": {
+                        "t": "Bool",
+                        "v": true
+                      },
+                      "ui": {
+                        "kind": "Checkbox"
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 221,
+                      "match": "ambient",
+                      "name": "Ambient",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 222,
+                      "match": "diffuse",
+                      "name": "Diffuse",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 223,
+                      "match": "specularIntensity",
+                      "name": "Specular Intensity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 224,
+                      "match": "specularShininess",
+                      "name": "Specular Shininess",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 5.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 225,
+                      "match": "metal",
+                      "name": "Metal",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "id": 29,
             "name": "Right",
             "source": {
@@ -121,7 +927,7 @@
               "item": 2
             },
             "label": "Aqua",
-            "comment": "",
+            "comment": "ECS3D.analysis.v1={\"keys\":[[8.241566666666667,-0.532295278790468,-14.520784587138566,1.0026494687548835,-0.05971149857349221,0.0076356073795268275,122.86208,1,1,1,0,0,0]],\"quality\":[{\"engine\":\"WASM\",\"depth\":{\"front\":-1.455180033990315,\"back\":-0.15238846726616373,\"shift\":12.798133333333334,\"bins\":[0,0,48,45,51,71,27,23,10,0,0,0,0,0,0,0,0],\"limit\":2,\"edge\":true,\"exceeded\":true,\"mask\":1.455180033990315},\"pairs\":275,\"medianPx\":0.1749801843818144,\"generations\":0,\"beforePx\":0.2351877861953519,\"seedPx\":0.2350487360473311,\"afterPx\":0.2351877861953519,\"coarsePairs\":189,\"model\":\"original\",\"smoothing\":0,\"p95Px\":0.6914323499040693,\"validation\":{\"count\":69,\"before\":0.21169338567396015,\"after\":0.21169338567396015,\"p95\":0.3933564479433222},\"cut\":false,\"references\":[[-0.290625,-0.259375,-0.426123046875,-0.254150390625,-0.4671181052446727],[0.08437499999999998,-0.259375,-0.04755859374999999,-0.2440673828125,0.2320066256404374],[0.140625,-0.259375,0.00732421875,-0.2429443359375,0.008543337775357429],[0.17812499999999998,-0.259375,0.04379882812500002,-0.2424072265625,-0.3434938379510477],[0.25312500000000004,-0.259375,0.11904296874999998,-0.2403076171875,-0.10966026035251986],[0.271875,-0.259375,0.13764648437500004,-0.2400390625,-0.29561237641500426],[-0.309375,-0.240625,-0.445458984375,-0.2352783203125,-0.2574757594243682],[-0.290625,-0.240625,-0.426513671875,-0.2350830078125,-0.4945533099246102],[0.009375000000000022,-0.240625,-0.12482910156249999,-0.2268310546875,0.588483354986371],[0.028124999999999956,-0.240625,-0.10651855468749999,-0.2270263671875,-0.012724142756930235],[0.140625,-0.240625,0.007055664062500022,-0.2240478515625,0.2777174070147037],[0.271875,-0.240625,0.13662109374999998,-0.2218017578125,-0.5077871472956286],[0.478125,-0.240625,0.340576171875,-0.215771484375,0.690142645371985],[-0.328125,-0.221875,-0.465087890625,-0.216357421875,-0.04186290966753603],[-0.046875,-0.221875,-0.18115234375,-0.2094970703125,0.41720254003204005],[-0.02812500000000001,-0.221875,-0.1622314453125,-0.2092529296875,0.2446114280460332],[-0.009375000000000022,-0.221875,-0.1436767578125,-0.2088134765625,0.2665095527143535],[0.009375000000000022,-0.221875,-0.12502441406249998,-0.208251953125,0.4033582417676129],[0.25312500000000004,-0.221875,0.11748046874999996,-0.203515625,-0.28310570129037593],[0.478125,-0.221875,0.34072265625,-0.1981201171875,0.08760530475862005],[-0.328125,-0.203125,-0.4658447265625,-0.1974365234375,-0.25133340687551353],[-0.290625,-0.203125,-0.4272705078125,-0.1964599609375,-0.1080403670671437],[-0.06562499999999999,-0.203125,-0.200439453125,-0.1911865234375,0.30022635522066743],[-0.02812500000000001,-0.203125,-0.16225585937499998,-0.1904296875,0.24490262026596987],[0.19687500000000002,-0.203125,0.061694335937499956,-0.186083984375,-0.1749801843818144],[0.234375,-0.203125,0.09890136718749998,-0.1853271484375,-0.21199754043510488],[0.271875,-0.203125,0.135986328125,-0.1846435546875,-0.3179258535987728],[-0.328125,-0.184375,-0.46591796875,-0.1780517578125,-0.044814776167383386],[-0.309375,-0.184375,-0.447119140625,-0.177734375,-0.10423504882124845],[-0.290625,-0.184375,-0.428076171875,-0.1777099609375,-0.4441445825302459],[-0.08437499999999998,-0.184375,-0.21958007812500002,-0.1729736328125,0.04174503144851016],[-0.06562499999999999,-0.184375,-0.20151367187500002,-0.17255859375,0.08882629612271487],[-0.046875,-0.184375,-0.18215332031249998,-0.171923828125,0.3207888002200132],[-0.009375000000000022,-0.184375,-0.14267578125000002,-0.1717041015625,-0.2329313299321356],[0.21562499999999996,-0.184375,0.08012695312499996,-0.167578125,-0.6085971650125721],[0.234375,-0.184375,0.09824218750000002,-0.166552734375,0.030186487943124618],[0.25312500000000004,-0.184375,0.11689453125000004,-0.1663818359375,-0.1706441018364746],[0.271875,-0.184375,0.13662109374999998,-0.1659423828125,-0.13179750648890654],[0.009375000000000022,-0.165625,-0.12431640625000001,-0.1520263671875,0.2592845227323526],[0.19687500000000002,-0.165625,0.060717773437499956,-0.148779296875,-0.02128927042439166],[0.21562499999999996,-0.165625,0.07961425781249998,-0.1485595703125,-0.15875033041307773],[0.234375,-0.165625,0.09772949218750004,-0.1481689453125,-0.11615152634801618],[0.271875,-0.165625,0.13632812500000002,-0.1476318359375,-0.3122318858150219],[-0.271875,-0.146875,-0.4074462890625,-0.1387451171875,-0.13556688136673323],[-0.10312500000000002,-0.146875,-0.23989257812499998,-0.1352294921875,0.3354148147482938],[-0.08437499999999998,-0.146875,-0.219921875,-0.1344482421875,0.7370252748659922],[0.19687500000000002,-0.146875,0.06020507812499998,-0.1296630859375,0.49566538755328793],[0.21562499999999996,-0.146875,0.07912597656249998,-0.1298095703125,0.023884612239823966],[0.234375,-0.146875,0.09721679687499996,-0.1293212890625,0.18139348171415826],[0.25312500000000004,-0.146875,0.11508789062500002,-0.129296875,-0.1074273265299297],[-0.290625,-0.128125,-0.4269287109375,-0.1197509765625,0.058036087107415923],[-0.271875,-0.128125,-0.4080810546875,-0.119580078125,-0.08095447882753959],[-0.10312500000000002,-0.128125,-0.23989257812499998,-0.1162841796875,0.3486298944936994],[-0.06562499999999999,-0.128125,-0.2022216796875,-0.1157958984375,0.207883163272351],[0.21562499999999996,-0.128125,0.07878417968749996,-0.11162109375,-0.34619610221172437],[0.290625,-0.128125,0.15439453125000002,-0.1100830078125,-0.09481472759560461],[-0.271875,-0.109375,-0.4075927734375,-0.1000244140625,0.3180905811931911],[-0.253125,-0.109375,-0.3884033203125,-0.10009765625,-0.036064373514648196],[-0.19687500000000002,-0.109375,-0.3317138671875,-0.0992431640625,-0.07466970994983502],[0.19687500000000002,-0.109375,0.05947265624999998,-0.0926025390625,0.37173854925519834],[0.21562499999999996,-0.109375,0.078369140625,-0.092822265625,-0.12965791959106632],[0.234375,-0.109375,0.0987548828125,-0.0930419921875,-0.6550567087943948],[0.34687500000000004,-0.109375,0.20883789062500002,-0.0905517578125,0.07453244950305304],[0.478125,-0.109375,0.338232421875,-0.088720703125,-0.13371476800386972],[-0.234375,-0.090625,-0.369873046875,-0.0808349609375,-0.146221379684488],[-0.215625,-0.090625,-0.35107421875,-0.0805419921875,-0.13029250875415066],[-0.10312500000000002,-0.090625,-0.23789062500000002,-0.0784912109375,0.2389612146286657],[-0.08437499999999998,-0.090625,-0.2203857421875,-0.078662109375,-0.16775260108697232],[-0.06562499999999999,-0.090625,-0.2022705078125,-0.0785400390625,-0.3048826736743182],[-0.046875,-0.090625,-0.18037109375,-0.0759033203125,1.90223719963178],[0.19687500000000002,-0.090625,0.05908203125,-0.074365234375,0.017956796770257633],[0.21562499999999996,-0.090625,0.07819824218750004,-0.0743408203125,-0.23005441756596134],[0.328125,-0.090625,0.19074707031250004,-0.0719970703125,0.44274400250956525],[0.34687500000000004,-0.090625,0.20900878906249998,-0.072021484375,0.1578319748775403],[-0.253125,-0.071875,-0.389990234375,-0.0617919921875,0.06444114466337858],[-0.234375,-0.071875,-0.3705810546875,-0.0617919921875,-0.183639980397996],[-0.159375,-0.071875,-0.29482421875,-0.060107421875,0.4376122000783633],[-0.140625,-0.071875,-0.2754638671875,-0.0600341796875,0.2586237267840996],[-0.10312500000000002,-0.071875,-0.238037109375,-0.0595458984375,0.24079586568852562],[-0.06562499999999999,-0.071875,-0.20126953125000002,-0.059375,-0.07076127608085958],[-0.253125,-0.053125,-0.39033203125,-0.0425537109375,0.17958484235304661],[-0.234375,-0.053125,-0.371337890625,-0.0425048828125,0.002971495712369432],[-0.17812499999999998,-0.053125,-0.3139892578125,-0.041650390625,0.13585012836989874],[-0.140625,-0.053125,-0.27587890625,-0.041259765625,0.05671980384556852],[-0.10312500000000002,-0.053125,-0.23830566406249998,-0.040673828125,0.16906866748198857],[0.17812499999999998,-0.053125,0.039624023437500044,-0.0371337890625,0.24907820290217986],[0.365625,-0.053125,0.22617187500000002,-0.035205078125,-0.13250650694923483],[0.459375,-0.053125,0.318359375,-0.0341064453125,-0.18140897047752347],[-0.215625,-0.034375,-0.3528076171875,-0.0231689453125,0.02282000257830985],[-0.19687500000000002,-0.034375,-0.3339599609375,-0.023046875,-0.06360085314380592],[-0.159375,-0.034375,-0.2955322265625,-0.022509765625,0.032331902136051305],[-0.140625,-0.034375,-0.276318359375,-0.022265625,0.05733336167408565],[-0.12187500000000001,-0.034375,-0.257373046875,-0.0218017578125,0.2936515329450762],[-0.10312500000000002,-0.034375,-0.2384765625,-0.0216064453125,0.27605678569173175],[0.17812499999999998,-0.034375,0.03969726562499998,-0.01884765625,-0.09989412122332286],[0.25312500000000004,-0.034375,0.1138916015625,-0.01787109375,0.031103620447399116],[-0.271875,-0.015625,-0.4100830078125,-0.0047607421875,-0.0675597028714392],[-0.253125,-0.015625,-0.390771484375,-0.0045166015625,-0.023631372076757806],[-0.19687500000000002,-0.015625,-0.3342041015625,-0.00390625,0.006716317617897483],[-0.17812499999999998,-0.015625,-0.3143798828125,-0.0034423828125,0.2535944945889823],[-0.159375,-0.015625,-0.296484375,-0.003466796875,0.05777208978431536],[-0.140625,-0.015625,-0.276708984375,-0.003173828125,0.14388828591779756],[-0.10312500000000002,-0.015625,-0.2390625,-0.0027587890625,0.17295926207718748],[-0.08437499999999998,-0.015625,-0.220458984375,-0.002587890625,0.154879557497285],[-0.06562499999999999,-0.015625,-0.20139160156250002,-0.00234375,0.20192216284657005],[0.15937500000000004,-0.015625,0.020922851562499956,-0.0004150390625,-0.12630244877055108],[0.19687500000000002,-0.015625,0.05832519531250002,0,-0.09491062428331865],[0.25312500000000004,-0.015625,0.11455078124999996,0.0010498046875,0.36533536739773387],[-0.290625,0.003125,-0.43134765625,0.014306640625,0.02825171918611702],[-0.253125,0.003125,-0.3912109375,0.0146728515625,0.0290504923896516],[-0.215625,0.003125,-0.353466796875,0.0150634765625,0.0733891854533622],[-0.159375,0.003125,-0.2973876953125,0.015478515625,-0.01671277963754561],[-0.140625,0.003125,-0.2775634765625,0.015771484375,0.08974571057464353],[-0.12187500000000001,0.003125,-0.258447265625,0.0158935546875,0.040586295952851625],[-0.08437499999999998,0.003125,-0.220654296875,0.0161865234375,-0.007883354993679786],[-0.06562499999999999,0.003125,-0.20180664062499998,0.0165771484375,0.20037710082801197],[-0.046875,0.003125,-0.1831787109375,0.0169677734375,0.41099905585596463],[0.08437499999999998,0.003125,-0.0531005859375,0.017822265625,0.0977728994308083],[0.12187499999999996,0.003125,-0.0155029296875,0.0182373046875,0.16791328995779217],[0.17812499999999998,0.003125,0.03955078125,0.0185546875,-0.008892277859115783],[0.19687500000000002,0.003125,0.058300781250000044,0.0185791015625,-0.15018339964817995],[0.25312500000000004,0.003125,0.11472167968750002,0.018994140625,-0.24628657530890316],[0.421875,0.003125,0.2807373046875,0.020556640625,-0.19886897578521773],[-0.328125,0.021875,-0.473486328125,0.0334228515625,0.27582972612517964],[-0.290625,0.021875,-0.435986328125,0.0331787109375,-0.2334217248706527],[-0.271875,0.021875,-0.41708984375,0.0335693359375,-0.00870485196146964],[-0.17812499999999998,0.021875,-0.322509765625,0.0341796875,-0.14586563482650639],[-0.159375,0.021875,-0.3034912109375,0.034423828125,-0.058902580432893537],[-0.140625,0.021875,-0.2849609375,0.0344482421875,-0.1759166745746843],[-0.12187500000000001,0.021875,-0.2668212890625,0.0343994140625,-0.3595843303901747],[-0.06562499999999999,0.021875,-0.20947265625,0.0351806640625,-0.053801785216244236],[-0.046875,0.021875,-0.19016113281250002,0.0355224609375,0.1245166584867663],[-0.02812500000000001,0.021875,-0.17136230468750002,0.0353271484375,-0.20437681678114883],[-0.009375000000000022,0.021875,-0.15285644531249998,0.035595703125,-0.08951817687594121],[0.028124999999999956,0.021875,-0.10932617187499999,0.035986328125,-0.048784745273554586],[0.06562500000000004,0.021875,-0.07780761718750001,0.03662109375,0.31785649367501834],[0.08437499999999998,0.021875,-0.05375976562500001,0.0365966796875,0.11065537722998009],[0.10312500000000002,0.021875,-0.03508300781250001,0.0366455078125,0.014405006173490165],[0.25312500000000004,0.021875,0.11440429687499998,0.03759765625,-0.22000465299042538],[0.40312499999999996,0.021875,0.26162109375,0.0387451171875,-0.24998672355314056],[0.421875,0.021875,0.2807373046875,0.03916015625,0.006388843592547433],[-0.309375,0.040625,-0.4556884765625,0.0531494140625,0.6164502123862636],[-0.234375,0.040625,-0.3791748046875,0.0532470703125,0.2164318820505451],[-0.17812499999999998,0.040625,-0.322607421875,0.0531982421875,-0.19581618741856932],[-0.159375,0.040625,-0.3022705078125,0.053173828125,-0.35117524512272125],[-0.140625,0.040625,-0.284765625,0.0527587890625,-0.8578439343312372],[-0.046875,0.040625,-0.1903076171875,0.0542236328125,-0.08696600760481843],[-0.02812500000000001,0.040625,-0.171435546875,0.054833984375,0.37053495985898355],[-0.009375000000000022,0.040625,-0.15305175781250002,0.0548828125,0.2970464053491173],[0.009375000000000022,0.040625,-0.1338623046875,0.0543701171875,-0.31766934299117144],[0.15937500000000004,0.040625,0.020605468750000022,0.0556884765625,-0.07343287347199245],[0.21562499999999996,0.040625,0.07722167968750004,0.05595703125,-0.19019326946002169],[0.328125,0.040625,0.18913574218749996,0.056103515625,-0.7972495200988616],[0.384375,0.040625,0.24372558593750004,0.0572265625,-0.07000200569538206],[-0.328125,0.059375,-0.474951171875,0.0718505859375,0.228257459025607],[-0.290625,0.059375,-0.435302734375,0.07109375,-0.6944416604789327],[-0.271875,0.059375,-0.4175537109375,0.071923828125,-0.012271158443630803],[-0.19687500000000002,0.059375,-0.341943359375,0.072412109375,0.037608191528661905],[-0.140625,0.059375,-0.284912109375,0.0728515625,0.14279585324719513],[-0.12187500000000001,0.059375,-0.267578125,0.07275390625,-0.04392764524527415],[-0.10312500000000002,0.059375,-0.2487060546875,0.0748046875,1.7961096866588178],[-0.08437499999999998,0.059375,-0.22719726562499998,0.0728515625,-0.17192898880592944],[-0.046875,0.059375,-0.19040527343750002,0.07294921875,-0.28083345951811056],[-0.02812500000000001,0.059375,-0.17116699218749998,0.073779296875,0.4035024946873955],[-0.009375000000000022,0.059375,-0.15305175781250002,0.073486328125,0.02541807951821573],[0.009375000000000022,0.059375,-0.13349609375,0.07373046875,0.15094425587687255],[0.08437499999999998,0.059375,-0.05930175781250002,0.07373046875,-0.2576458033717044],[0.10312500000000002,0.059375,-0.04057617187500001,0.0739013671875,-0.19741203263946572],[0.12187499999999996,0.059375,-0.02192382812499999,0.0740478515625,-0.1600825069818157],[0.140625,0.059375,0.0017333984374999778,0.07431640625,-0.03302856261867326],[0.25312500000000004,0.059375,0.1143798828125,0.074853515625,-0.14110005134620573],[0.40312499999999996,0.059375,0.26179199218750004,0.075439453125,-0.3989754238949583],[0.421875,0.059375,0.28020019531249996,0.076171875,0.21315624052875126],[0.44062500000000004,0.059375,0.2992919921875,0.07626953125,0.20140518028363585],[-0.290625,0.078125,-0.435791015625,0.0905029296875,-0.5045897033978441],[-0.253125,0.078125,-0.3966796875,0.0908447265625,-0.3552106308198999],[-0.234375,0.078125,-0.378955078125,0.09140625,0.0949409146392588],[-0.215625,0.078125,-0.3608154296875,0.0911865234375,-0.19093172421012383],[-0.17812499999999998,0.078125,-0.3227294921875,0.091357421875,-0.19686423094948946],[-0.159375,0.078125,-0.303076171875,0.0919189453125,0.24697851322053044],[-0.140625,0.078125,-0.2846923828125,0.0923095703125,0.5358265373550131],[-0.12187500000000001,0.078125,-0.266845703125,0.091748046875,-0.07327853123097139],[0.009375000000000022,0.078125,-0.1336181640625,0.0925537109375,0.10487816953449247],[0.028124999999999956,0.078125,-0.11491699218750001,0.0923583984375,-0.16432318938355728],[0.046875,0.078125,-0.09724121093749999,0.0925048828125,-0.10289063921904429],[0.06562500000000004,0.078125,-0.077880859375,0.0926025390625,-0.09553187801871754],[0.10312500000000002,0.078125,-0.04072265624999999,0.094580078125,1.6351840528113115],[0.17812499999999998,0.078125,0.035327148437499956,0.0932861328125,0.05626226281210123],[0.19687500000000002,0.078125,0.054028320312500044,0.0936767578125,0.3493355200236259],[0.30937499999999996,0.078125,0.16379394531250002,0.09384765625,0.023084557615606904],[0.478125,0.078125,0.3348388671875,0.0949462890625,0.3223784718942557],[-0.290625,0.096875,-0.43642578125,0.111181640625,0.8684979156437667],[-0.271875,0.096875,-0.4156005859375,0.1100830078125,-0.2294775854421749],[-0.253125,0.096875,-0.3976806640625,0.1102783203125,-0.10564860637212625],[-0.19687500000000002,0.096875,-0.3424072265625,0.1105224609375,-0.05949037580544214],[-0.17812499999999998,0.096875,-0.3228271484375,0.1110107421875,0.33575389818600865],[-0.140625,0.096875,-0.2853271484375,0.1103271484375,-0.4342877227036812],[-0.12187500000000001,0.096875,-0.2671630859375,0.1102294921875,-0.5876666160818633],[-0.08437499999999998,0.096875,-0.227734375,0.1108154296875,-0.1652244976656858],[-0.02812500000000001,0.096875,-0.1725341796875,0.111328125,0.13689357132778301],[0.009375000000000022,0.096875,-0.13408203125,0.111865234375,0.5200842303731257],[0.028124999999999956,0.096875,-0.11572265625,0.11162109375,0.22590600256906956],[0.06562500000000004,0.096875,-0.07805175781250001,0.111279296875,-0.22749196610009292],[0.08437499999999998,0.096875,-0.05930175781250002,0.1114501953125,-0.12736163042623705],[0.10312500000000002,0.096875,-0.04055175781249998,0.1119873046875,0.32406041522825113],[0.15937500000000004,0.096875,0.016308593750000044,0.1116455078125,-0.19634021030851656],[0.19687500000000002,0.096875,0.05410156249999998,0.1119873046875,0.004350081898163438],[0.234375,0.096875,0.09331054687499996,0.1123779296875,0.24833000405554806],[0.30937499999999996,0.096875,0.16359863281249998,0.1114013671875,-0.9386695957136393],[0.328125,0.096875,0.18217773437499996,0.112646484375,0.20634725414886645],[0.40312499999999996,0.096875,0.2615966796875,0.1125732421875,-0.13734374065196064],[-0.309375,0.115625,-0.4574951171875,0.1292236328125,-0.18823825445859477],[-0.290625,0.115625,-0.4381103515625,0.1298095703125,0.31645050120922225],[-0.271875,0.115625,-0.417431640625,0.1295654296875,0.041337378963075544],[-0.140625,0.115625,-0.2858642578125,0.128857421875,-0.9262047409172647],[-0.12187500000000001,0.115625,-0.267578125,0.1297119140625,-0.16078944241259663],[-0.10312500000000002,0.115625,-0.24770507812499998,0.1296630859375,-0.2524796891145753],[-0.06562499999999999,0.115625,-0.20834960937500002,0.130029296875,0.004565850351720968],[-0.02812500000000001,0.115625,-0.17324218749999998,0.1298583984375,-0.23826329282282455],[-0.009375000000000022,0.115625,-0.15371093749999998,0.1301513671875,-0.004384548404585686],[0.028124999999999956,0.115625,-0.11589355468750001,0.1305419921875,0.2814710491733896],[0.046875,0.115625,-0.09726562500000002,0.1301513671875,-0.13414349799652392],[0.08437499999999998,0.115625,-0.05905761718750002,0.130322265625,-0.05886615112594917],[0.10312500000000002,0.115625,-0.03999023437499999,0.1303466796875,-0.0795115018678727],[0.15937500000000004,0.115625,0.015844726562500022,0.1302978515625,-0.25593805689651195],[0.17812499999999998,0.115625,0.03493652343749998,0.130419921875,-0.18294312651507827],[0.234375,0.115625,0.09218749999999998,0.1308349609375,0.08426892850047274],[0.25312500000000004,0.115625,0.11289062500000002,0.131201171875,0.3903865152425423],[0.271875,0.115625,0.13129882812500004,0.131005859375,0.1588085532431016],[0.30937499999999996,0.115625,0.16374511718749996,0.1311279296875,0.2017950150540937],[-0.290625,0.134375,-0.4384765625,0.1487548828125,0.051600875374377964],[-0.253125,0.134375,-0.398876953125,0.1486328125,-0.11068060528559798],[-0.08437499999999998,0.134375,-0.22822265625,0.148828125,-0.13516135243413885],[-0.046875,0.134375,-0.1927001953125,0.1495849609375,0.539700354601873],[-0.009375000000000022,0.134375,-0.153759765625,0.1489990234375,-0.06446007241229346],[0.028124999999999956,0.134375,-0.11569824218750002,0.1488525390625,-0.25112597442760176],[0.046875,0.134375,-0.09721679687500001,0.1489501953125,-0.18089842150975421],[0.08437499999999998,0.134375,-0.05905761718750002,0.149169921875,-0.01809393935899628],[0.140625,0.134375,-0.002978515625000011,0.149267578125,0.006206560702954889],[0.15937500000000004,0.134375,0.015942382812500044,0.14912109375,-0.15805373250846522],[0.234375,0.134375,0.0916748046875,0.1495361328125,0.1477604064993976],[0.328125,0.134375,0.18205566406249996,0.1492919921875,-0.20160589897449732],[0.365625,0.134375,0.2208251953125,0.1497802734375,0.22449867339433993],[0.384375,0.134375,0.23906249999999996,0.15009765625,0.5110703582588361],[0.40312499999999996,0.134375,0.25830078125,0.149267578125,-0.3222201778132927],[0.459375,0.134375,0.31403808593750004,0.14951171875,-0.15467760895294447],[-0.253125,0.153125,-0.39931640625,0.1683349609375,0.36944416819488346],[-0.234375,0.153125,-0.3802734375,0.16787109375,-0.06871071738650869],[-0.159375,0.153125,-0.3033203125,0.168115234375,0.1487999984258348],[-0.140625,0.153125,-0.2846435546875,0.1677490234375,-0.19980404112812877],[0.009375000000000022,0.153125,-0.134228515625,0.168017578125,0.02969207262345286],[0.028124999999999956,0.153125,-0.1158447265625,0.168017578125,0.02672297059638673],[0.06562500000000004,0.153125,-0.079345703125,0.16806640625,0.06747033403551761],[0.08437499999999998,0.153125,-0.0592041015625,0.16806640625,0.06425160328886292],[0.15937500000000004,0.153125,0.015527343749999978,0.168115234375,0.09916711747091078],[0.30937499999999996,0.153125,0.16364746093750004,0.1679443359375,-0.09024302990846778],[0.328125,0.153125,0.18227539062499998,0.16806640625,0.02505326460171986],[0.34687500000000004,0.153125,0.20070800781249998,0.1679443359375,-0.09661119544784214],[-0.12187500000000001,0.171875,-0.266357421875,0.1864501953125,-0.5302624811320378],[-0.08437499999999998,0.171875,-0.22727050781250002,0.1862060546875,-0.7276430602386252],[0.009375000000000022,0.171875,-0.13332519531249998,0.186669921875,-0.20522789741042047],[0.028124999999999956,0.171875,-0.11552734375000001,0.186474609375,-0.3755716127659259],[0.30937499999999996,0.171875,0.16440429687500002,0.1854736328125,-1.0952843925082156],[0.421875,0.171875,0.27607421875000004,0.1864501953125,-0.046427294687854115],[-0.10312500000000002,0.190625,-0.24667968750000002,0.2062255859375,0.19080938402888492],[0.08437499999999998,0.190625,-0.05913085937500001,0.206787109375,1.100267406807589],[0.12187499999999996,0.190625,-0.021826171875000022,0.2052978515625,-0.25067327777991366],[0.15937500000000004,0.190625,0.015820312500000044,0.205517578125,0.03449440103614698],[0.08437499999999998,0.209375,-0.0589599609375,0.2242919921875,-0.16309125191024343],[0.10312500000000002,0.209375,-0.03996582031250001,0.224658203125,0.24508525687247484],[0.15937500000000004,0.209375,0.016088867187500022,0.2237060546875,-0.49700429025951287],[0.17812499999999998,0.209375,0.035888671875,0.224267578125,0.1028578959174542],[0.028124999999999956,0.228125,-0.11528320312500001,0.2435302734375,-0.0062499655378811525],[0.30937499999999996,0.246875,0.16496582031249996,0.26171875,0.7758769036476565],[0.40312499999999996,0.246875,0.25297851562499996,0.260498046875,0.056299149622480726]]}],\"fps\":59.94005994005993,\"color\":true,\"selection\":\"1,2,3,4,5\",\"interval\":1,\"depthOptions\":{\"mode\":1,\"front\":1,\"back\":2,\"weight\":50,\"smooth\":2,\"x\":50,\"y\":50,\"geometrySmooth\":0,\"tolerance\":2,\"validateGeometry\":true,\"wasm\":true,\"fine\":true,\"adaptive\":false,\"window\":false,\"protectManual\":false,\"colorSmooth\":2},\"region\":[8.241566666666667,8.25825],\"editedFrames\":[],\"automaticCurves\":{\"1\":[[8.241566666666667,-0.532295278790468]],\"2\":[[8.241566666666667,-14.520784587138566]],\"3\":[[8.241566666666667,1.0026494687548835]],\"4\":[[8.241566666666667,-0.05971149857349221]],\"5\":[[8.241566666666667,0.0076356073795268275]],\"6\":[],\"7\":[],\"8\":[],\"9\":[],\"10\":[],\"11\":[],\"12\":[]}}",
             "start_time": 0,
             "in_point": 0,
             "out_point": 4576860288000,
@@ -198,6 +1004,38 @@
                             "t": "Scalar",
                             "v": 0.0
                           },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Rotation\")(1)",
+                            "enabled": true
+                          },
                           "ui": {
                             "kind": "Slider",
                             "min": -1000000.0,
@@ -234,6 +1072,38 @@
                           "value": {
                             "t": "Scalar",
                             "v": 0.0
+                          },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Height\")(1)",
+                            "enabled": true
                           },
                           "ui": {
                             "kind": "Slider",
@@ -272,6 +1142,38 @@
                             "t": "Scalar",
                             "v": 1.0
                           },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 1.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Scale\")(1)",
+                            "enabled": true
+                          },
                           "ui": {
                             "kind": "Slider",
                             "min": -1000000.0,
@@ -308,6 +1210,38 @@
                           "value": {
                             "t": "Scalar",
                             "v": 0.0
+                          },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Perspective X\")(1)",
+                            "enabled": true
                           },
                           "ui": {
                             "kind": "Slider",
@@ -346,6 +1280,38 @@
                             "t": "Scalar",
                             "v": 0.0
                           },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Perspective Y\")(1)",
+                            "enabled": true
+                          },
                           "ui": {
                             "kind": "Slider",
                             "min": -1000000.0,
@@ -382,6 +1348,38 @@
                           "value": {
                             "t": "Scalar",
                             "v": 0.0
+                          },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 122.86208
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Convergence\")(1)",
+                            "enabled": true
                           },
                           "ui": {
                             "kind": "Slider",
@@ -420,6 +1418,38 @@
                             "t": "Scalar",
                             "v": 1.0
                           },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 1.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Red gain\")(1)",
+                            "enabled": true
+                          },
                           "ui": {
                             "kind": "Slider",
                             "min": -1000000.0,
@@ -456,6 +1486,38 @@
                           "value": {
                             "t": "Scalar",
                             "v": 1.0
+                          },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 1.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Green gain\")(1)",
+                            "enabled": true
                           },
                           "ui": {
                             "kind": "Slider",
@@ -494,6 +1556,38 @@
                             "t": "Scalar",
                             "v": 1.0
                           },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 1.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Blue gain\")(1)",
+                            "enabled": true
+                          },
                           "ui": {
                             "kind": "Slider",
                             "min": -1000000.0,
@@ -530,6 +1624,38 @@
                           "value": {
                             "t": "Scalar",
                             "v": 0.0
+                          },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Red offset\")(1)",
+                            "enabled": true
                           },
                           "ui": {
                             "kind": "Slider",
@@ -568,6 +1694,38 @@
                             "t": "Scalar",
                             "v": 0.0
                           },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Green offset\")(1)",
+                            "enabled": true
+                          },
                           "ui": {
                             "kind": "Slider",
                             "min": -1000000.0,
@@ -604,6 +1762,38 @@
                           "value": {
                             "t": "Scalar",
                             "v": 0.0
+                          },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "expr": {
+                            "text": "comp(\"SANY Stereo · Vorschau\").layer(\"ECS3D Controls\").effect(\"ECS3D Blue offset\")(1)",
+                            "enabled": true
                           },
                           "ui": {
                             "kind": "Slider",
@@ -2034,7 +3224,2268 @@
           }
         }
       }
+    },
+    "97": {
+      "id": 97,
+      "name": "SANY Stereo · Red/cyan anaglyph",
+      "label": "Sandstone",
+      "comment": "",
+      "parent": null,
+      "kind": {
+        "type": "Comp",
+        "width": 960,
+        "height": 540,
+        "pixel_aspect": 1.0,
+        "frame_rate": {
+          "num": 60000,
+          "den": 1001
+        },
+        "duration": 4576860288000,
+        "display_start": 0,
+        "background": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "work_area": [
+          0,
+          4576860288000
+        ],
+        "layers": [
+          {
+            "id": 98,
+            "name": "SANY Stereo",
+            "source": {
+              "type": "Comp",
+              "item": 3
+            },
+            "label": "Sandstone",
+            "comment": "",
+            "start_time": 0,
+            "in_point": 0,
+            "out_point": 4576860288000,
+            "stretch": 100.0,
+            "switches": {
+              "video": true,
+              "audio": true,
+              "solo": false,
+              "locked": false,
+              "shy": false,
+              "collapse": false,
+              "quality": "Best",
+              "sampling": "Bilinear",
+              "effects": true,
+              "frame_blend": "Off",
+              "motion_blur": false,
+              "adjustment": false,
+              "three_d": false,
+              "guide": false
+            },
+            "blend_mode": "Normal",
+            "preserve_transparency": false,
+            "track_matte": null,
+            "parent": null,
+            "markers": [],
+            "auto_orient": "Off",
+            "props": {
+              "uid": 99,
+              "match": "layer",
+              "name": "SANY Stereo",
+              "kind": {
+                "kind": "Plain"
+              },
+              "enabled": true,
+              "children": [
+                {
+                  "node": "Group",
+                  "uid": 100,
+                  "match": "masks",
+                  "name": "Masks",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": []
+                },
+                {
+                  "node": "Group",
+                  "uid": 101,
+                  "match": "effects",
+                  "name": "Effects",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Group",
+                      "uid": 123,
+                      "match": "de.dongleware.ecs3d.preview",
+                      "name": "ECS3D Preview",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "de.dongleware.ecs3d.preview"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 124,
+                          "match": "view",
+                          "name": "View",
+                          "value": {
+                            "t": "Enum",
+                            "v": 0
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Red / Cyan",
+                              "Overlay",
+                              "Difference",
+                              "Left",
+                              "Right",
+                              "Rows",
+                              "Columns",
+                              "Side by Side",
+                              "Top and Bottom",
+                              "Side by Side Half",
+                              "Top and Bottom Half",
+                              "Stereo crop",
+                              "Wide angle (single eye)"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 125,
+                          "match": "swap",
+                          "name": "Swap eyes",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 0.0,
+                            "max": 1.0,
+                            "slider_min": 0.0,
+                            "slider_max": 1.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 126,
+                          "match": "zoom",
+                          "name": "Stereo crop zoom (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 100.0,
+                            "max": 400.0,
+                            "slider_min": 100.0,
+                            "slider_max": 400.0,
+                            "decimals": 3
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 127,
+                          "match": "radial",
+                          "name": "Wide angle correction (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 0.0,
+                            "max": 95.0,
+                            "slider_min": 0.0,
+                            "slider_max": 95.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 128,
+                          "match": "source_fraction",
+                          "name": "Source width (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 1.0,
+                            "max": 100.0,
+                            "slider_min": 1.0,
+                            "slider_max": 100.0,
+                            "decimals": 5
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 129,
+                          "match": "crop_x",
+                          "name": "Shared crop center X (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -50.0,
+                            "max": 50.0,
+                            "slider_min": -50.0,
+                            "slider_max": 50.0,
+                            "decimals": 6
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 130,
+                          "match": "crop_y",
+                          "name": "Shared crop center Y (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -50.0,
+                            "max": 50.0,
+                            "slider_min": -50.0,
+                            "slider_max": 50.0,
+                            "decimals": 6
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 110,
+                  "match": "transform",
+                  "name": "Transform",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 102,
+                      "match": "anchor",
+                      "name": "Anchor Point",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          960.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 103,
+                      "match": "position",
+                      "name": "Position",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          960.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 104,
+                      "match": "scale",
+                      "name": "Scale",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          100.0,
+                          100.0,
+                          100.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 105,
+                      "match": "orientation",
+                      "name": "Orientation",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 106,
+                      "match": "rotationX",
+                      "name": "X Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 107,
+                      "match": "rotationY",
+                      "name": "Y Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 108,
+                      "match": "rotation",
+                      "name": "Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 109,
+                      "match": "opacity",
+                      "name": "Opacity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Slider",
+                        "min": 0.0,
+                        "max": 100.0,
+                        "slider_min": 0.0,
+                        "slider_max": 100.0,
+                        "decimals": 0
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 111,
+                  "match": "materialOptions",
+                  "name": "Material Options",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 112,
+                      "match": "castsShadows",
+                      "name": "Casts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 0
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 113,
+                      "match": "lightTransmission",
+                      "name": "Light Transmission",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 114,
+                      "match": "acceptsShadows",
+                      "name": "Accepts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 1
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 115,
+                      "match": "acceptsLights",
+                      "name": "Accepts Lights",
+                      "value": {
+                        "t": "Bool",
+                        "v": true
+                      },
+                      "ui": {
+                        "kind": "Checkbox"
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 116,
+                      "match": "ambient",
+                      "name": "Ambient",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 117,
+                      "match": "diffuse",
+                      "name": "Diffuse",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 118,
+                      "match": "specularIntensity",
+                      "name": "Specular Intensity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 119,
+                      "match": "specularShininess",
+                      "name": "Specular Shininess",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 5.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 120,
+                      "match": "metal",
+                      "name": "Metal",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 121,
+                  "match": "audio",
+                  "name": "Audio",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 122,
+                      "match": "levels",
+                      "name": "Audio Levels",
+                      "value": {
+                        "t": "Vec2",
+                        "v": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Number"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "markers": [
+          {
+            "time": 2093489798400,
+            "duration": 0,
+            "comment": "ECS3D ◆ 494",
+            "label": "None",
+            "chapter": "",
+            "url": "",
+            "protected": false
+          }
+        ],
+        "shutter_angle": 180.0,
+        "shutter_phase": -90.0,
+        "motion_blur_samples": 16,
+        "motion_blur_adaptive_limit": 128,
+        "renderer": "Classic3D",
+        "hide_shy": false,
+        "enable_motion_blur": true,
+        "enable_frame_blending": true,
+        "draft_3d": false,
+        "preserve_frame_rate": false,
+        "preserve_resolution": false,
+        "poster_time": 0,
+        "global_light": {
+          "angle": {
+            "uid": 0,
+            "match": "globalLightAngle",
+            "name": "Global Light Angle",
+            "value": {
+              "t": "Scalar",
+              "v": 120.0
+            },
+            "ui": {
+              "kind": "Angle"
+            },
+            "spatial": false,
+            "hold_only": false,
+            "three_d_only": false,
+            "two_d_only": false,
+            "shown_dims": 0,
+            "static_only": false
+          },
+          "altitude": {
+            "uid": 0,
+            "match": "globalLightAltitude",
+            "name": "Global Light Altitude",
+            "value": {
+              "t": "Scalar",
+              "v": 30.0
+            },
+            "ui": {
+              "kind": "Angle"
+            },
+            "spatial": false,
+            "hold_only": false,
+            "three_d_only": false,
+            "two_d_only": false,
+            "shown_dims": 0,
+            "static_only": false
+          }
+        }
+      }
+    },
+    "131": {
+      "id": 131,
+      "name": "SANY Stereo · Vorschau",
+      "label": "Sandstone",
+      "comment": "ECS3D.preview.v1",
+      "parent": null,
+      "kind": {
+        "type": "Comp",
+        "width": 960,
+        "height": 540,
+        "pixel_aspect": 1.0,
+        "frame_rate": {
+          "num": 60000,
+          "den": 1001
+        },
+        "duration": 4576860288000,
+        "display_start": 0,
+        "background": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "work_area": [
+          0,
+          4576860288000
+        ],
+        "layers": [
+          {
+            "id": 132,
+            "name": "ECS3D Stereo-Vorschau",
+            "source": {
+              "type": "Comp",
+              "item": 3
+            },
+            "label": "Sandstone",
+            "comment": "ECS3D.view.layer.v1",
+            "start_time": 0,
+            "in_point": 0,
+            "out_point": 4576860288000,
+            "stretch": 100.0,
+            "switches": {
+              "video": true,
+              "audio": true,
+              "solo": false,
+              "locked": false,
+              "shy": false,
+              "collapse": false,
+              "quality": "Best",
+              "sampling": "Bilinear",
+              "effects": true,
+              "frame_blend": "Off",
+              "motion_blur": false,
+              "adjustment": false,
+              "three_d": false,
+              "guide": false
+            },
+            "blend_mode": "Normal",
+            "preserve_transparency": false,
+            "track_matte": null,
+            "parent": null,
+            "markers": [],
+            "auto_orient": "Off",
+            "props": {
+              "uid": 133,
+              "match": "layer",
+              "name": "SANY Stereo",
+              "kind": {
+                "kind": "Plain"
+              },
+              "enabled": true,
+              "children": [
+                {
+                  "node": "Group",
+                  "uid": 134,
+                  "match": "masks",
+                  "name": "Masks",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": []
+                },
+                {
+                  "node": "Group",
+                  "uid": 135,
+                  "match": "effects",
+                  "name": "Effects",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Group",
+                      "uid": 157,
+                      "match": "de.dongleware.ecs3d.preview",
+                      "name": "ECS3D Preview",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "de.dongleware.ecs3d.preview"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 158,
+                          "match": "view",
+                          "name": "View",
+                          "value": {
+                            "t": "Enum",
+                            "v": 0
+                          },
+                          "ui": {
+                            "kind": "Popup",
+                            "options": [
+                              "Red / Cyan",
+                              "Overlay",
+                              "Difference",
+                              "Left",
+                              "Right",
+                              "Rows",
+                              "Columns",
+                              "Side by Side",
+                              "Top and Bottom",
+                              "Side by Side Half",
+                              "Top and Bottom Half",
+                              "Stereo crop",
+                              "Wide angle (single eye)"
+                            ]
+                          },
+                          "spatial": false,
+                          "hold_only": true,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 159,
+                          "match": "swap",
+                          "name": "Swap eyes",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 0.0,
+                            "max": 1.0,
+                            "slider_min": 0.0,
+                            "slider_max": 1.0,
+                            "decimals": 0
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 160,
+                          "match": "zoom",
+                          "name": "Stereo crop zoom (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 100.0,
+                            "max": 400.0,
+                            "slider_min": 100.0,
+                            "slider_max": 400.0,
+                            "decimals": 3
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 161,
+                          "match": "radial",
+                          "name": "Wide angle correction (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 0.0,
+                            "max": 95.0,
+                            "slider_min": 0.0,
+                            "slider_max": 95.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 162,
+                          "match": "source_fraction",
+                          "name": "Source width (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 100.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": 1.0,
+                            "max": 100.0,
+                            "slider_min": 1.0,
+                            "slider_max": 100.0,
+                            "decimals": 5
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 163,
+                          "match": "crop_x",
+                          "name": "Shared crop center X (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -50.0,
+                            "max": 50.0,
+                            "slider_min": -50.0,
+                            "slider_max": 50.0,
+                            "decimals": 6
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        },
+                        {
+                          "node": "Prop",
+                          "uid": 164,
+                          "match": "crop_y",
+                          "name": "Shared crop center Y (%)",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -50.0,
+                            "max": 50.0,
+                            "slider_min": -50.0,
+                            "slider_max": 50.0,
+                            "decimals": 6
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 144,
+                  "match": "transform",
+                  "name": "Transform",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 136,
+                      "match": "anchor",
+                      "name": "Anchor Point",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          960.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 137,
+                      "match": "position",
+                      "name": "Position",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          960.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 138,
+                      "match": "scale",
+                      "name": "Scale",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          100.0,
+                          100.0,
+                          100.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 139,
+                      "match": "orientation",
+                      "name": "Orientation",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 140,
+                      "match": "rotationX",
+                      "name": "X Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 141,
+                      "match": "rotationY",
+                      "name": "Y Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 142,
+                      "match": "rotation",
+                      "name": "Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 143,
+                      "match": "opacity",
+                      "name": "Opacity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Slider",
+                        "min": 0.0,
+                        "max": 100.0,
+                        "slider_min": 0.0,
+                        "slider_max": 100.0,
+                        "decimals": 0
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 145,
+                  "match": "materialOptions",
+                  "name": "Material Options",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 146,
+                      "match": "castsShadows",
+                      "name": "Casts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 0
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 147,
+                      "match": "lightTransmission",
+                      "name": "Light Transmission",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 148,
+                      "match": "acceptsShadows",
+                      "name": "Accepts Shadows",
+                      "value": {
+                        "t": "Enum",
+                        "v": 1
+                      },
+                      "ui": {
+                        "kind": "Popup",
+                        "options": [
+                          "Off",
+                          "On",
+                          "Only"
+                        ]
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 149,
+                      "match": "acceptsLights",
+                      "name": "Accepts Lights",
+                      "value": {
+                        "t": "Bool",
+                        "v": true
+                      },
+                      "ui": {
+                        "kind": "Checkbox"
+                      },
+                      "spatial": false,
+                      "hold_only": true,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 150,
+                      "match": "ambient",
+                      "name": "Ambient",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 151,
+                      "match": "diffuse",
+                      "name": "Diffuse",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 152,
+                      "match": "specularIntensity",
+                      "name": "Specular Intensity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 50.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 153,
+                      "match": "specularShininess",
+                      "name": "Specular Shininess",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 5.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 154,
+                      "match": "metal",
+                      "name": "Metal",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 155,
+                  "match": "audio",
+                  "name": "Audio",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 156,
+                      "match": "levels",
+                      "name": "Audio Levels",
+                      "value": {
+                        "t": "Vec2",
+                        "v": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Number"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": 165,
+            "name": "ECS3D Controls",
+            "source": {
+              "type": "Null"
+            },
+            "label": "Red",
+            "comment": "",
+            "start_time": 0,
+            "in_point": 0,
+            "out_point": 4576860288000,
+            "stretch": 100.0,
+            "switches": {
+              "video": true,
+              "audio": true,
+              "solo": false,
+              "locked": false,
+              "shy": false,
+              "collapse": false,
+              "quality": "Best",
+              "sampling": "Bilinear",
+              "effects": true,
+              "frame_blend": "Off",
+              "motion_blur": false,
+              "adjustment": false,
+              "three_d": false,
+              "guide": false
+            },
+            "blend_mode": "Normal",
+            "preserve_transparency": false,
+            "track_matte": null,
+            "parent": null,
+            "markers": [],
+            "auto_orient": "Off",
+            "props": {
+              "uid": 166,
+              "match": "layer",
+              "name": "Null 1",
+              "kind": {
+                "kind": "Plain"
+              },
+              "enabled": true,
+              "children": [
+                {
+                  "node": "Group",
+                  "uid": 167,
+                  "match": "effects",
+                  "name": "Effects",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Group",
+                      "uid": 177,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Rotation",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 178,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": -0.532295278790468
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 179,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Height",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 180,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": -14.520784587138566
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 181,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Scale",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 182,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0026494687548835
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 183,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Perspective X",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 184,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": -0.05971149857349221
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 185,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Perspective Y",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 186,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0076356073795268275
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 187,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Convergence",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 188,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 122.86208
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 189,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Red gain",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 190,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 191,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Green gain",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 192,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 193,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Blue gain",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 194,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 1.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 195,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Red offset",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 196,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 197,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Green offset",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 198,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    },
+                    {
+                      "node": "Group",
+                      "uid": 496,
+                      "match": "ec.control.slider",
+                      "name": "ECS3D Blue offset",
+                      "kind": {
+                        "kind": "Effect",
+                        "effect": "ec.control.slider"
+                      },
+                      "enabled": true,
+                      "children": [
+                        {
+                          "node": "Prop",
+                          "uid": 497,
+                          "match": "slider",
+                          "name": "Slider",
+                          "value": {
+                            "t": "Scalar",
+                            "v": 0.0
+                          },
+                          "keys": [
+                            {
+                              "time": 2093489798400,
+                              "value": {
+                                "t": "Scalar",
+                                "v": 0.0
+                              },
+                              "in_interp": "Linear",
+                              "out_interp": "Linear",
+                              "in_ease": [],
+                              "out_ease": [],
+                              "continuous": false,
+                              "auto_bezier": false,
+                              "spatial_in": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_out": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "spatial_auto": true,
+                              "spatial_continuous": false,
+                              "roving": false
+                            }
+                          ],
+                          "ui": {
+                            "kind": "Slider",
+                            "min": -1000000.0,
+                            "max": 1000000.0,
+                            "slider_min": 0.0,
+                            "slider_max": 100.0,
+                            "decimals": 2
+                          },
+                          "spatial": false,
+                          "hold_only": false,
+                          "three_d_only": false,
+                          "two_d_only": false,
+                          "shown_dims": 0,
+                          "static_only": false
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "node": "Group",
+                  "uid": 176,
+                  "match": "transform",
+                  "name": "Transform",
+                  "kind": {
+                    "kind": "Plain"
+                  },
+                  "enabled": true,
+                  "children": [
+                    {
+                      "node": "Prop",
+                      "uid": 168,
+                      "match": "anchor",
+                      "name": "Anchor Point",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          50.0,
+                          50.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 169,
+                      "match": "position",
+                      "name": "Position",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          480.0,
+                          270.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Point"
+                      },
+                      "spatial": true,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 170,
+                      "match": "scale",
+                      "name": "Scale",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          100.0,
+                          100.0,
+                          100.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Percent"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 2,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 171,
+                      "match": "orientation",
+                      "name": "Orientation",
+                      "value": {
+                        "t": "Vec3",
+                        "v": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 172,
+                      "match": "rotationX",
+                      "name": "X Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 173,
+                      "match": "rotationY",
+                      "name": "Y Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": true,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 174,
+                      "match": "rotation",
+                      "name": "Rotation",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 0.0
+                      },
+                      "ui": {
+                        "kind": "Angle"
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    },
+                    {
+                      "node": "Prop",
+                      "uid": 175,
+                      "match": "opacity",
+                      "name": "Opacity",
+                      "value": {
+                        "t": "Scalar",
+                        "v": 100.0
+                      },
+                      "ui": {
+                        "kind": "Slider",
+                        "min": 0.0,
+                        "max": 100.0,
+                        "slider_min": 0.0,
+                        "slider_max": 100.0,
+                        "decimals": 0
+                      },
+                      "spatial": false,
+                      "hold_only": false,
+                      "three_d_only": false,
+                      "two_d_only": false,
+                      "shown_dims": 0,
+                      "static_only": false
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "markers": [],
+        "shutter_angle": 180.0,
+        "shutter_phase": -90.0,
+        "motion_blur_samples": 16,
+        "motion_blur_adaptive_limit": 128,
+        "renderer": "Classic3D",
+        "hide_shy": false,
+        "enable_motion_blur": true,
+        "enable_frame_blending": true,
+        "draft_3d": false,
+        "preserve_frame_rate": false,
+        "preserve_resolution": false,
+        "poster_time": 0,
+        "global_light": {
+          "angle": {
+            "uid": 0,
+            "match": "globalLightAngle",
+            "name": "Global Light Angle",
+            "value": {
+              "t": "Scalar",
+              "v": 120.0
+            },
+            "ui": {
+              "kind": "Angle"
+            },
+            "spatial": false,
+            "hold_only": false,
+            "three_d_only": false,
+            "two_d_only": false,
+            "shown_dims": 0,
+            "static_only": false
+          },
+          "altitude": {
+            "uid": 0,
+            "match": "globalLightAltitude",
+            "name": "Global Light Altitude",
+            "value": {
+              "t": "Scalar",
+              "v": 30.0
+            },
+            "ui": {
+              "kind": "Angle"
+            },
+            "spatial": false,
+            "hold_only": false,
+            "three_d_only": false,
+            "two_d_only": false,
+            "shown_dims": 0,
+            "static_only": false
+          }
+        }
+      }
+    },
+    "201": {
+      "id": 201,
+      "name": "Solids",
+      "label": "Yellow",
+      "comment": "",
+      "parent": null,
+      "kind": {
+        "type": "Folder"
+      }
+    },
+    "202": {
+      "id": 202,
+      "name": "ECS3D Stereo Crop",
+      "label": "Red",
+      "comment": "",
+      "parent": 201,
+      "kind": {
+        "type": "Solid",
+        "color": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "width": 1920,
+        "height": 540,
+        "pixel_aspect": 1.0
+      }
     }
   },
-  "next_id": 97
+  "next_id": 498
 }

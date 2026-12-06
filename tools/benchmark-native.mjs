@@ -9,18 +9,23 @@ import {once} from "node:events";
 // Supply independent timestamps for cameras that did not start together.
 const [left,right,leftTime="1",rightTime=leftTime] = process.argv.slice(2);
 if (!right) throw Error("Usage: node tools/benchmark-native.mjs left.mp4 right.mp4 [leftSeconds rightSeconds]");
-const width=1280, height=360;
+const height=Number(process.env.ECS3D_BENCH_HEIGHT || 360);
+assert([360,1080,2160].includes(height),"Use 360, 1080 or 2160 lines per eye");
+const width=2*height*16/9;
+const size=(width/2)+":"+height;
+console.log("Per eye:",size);
 const rgb=execFileSync(process.env.FFMPEG || "ffmpeg", [
     "-v","error","-ss",leftTime,"-i",left,"-ss",rightTime,"-i",right,
-    "-filter_complex","[0:v]scale=640:360[l];[1:v]scale=640:360[r];[l][r]hstack",
+    "-filter_complex","[0:v]scale="+size+"[l];[1:v]scale="+size+"[r];[l][r]hstack",
     "-frames:v","1","-pix_fmt","rgba","-f","rawvideo","pipe:1"
-],{maxBuffer:width*height*4+1024});
+],{maxBuffer:width*height*4+1024,windowsHide:true});
 assert.equal(rgb.length,width*height*4);
 const input=Float32Array.from(rgb,value=>value/255);
 const manifest=JSON.parse(fs.readFileSync("local.json"));
 const edgeProtection=Number(process.env.ECS3D_EDGE_PROTECTION || 0);
 assert(edgeProtection>=0 && edgeProtection<=100);
-const settings={verticalCorrection:100,depthEdgeProtection:edgeProtection};
+const settings={verticalCorrection:100,depthEdgeProtection:edgeProtection,
+    highlightProtection:Number(process.env.ECS3D_HIGHLIGHT_PROTECTION || 0)};
 const params=Float64Array.from(manifest.params,p=>settings[p.id] ?? p.default);
 const {instance:{exports:wasm}}=await WebAssembly.instantiate(fs.readFileSync("ECS3DLocal.wasm"));
 const ptr=wasm.ec_alloc(input.byteLength+params.byteLength);
@@ -30,7 +35,7 @@ const directory=fs.mkdtempSync(path.join(os.tmpdir(),"ecs3d-bench-"));
 const frames=path.join(directory,"frame");
 fs.writeFileSync(frames,input);
 const helper=spawn(path.resolve("dist/native/effectcraft-helper-ecs3d.exe"),["--effectcraft-helper"],
-    {stdio:["pipe","pipe","inherit"],timeout:120000});
+    {stdio:["pipe","pipe","inherit"],timeout:600000,windowsHide:true});
 const closed=once(helper,"close");
 const replies=createInterface({input:helper.stdout})[Symbol.asyncIterator]();
 async function request(message,expected) {
@@ -44,11 +49,14 @@ try {
     await request({op:"describe"},"effects");
     const render={op:"render",effect:manifest.id+".native",flat:Array.from(params),frame:{offset:0,width,height,scale:1}};
     const compareGpu=process.env.ECS3D_BENCH_GPU==="1";
+    const helperTimes={1:[],2:[]};
     async function nativeFrame(processor) {
         const fd=fs.openSync(frames,"r+");
         try {fs.writeFileSync(fd,input);} finally {fs.closeSync(fd);}
         const flat=compareGpu ? [...params,1,100,0,processor] : render.flat;
+        const started=performance.now();
         await request({...render,flat},"done");
+        helperTimes[processor].push(performance.now()-started);
         const data=fs.readFileSync(frames);
         return new Float32Array(data.buffer,data.byteOffset,input.length);
     }
@@ -80,6 +88,10 @@ try {
     const times=compareGpu ? {gpuMs:median(native),cpuMs:median(portable)} :
         {nativeMs:median(native),wasmMs:median(portable)};
     console.log({width,height,edgeProtection,...times,maxError,meanError,changed});
+    if (compareGpu) console.log({
+        cpuHelperMs:median(helperTimes[1].slice(1)),
+        gpuHelperMs:median(helperTimes[2].slice(1))
+    });
     assert(changed>0 && (compareGpu ? meanError<0.001 : maxError<1e-5));
 } finally {
     helper.stdin.end('{"op":"shutdown"}\n');

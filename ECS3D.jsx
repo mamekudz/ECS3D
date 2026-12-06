@@ -231,6 +231,27 @@ function FindStereoOffset(left,right,center,guess,radius) {
     }
 }
 
+function CopyStereoControl(control,name,source,time) {
+    var slider=control.property("ADBE Effect Parade").addProperty("Slider Control");
+    try {
+        slider.name=name;
+        var dest=slider.property(1);
+        // Read the backing value even when the linked expression has lost its slider.
+        if (!source.numKeys) dest.setValue(source.valueAtTime(time,true));
+        for (var k=1;k<=source.numKeys;k++) {
+            var incoming=source.keyInInterpolationType(k), outgoing=source.keyOutInterpolationType(k);
+            if (incoming!==KeyframeInterpolationType.LINEAR || outgoing!==KeyframeInterpolationType.LINEAR)
+                throw new Error(name+" enthält nichtlineare Schlüssel.");
+            dest.setValueAtTime(source.keyTime(k),source.keyValue(k));
+            dest.setInterpolationTypeAtKey(k,incoming,outgoing);
+        }
+        return dest;
+    } catch (error) {
+        slider.remove();
+        throw error;
+    }
+}
+
 function AlignmentTarget(prepare) {
     var comp = app.project.activeItem;
     if (!comp || !comp.layers) throw new Error("Komposition öffnen.");
@@ -289,7 +310,14 @@ function AlignmentTarget(prepare) {
     }
     function editable(id) {
         if (!controller) return property(id);
-        return controller.effect("ECS3D "+ECS3DControls[id-1]).property(1);
+        var name="ECS3D "+ECS3DControls[id-1];
+        var slider=controller.property("ADBE Effect Parade").property(name);
+        if (slider) return slider.property(1);
+        var source=property(id);
+        var expected='comp('+JSON.stringify(controller.containingComp.name)+').layer("ECS3D Controls").effect('+JSON.stringify(name)+')(1)';
+        if (!source.expression) return source;
+        if (source.expression!==expected) throw new Error(controller.name+" / "+name);
+        return CopyStereoControl(controller,name,source,comp.time);
     }
     return {comp:comp, layer:layer, controller:controller, property:editable, needsSetup:!align && !found};
 }
@@ -315,17 +343,7 @@ function ShowStereoCurves() {
             for (var id=1;id<=12;id++) {
                 var source=target.property(id), name="ECS3D "+ECS3DControls[id-1];
                 if (source.expression) throw new Error(name+" besitzt bereits eine Expression.");
-                var slider=control.property("ADBE Effect Parade").addProperty("Slider Control");
-                slider.name=name;
-                var dest=slider.property(1);
-                if (!source.numKeys) dest.setValue(source.value);
-                for (var k=1;k<=source.numKeys;k++) {
-                    var incoming=source.keyInInterpolationType(k), outgoing=source.keyOutInterpolationType(k);
-                    if (incoming!==KeyframeInterpolationType.LINEAR || outgoing!==KeyframeInterpolationType.LINEAR)
-                        throw new Error(name+" enthält nichtlineare Schlüssel.");
-                    dest.setValueAtTime(source.keyTime(k),source.keyValue(k));
-                    dest.setInterpolationTypeAtKey(k,incoming,outgoing);
-                }
+                var dest=CopyStereoControl(control,name,source,time);
                 linked.push(source);
                 source.expression='comp('+JSON.stringify(comp.name)+').layer("ECS3D Controls").effect('+JSON.stringify(name)+')(1)';
                 var actual=source.valueAtTime(time,false);
@@ -1736,6 +1754,16 @@ function ProjectAnalysis(layer, data) {
     // BEGIN generated i18x
     var locales=["en-US","de-DE","es-ES","fr-FR","ja-JP","ko-KR","ru-RU","zh-CN"];
     var catalog={
+        "Auto setup…<context=\"ECS3D panel\"/>": ["Auto setup…","Automatisch bearbeiten …","Procesamiento automático…","Traitement automatique…","自動処理…","자동 처리…","Автообработка…","自动处理…"],
+        "New composition from both full clips<context=\"ECS3D panel\"/>": ["New composition from both full clips","Neue Komposition aus beiden vollständigen Videos","Nueva composición con ambos vídeos completos","Nouvelle composition avec les deux vidéos entières","両方の全クリップから新規コンポジションを作成","두 전체 영상으로 새 컴포지션 생성","Новая композиция из двух полных видео","使用两个完整视频新建合成"],
+        "Synchronize automatically<context=\"ECS3D panel\"/>": ["Synchronize automatically","Automatisch synchronisieren","Sincronizar automáticamente","Synchroniser automatiquement","自動同期","자동 동기화","Автосинхронизация","自动同步"],
+        "Match colors<context=\"ECS3D panel\"/>": ["Match colors","Farben angleichen","Igualar colores","Harmoniser les couleurs","色合わせ","색상 맞추기","Согласовать цвета","匹配颜色"],
+        "Correct wide-angle distortion<context=\"ECS3D panel\"/>": ["Correct wide-angle distortion","Weitwinkel entzerren","Corregir gran angular","Corriger le grand-angle","広角歪みを補正","광각 왜곡 보정","Исправить искажение объектива","校正广角畸变"],
+        "Fit both views<context=\"ECS3D panel\"/>": ["Fit both views","Beide Bilder einpassen","Ajustar ambas vistas","Ajuster les deux vues","両画像を調整","두 영상 맞추기","Вписать оба изображения","适配双眼画面"],
+        "Start<context=\"ECS3D panel\"/>": ["Start","Starten","Iniciar","Démarrer","開始","시작","Начать","开始"],
+        "Select both videos.<context=\"ECS3D panel\"/>": ["Select both videos.","Beide Videos auswählen.","Seleccione ambos vídeos.","Sélectionnez les deux vidéos.","両方の動画を選択してください。","두 영상을 선택하세요.","Выберите оба видео.","请选择两个视频。"],
+        "Enter lens strength above zero.<context=\"ECS3D panel\"/>": ["Enter lens strength above zero.","Entzerrung größer als 0 einstellen.","Indique una corrección positiva.","Choisissez une correction positive.","正の補正値を指定してください。","양수 보정값을 입력하세요.","Укажите положительную коррекцию.","请输入正校正值。"],
+        "Automatic geometry and convergence<context=\"ECS3D panel\"/>": ["Automatic geometry and convergence","Automatische Geometrie und Konvergenz","Geometría y convergencia automáticas","Géométrie et convergence automatiques","自動幾何補正と輻輳調整","자동 기하 및 수렴 조정","Автогеометрия и конвергенция","自动几何与会聚调整"],
         "Check cancelled<context=\"ECS3D panel\"/>": ["Check cancelled","Prüfung abgebrochen","Comprobación cancelada","Vérification annulée","チェックを中止しました","검사 취소됨","Проверка отменена","检查已取消"],
         "Automatically check after range analysis<context=\"ECS3D panel\"/>": ["Automatically check after range analysis","Nach Bereichsanalyse automatisch prüfen","Comprobar tras analizar el intervalo","Vérifier après analyse de la plage","範囲解析後に自動チェック","구간 분석 후 자동 검사","Проверять после анализа диапазона","范围分析后自动检查"],
         "Protect manual keyframes when replacing<context=\"ECS3D panel\"/>": ["Protect manual keyframes when replacing","Manuelle Keyframes beim Ersetzen schützen","Proteger fotogramas clave manuales al reemplazar","Protéger les images clés manuelles lors du remplacement","置換時に手動キーフレームを保護","교체 시 수동 키프레임 보호","Сохранять ручные ключи при замене","替换时保护手动关键帧"],
@@ -1906,6 +1934,16 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Automatische Geometrie und Konvergenz": "Automatic geometry and convergence<context=\"ECS3D panel\"/>",
+        "Entzerrung größer als 0 einstellen.": "Enter lens strength above zero.<context=\"ECS3D panel\"/>",
+        "Beide Videos auswählen.": "Select both videos.<context=\"ECS3D panel\"/>",
+        "Starten": "Start<context=\"ECS3D panel\"/>",
+        "Beide Bilder einpassen": "Fit both views<context=\"ECS3D panel\"/>",
+        "Weitwinkel entzerren": "Correct wide-angle distortion<context=\"ECS3D panel\"/>",
+        "Farben angleichen": "Match colors<context=\"ECS3D panel\"/>",
+        "Automatisch synchronisieren": "Synchronize automatically<context=\"ECS3D panel\"/>",
+        "Neue Komposition aus beiden vollständigen Videos": "New composition from both full clips<context=\"ECS3D panel\"/>",
+        "Automatisch bearbeiten …": "Auto setup…<context=\"ECS3D panel\"/>",
         "Prüfung abgebrochen": "Check cancelled<context=\"ECS3D panel\"/>",
         "Nach Bereichsanalyse automatisch prüfen": "Automatically check after range analysis<context=\"ECS3D panel\"/>",
         "Prüfung": "Check<context=\"ECS3D panel\"/>",
@@ -2096,6 +2134,7 @@ function ProjectAnalysis(layer, data) {
         try { app.settings.saveSetting("ECS3D","language",language.selection.text); } catch (ignored) {}
     };
     var compareOriginal=false;
+    var quick = panel.add("button",undefined,"Automatisch bearbeiten …");
     var compact = panel.add("checkbox",undefined,"Kompaktansicht");
     var area = panel.add("panel", undefined, "Zeitbereich der Komposition");
     area.orientation = "row";
@@ -2487,10 +2526,10 @@ function ProjectAnalysis(layer, data) {
         finally { app.endUndoGroup(); }
         return _ShowPair(comp,pair.offset);
     });
+    var analysis = tabs.add("tab", undefined, "Analyse");
     var geometry = tabs.add("tab", undefined, "Geometrie");
     var depthTab = tabs.add("tab", undefined, "Konvergenz");
     var color = tabs.add("tab", undefined, "Farbe");
-    var analysis = tabs.add("tab", undefined, "Analyse");
     var diagnostics = tabs.add("tab",undefined,"Punkte");
     diagnostics.margins=[10,40,10,10];
     diagnostics.orientation="column";
@@ -2627,7 +2666,8 @@ function ProjectAnalysis(layer, data) {
     var marginZoom=_Input(cinema.add("group"),"Gemeinsamer Zoom (%)",100);
     var cinemaButton=cinema.add("button",undefined,"Stereo-Ausgabe vorbereiten");
     var chooseTracks=cinema.add("button",undefined,"Zwei Trackingpunkte vorschlagen");
-    chooseTracks.onClick=_Run(function(){
+    chooseTracks.onClick=_Run(chooseCameraPoints);
+    function chooseCameraPoints() {
         var comp=app.project.activeItem, state=app.run("track.status",{});
         if (!comp || !/^ECS3D [0-9]+ L motion$/.test(comp.name) || !state.tracker ||
             state.layer!==comp.layer("Camera").id || state.tracker.points.length!==2)
@@ -2664,7 +2704,7 @@ function ProjectAnalysis(layer, data) {
         for (var i=0;i<2;i++) app.run("track.setPoint",{point:i+1,center:best[i],
             featureSize:[size,size],searchSize:[size*3,size*3]});
         return best.join(" / ");
-    });
+    }
     var strengthRow=cinema.add("group");
     var stability=_Input(strengthRow,"Stabilisierung (%)",100);
     var applyStrength=strengthRow.add("button",undefined,"Stärke anwenden");
@@ -2693,11 +2733,22 @@ function ProjectAnalysis(layer, data) {
     }
     applyStrength.onClick=_Run(function(){
         _SetStability(app.project.activeItem,_Bound(stability,100));
-        fitCamera.onClick();
-        return status.text;
+        return fitBothEyes();
     });
     var trackCamera=cinema.add("button",undefined,"Bewegung analysieren und beide Augen stabilisieren");
     trackCamera.onClick=_Run(function(){
+        if (job) return status.text;
+        var tracking=startTracking();
+        job={tracking:tracking,step:function(){
+            return pollTracking() || {done:true,quickResult:app.project.activeItem.name};
+        }};
+        callback="ecs3dTracking"+Date.now();
+        $.global[callback]=_Tick;
+        _Busy(true);
+        _Schedule();
+        return trackCamera.text;
+    });
+    function startTracking() {
         var comp=app.project.activeItem;
         if (!comp || !/^ECS3D [0-9]+ L motion$/.test(comp.name))
             throw Error("Open ECS3D L motion.");
@@ -2705,12 +2756,33 @@ function ProjectAnalysis(layer, data) {
         if (!state.tracker || state.layer!==comp.layer("Camera").id || state.tracker.settings.kind!=="stabilize")
             throw Error("Select the Camera stabilization tracker.");
         var percent=_Bound(stability,100);
-        app.run("track.analyze",{start:0,end:comp.duration-comp.frameDuration,wait:true});
+        if (state.running) throw Error(trackCamera.text+" …");
+        var run=app.run("track.analyze",{start:0,end:comp.duration-comp.frameDuration,wait:false});
+        return {comp:comp,layer:state.layer,uid:state.tracker.uid,percent:percent,frames:run.frames};
+    }
+    function pollTracking(){
+        var tracking=job.tracking, state=app.run("track.status",{}), p=state.progress;
+        if (!state.tracker || state.layer!==tracking.layer || state.tracker.uid!==tracking.uid)
+            throw Error("Select the Camera stabilization tracker.");
+        var total=(p && p.total) || tracking.frames;
+        var done=p ? p.done : 0;
+        if (p && p.error) throw Error(String(p.error));
+        if (p && (p.cancelled || p.lowConfidenceStop)) throw Error(trackCamera.text+" · "+done+" / "+total);
+        if (state.running) {
+            return {percent:Math.min(99,Math.floor(100*done/Math.max(1,total))),
+                label:trackCamera.text+" · "+done+" / "+total};
+        }
+        job.tracking=null;
+        for (var i=0;i<state.tracker.points.length;i++){
+            var keys=state.tracker.points[i].keys;
+            if (keys<tracking.frames+1) throw Error(trackCamera.text+" · "+keys+" / "+(tracking.frames+1));
+        }
+        tracking.comp.openInViewer();
         app.run("track.apply",{dimensions:"xy"});
-        _SetStability(comp,percent);
-        fitCamera.onClick();
-        return status.text;
-    });
+        _SetStability(tracking.comp,tracking.percent);
+        fitBothEyes();
+        return null;
+    }
     var fitCamera=cinema.add("button",undefined,"Nach Tracking gemeinsam einpassen");
     var inspectOutput=cinema.add("button",undefined,"Höhenfehler der Ausgabe am Abspielkopf messen");
     inspectOutput.onClick=_Run(function(){
@@ -2760,7 +2832,8 @@ function ProjectAnalysis(layer, data) {
         worstOutput.comp.time=worstOutput.time;
         return status.text;
     });
-    fitCamera.onClick=_Run(function(){
+    fitCamera.onClick=_Run(fitBothEyes);
+    function fitBothEyes() {
         var active=app.project.activeItem;
         var prefix=active.name.match(/^ECS3D [0-9]+ /);
         if (!prefix) throw Error("Open an ECS3D Cinema composition.");
@@ -2797,8 +2870,9 @@ function ProjectAnalysis(layer, data) {
             find("Cinema Anaglyph").openInViewer();
         } finally {app.endUndoGroup();}
         return percent+" %";
-    });
-    cinemaButton.onClick=_Run(function(){
+    }
+    cinemaButton.onClick=_Run(prepareCinema);
+    function prepareCinema(output) {
         var source=AlignmentTarget().layer.containingComp;
         var strengths=_LensValues();
         if (strengths[0] || strengths[1]) return _Translate("Entzerren und neu analysieren");
@@ -2853,6 +2927,7 @@ function ProjectAnalysis(layer, data) {
             }
             var preview=make("Cinema Anaglyph",width,height);
             var display=preview.layers.add(pair);
+            if (output) output.preview=preview;
             position(display,width,height/2);
             display.property("ADBE Effect Parade").addProperty("ECS3D Preview").property(1).setValue(1);
             if (stabilize.value) {
@@ -2868,7 +2943,7 @@ function ProjectAnalysis(layer, data) {
             for (var k=created.length-1;k>=0;k--) created[k].remove();
             throw error;
         } finally {app.endUndoGroup();}
-    });
+    }
     var budget=depthTab.add("group");
     var front=_Input(budget,"Vor der Leinwand (%)",1);
     var back=_Input(budget,"Dahinter (%)",2);
@@ -3573,7 +3648,7 @@ function ProjectAnalysis(layer, data) {
     direct.value = true;
     var single = panel.add("checkbox", undefined, "Nur dieses Einzelbild korrigieren");
     var manual = panel.add("button", undefined, "Markierte Werte als Justagepunkt setzen");
-    var expandable=[area,setupRow,outputButton,curvesButton,follow];
+    var expandable=[area,setupRow,curvesButton,follow,navigation,tabs,fineControl,direct,single,manual];
     var sizes=expandable.map(function(widget){return widget.maximumSize;});
     compact.onClick=function () {
         for (var i=0;i<expandable.length;i++) {
@@ -3582,6 +3657,12 @@ function ProjectAnalysis(layer, data) {
         }
         panel.layout.layout(true);
     };
+    var compactLayout=compact.onClick;
+    compact.onClick=function(){
+        compactLayout();
+        try { app.settings.saveSetting("ECS3D","compact",compact.value?"1":"0"); } catch (ignored) {}
+    };
+    try { compact.value=app.settings.getSetting("ECS3D","compact")==="1"; } catch (ignored) {}
     var replace = analysis.add("checkbox", undefined, "Vorhandene Schlüssel im Bereich ersetzen");
     replace.value = false;
     var protectManual=analysis.add("checkbox",undefined,"Manuelle Keyframes beim Ersetzen schützen");
@@ -3712,17 +3793,56 @@ function ProjectAnalysis(layer, data) {
     var cancel = progressRow.add("button", undefined, "Abbrechen");
     cancel.enabled = false;
     var job = null, timer = null, callback = "";
+    var progressWindow = null;
+    function _OpenProgress() {
+        var win = new Window("palette", "ECS3D");
+        win.orientation = "column";
+        win.alignChildren = "fill";
+        var label = win.add("statictext", undefined, "0 %", {multiline:true});
+        label.preferredSize = [400, 48];
+        var meter = win.add("progressbar", undefined, 0, 100);
+        var stop = win.add("button", undefined, cancel.text);
+        stop.onClick = function () { if (job) cancel.onClick(); };
+        win.onClose = function () {
+            if (progressWindow && progressWindow.win === win) {
+                progressWindow = null;
+                if (job) cancel.onClick();
+            }
+            return true;
+        };
+        progressWindow = {win:win, label:label, meter:meter};
+        win.show();
+    }
     function _Busy(active) {
         compare.enabled = outputButton.enabled = curvesButton.enabled = previewRow.enabled = navigation.enabled = area.enabled = tabs.enabled = setupRow.enabled = manual.enabled = !active;
         direct.enabled = single.enabled = !active;
+        quick.enabled = !active;
         cancel.enabled = active;
+        if (active) {
+            bar.value = 0;
+            try { _OpenProgress(); }
+            catch (error) { progressWindow = null; }
+        } else if (progressWindow) {
+            var win = progressWindow.win;
+            progressWindow = null;
+            win.close();
+        }
     }
     function _Finish(message, success) {
         if (timer !== null) app.cancelTask(timer);
         timer = null;
         if (callback) delete $.global[callback];
+        var finished=job;
         job = null;
+        if (finished && finished.tracking) {
+            try {
+                var state=app.run("track.status",{});
+                if (state.running && state.tracker && state.tracker.uid===finished.tracking.uid)
+                    app.run("track.stop",{});
+            } catch (error) { message+=" · "+String(error); }
+        }
         _Busy(false);
+        if (finished && finished.finish) finished.finish(success);
         bar.value = success ? 100 : 0;
         status.text = message;
     }
@@ -3751,8 +3871,166 @@ function ProjectAnalysis(layer, data) {
         return engine+(result.fallback ? " (Fallback)" : "")+" · "+n+" Messungen, "+count+" Kurven geändert.\nEvolution: "+
             generations+" Generationen, Ø Höhenfehler "+(before/n).toFixed(2)+" → "+(after/n).toFixed(2)+" px";
     }
+    quick.onClick=function(){
+        if (job) return;
+        try {
+            var dialog=new Window("dialog",quick.text);
+            dialog.alignChildren="fill";
+            dialog.add("statictext",undefined,_Translate("Neue Komposition aus beiden vollständigen Videos"));
+            var inputs=[], offset=0;
+            try {
+                var source=AlignmentTarget().layer.containingComp;
+                var left=source.layer("Left"), right=source.layer("Right");
+                offset=Math.round((left.startTime-right.startTime)/source.frameDuration);
+                inputs=[left.source,right.source];
+            } catch (ignored) {}
+            function picker(index,title){
+                var row=dialog.add("group");
+                var button=row.add("button",undefined,_Translate(title)+" …");
+                var label=row.add("statictext",undefined,inputs[index]?inputs[index].name:"—");
+                label.characters=32;
+                button.onClick=function(){
+                    var file=File.openDialog(_Translate(title));
+                    if (!file) return;
+                    inputs[index]={fileToImport:file};
+                    label.text=file.name;
+                    offset=0;
+                    sync.value=true;
+                };
+            }
+            picker(0,"Video links");
+            picker(1,"Video rechts");
+            function option(title,value){
+                var box=dialog.add("checkbox",undefined,_Translate(title));
+                box.value=value;
+                return box;
+            }
+            var sync=option("Automatisch synchronisieren",!inputs.length);
+            dialog.add("statictext",undefined,_Translate("Automatische Geometrie und Konvergenz"));
+            var color=option("Farben angleichen",true);
+            var crop=option("Beide Bilder einpassen",true);
+            var steady=option("Beide Augen gemeinsam stabilisieren",false);
+            var lens=option("Weitwinkel entzerren",false);
+            var fields=dialog.add("group");
+            var strength=_Input(fields,_Translate("Weitwinkel (%)"),lensStrength.text);
+            var other=_Input(fields,_Translate("Rechts (%) – leer = links"),rightStrength.text);
+            fields.enabled=false;
+            lens.onClick=function(){fields.enabled=lens.value;};
+            var aspect=dialog.add("dropdownlist",undefined,["Original","1.85:1","2.35:1","2.39:1"]);
+            aspect.selection=format.selection.index;
+            var buttons=dialog.add("group");
+            buttons.add("button",undefined,_Translate("Abbrechen"),{name:"cancel"}).onClick=function(){dialog.close(0);};
+            buttons.add("button",undefined,_Translate("Starten"),{name:"ok"}).onClick=function(){
+                try {
+                    if (!inputs[0] || !inputs[1]) throw Error(_Translate("Beide Videos auswählen."));
+                    var a=lens.value?_Bound(strength,95):0;
+                    var b=lens.value && /\S/.test(other.text)?_Bound(other,95):a;
+                    if (lens.value && !(a || b)) throw Error(_Translate("Entzerrung größer als 0 einstellen."));
+                    var settings={inputs:inputs,offset:offset,sync:sync.value,color:color.value,crop:crop.value,
+                        steady:steady.value,lens:[a,b],aspect:aspect.selection.index};
+                    dialog.close(1);
+                    try { startQuick(settings); }
+                    catch (error) { _Finish(String(error),false); }
+                } catch (error) { alert(String(error)); }
+            };
+            dialog.show();
+        } catch (error) { status.text=String(error); }
+    };
+    function startQuick(options){
+        var depth=_DepthOptions(), analysisJob, preview, pair, stage=0, output={};
+        var savedLens=[lensStrength.text,rightStrength.text], savedFormat=format.selection.index;
+        var savedStabilize=stabilize.value;
+        depth.mode=1;
+        depth.validateGeometry=true;
+        depth.adaptive=true;
+        function importEye(input){
+            return input.fileToImport?app.project.importFile(new ImportOptions(input.fileToImport)):input;
+        }
+        function prepare(){
+            var left=importEye(options.inputs[0]), right=importEye(options.inputs[1]);
+            var offset=options.offset;
+            if (options.sync) {
+                var probe=CreateStereoPair(left,right,offset);
+                try {
+                    probe.time=probe.duration/2;
+                    _ShowPair(probe,offset);
+                    _CompareSources(false);
+                    offset=_SyncSources().offset;
+                } finally { probe.remove(); }
+            }
+            pair=CreateStereoPair(left,right,offset);
+            _ShowPair(pair,offset);
+            view.selection=0;
+            swap.value=false;
+            if (options.lens[0] || options.lens[1]) {
+                lensStrength.text=String(options.lens[0]);
+                rightStrength.text=String(options.lens[1]);
+                format.selection=options.aspect;
+                _RectifiedPair();
+                pair=AlignmentTarget().layer.containingComp;
+            } else _Preview();
+            preview=app.project.activeItem;
+            analysisJob=StartStereoAnalysis(5,options.color?"1,2,3,4,5,6,7,8,9,10,11,12":"1,2,3,4,5,6",true,depth,false,null);
+        }
+        function step(){
+            if (stage===0) {
+                stage++;
+                return {percent:0,label:_Translate(options.sync?"Automatisch synchronisieren":"Automatische Geometrie und Konvergenz")};
+            }
+            if (stage===1) {
+                prepare();
+                stage++;
+                return {percent:2,label:_Translate("Automatische Geometrie und Konvergenz")};
+            }
+            if (stage===2) {
+                var state=analysisJob.step();
+                if (!state.done) return {percent:2+Math.round(state.percent*0.86),label:state.label};
+                preview.openInViewer();
+                ShowStereoCurves();
+                if (options.crop) CropStereo(AlignmentTarget(),0,pair.duration,false);
+                read.onClick();
+                _RevealKeys();
+                stage++;
+                return {percent:90,label:options.steady?trackCamera.text:preview.name};
+            }
+            if (stage===3 && (options.steady || (options.aspect && !options.lens[0] && !options.lens[1]))) {
+                lensStrength.text="0";
+                rightStrength.text="";
+                format.selection=options.lens[0] || options.lens[1]?0:options.aspect;
+                stabilize.value=options.steady;
+                preview.openInViewer();
+                prepareCinema(output);
+                stage++;
+                if (options.steady) {
+                    chooseCameraPoints();
+                    job.tracking=startTracking();
+                    return {percent:0,label:trackCamera.text+" · 0 / "+job.tracking.frames};
+                }
+            }
+            if (options.steady) {
+                var progress=pollTracking();
+                if (progress) return progress;
+            }
+            var result=output.preview || preview;
+            result.openInViewer();
+            result.time=result.workAreaStart;
+            return {done:true,quickResult:result.name};
+        }
+        job={step:step,finish:function(success){
+            lensStrength.text=savedLens[0];
+            rightStrength.text=savedLens[1];
+            format.selection=savedFormat;
+            stabilize.value=savedStabilize;
+            if (!success && preview) preview.openInViewer();
+        }};
+        callback="ecs3dQuick"+Date.now();
+        $.global[callback]=_Tick;
+        _Busy(true);
+        _Schedule();
+    }
+
     function _Schedule() {
-        timer = app.scheduleTask("$.global." + callback + "()", 10, false);
+        timer = app.scheduleTask("$.global." + callback + "()", job && job.tracking ? 150 : 10, false);
     }
     function _Tick() {
         timer = null;
@@ -3760,6 +4038,10 @@ function ProjectAnalysis(layer, data) {
         try {
             var state = job.step();
             if (state.done) {
+                if (state.quickResult) {
+                    _Finish(state.quickResult,true);
+                    return;
+                }
                 if (state.outputSummary!==undefined) {
                     _Finish(state.outputSummary,state.valid>0);
                     return;
@@ -3781,10 +4063,18 @@ function ProjectAnalysis(layer, data) {
             }
             bar.value = state.percent;
             status.text = state.percent+" % · "+state.label;
+            if (progressWindow) {
+                progressWindow.meter.value = state.percent;
+                progressWindow.label.text = status.text;
+            }
             _Schedule();
         } catch (error) { _Finish(String(error),false); }
     }
     cancel.onClick = function () {
+        if (job && (job.finish || job.tracking)) {
+            _Finish(_Translate("Abgebrochen."),false);
+            return;
+        }
         _Finish(job && job.outputCheck ? _Translate("Prüfung abgebrochen") :
             "Analyse abgebrochen. Keine Keyframes gesetzt.",false);
     };
@@ -4058,6 +4348,7 @@ function ProjectAnalysis(layer, data) {
     panel.onResizing = panel.onResize = function () { this.layout.resize(); };
     _BindLabels(panel);
     _Language();
+    if (compact.value) compactLayout();
     $.global[followName]=_FollowFrame;
     _FollowFrame();
     if (panel instanceof Window) panel.show();

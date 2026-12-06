@@ -6,9 +6,9 @@
 
 # ECS3D - Stereoscopic 3D (S3D) Plugin for EffectCraft
 
-**ECS3D 0.5.0-beta**
+**ECS3D 0.6.0-beta**
 
-<!-- download Download --> **[Download · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -21,6 +21,20 @@ S3D means stereoscopic video. ECS3D aligns left and right camera views for depth
 [English](#en) · [Deutsch](#de) · [Español](#es) · [Français](#fr) · [日本語](#ja) · [한국어](#ko) · [Русский](#ru) · [简体中文](#zh)
 
 <!-- highlights en-US -->
+
+### Quick start
+
+Choose **Auto setup…** in ECS3D. Check the left and right clips or select two files. The assistant creates a new composition from their full overlap and sets editable geometry and convergence keys.
+
+Enable synchronization for independent cameras. Add color matching, shared stabilization or cropping as needed. Start processing. The red/cyan preview opens automatically. Check moving edges at the beginning and end.
+
+Without synchronization, the current pair keeps its offset. Newly selected files start together. Check the result for drift. For corrected footage leave wide-angle correction off. Otherwise enter the strength before alignment. A blank right field uses the left value. Choose Original or a cinema ratio up to 2.39:1.
+
+Tracking runs in the background. Its counter starts at zero for this stage. Cancel stops tracking. If tracking ends early, check the two points on stationary details. The assistant returns to the aligned preview if available. Save the project after review.
+
+**Manual adjustments**
+
+Turn off Compact view to show the tabs. ECS3D remembers this choice. Open Videos, then Analysis. Use the work area for selective changes. Missing linked preview controls are restored when read. Save to retain the repair. For Local Match, inspect moving edges and reflections in each eye and reduce detail transfer if outlines double.
 
 ### Highlights
 
@@ -116,11 +130,11 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 [Website](https://mamekudz.github.io/ECS3D/) · [Install](https://mamekudz.github.io/ECS3D/#install) · [Word](docs/manual/en-US.docx)
 
-<!-- download Download --> **[Download · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### Installation and updates
 
-Open [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) and expand Assets for the desired release, including prereleases. This manual covers the 0.5.0 Beta development build. Earlier releases have fewer features. The installer is a separate release asset starting with 0.4.0. A Git clone provides source code.
+Open [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) and expand Assets for the desired release, including prereleases. This manual covers the 0.6.0 Beta development build. Earlier releases have fewer features. The installer is a separate release asset starting with 0.4.0. A Git clone provides source code.
 
 **Windows setup with native processing**
 
@@ -207,6 +221,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights de-DE -->
 
+### Schnellstart
+
+Wähle **Automatisch bearbeiten …** in ECS3D. Prüfe links und rechts oder wähle zwei Dateien aus. Der Assistent erstellt für die gemeinsame Dauer eine neue Komposition mit bearbeitbaren Keyframes für Geometrie und Konvergenz.
+
+Aktiviere bei unabhängigen Kameras die Synchronisation. Wähle bei Bedarf Farbabgleich, gemeinsame Stabilisierung und Beschnitt. Klicke auf Starten. Die Rot/Cyan-Vorschau öffnet sich automatisch. Prüfe bewegte Kanten am Anfang und Ende.
+
+Ohne Synchronisation übernimmt der Assistent den Versatz des geöffneten Paars. Neu gewählte Dateien starten gleichzeitig. Achte auf zeitliche Drift. Bei bereits entzerrtem Material bleibt die Weitwinkelkorrektur aus. Andernfalls gib vor der Justage die Stärke ein. Bleibt das rechte Feld leer, gilt der linke Wert für beide Augen. Wähle Original oder Breitbild bis 2,39:1.
+
+Das Tracking läuft im Hintergrund. Der Bildzähler beginnt für diesen Schritt bei null. Abbrechen stoppt das Tracking. Endet es vorzeitig, prüfe beide Trackingpunkte an unbewegten Details. Der Assistent öffnet bei einem Fehler die justierte Vorschau, sofern vorhanden. Speichere das Projekt nach der Kontrolle.
+
+**Manuell nachjustieren**
+
+Schalte die Kompaktansicht aus, um die Reiter einzublenden. ECS3D merkt sich die Auswahl. Öffne zuerst Videos, dann Analyse. Begrenze Änderungen über den Arbeitsbereich. Fehlende verknüpfte Vorschauregler werden beim Einlesen wiederhergestellt. Speichere die Reparatur im Projekt. Prüfe bei Local Match bewegte Kanten und Reflexionen für jedes Auge einzeln. Reduziere bei Doppelkonturen den Detailtransfer.
+
 ### Auf einen Blick
 
 - Höhenversatz, Drehung, Maßstab und Perspektive automatisch korrigieren
@@ -232,11 +260,11 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 [Website](https://mamekudz.github.io/ECS3D/de/) · [Installation](https://mamekudz.github.io/ECS3D/de/#install) · [Word](docs/manual/de-DE.docx)
 
-<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### Installation und Aktualisierung
 
-Öffne [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) und klappe beim gewünschten Release „Assets“ auf. Beachte auch Vorabversionen. Dieses Handbuch beschreibt den Entwicklungsstand 0.5.0 Beta. Ältere Releases bieten nur einen Teil der Funktionen. Das Setup wird ab 0.4.0 separat veröffentlicht. Ein Git-Klon enthält den Quellcode.
+Öffne [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) und klappe beim gewünschten Release „Assets“ auf. Beachte auch Vorabversionen. Dieses Handbuch beschreibt den Entwicklungsstand 0.6.0 Beta. Ältere Releases bieten nur einen Teil der Funktionen. Das Setup wird ab 0.4.0 separat veröffentlicht. Ein Git-Klon enthält den Quellcode.
 
 **Windows-Setup mit nativer Erweiterung**
 
@@ -328,6 +356,20 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 <!-- highlights es-ES -->
 
+### Inicio rápido
+
+Elige **Procesamiento automático…** en ECS3D. Comprueba los vídeos izquierdo y derecho o selecciona dos archivos. El asistente crea una composición nueva para toda la duración común con fotogramas clave editables de geometría y convergencia.
+
+Activa la sincronización para cámaras independientes. Elige ajuste de color, estabilización conjunta y recorte según convenga. Pulsa Iniciar. Se abre la vista rojo/cian. Comprueba los bordes en movimiento al principio y al final.
+
+Sin sincronización se conserva el desfase del par abierto. Los archivos nuevos empiezan juntos. Comprueba la deriva. Desactiva la corrección angular si el material ya está rectificado. En otro caso indica la intensidad antes de alinear. Deja la derecha vacía para usar la izquierda. Elige el formato original o panorámico hasta 2,39:1.
+
+El seguimiento en segundo plano tiene su propio contador desde cero. Puedes cancelarlo. Si termina antes de tiempo, comprueba ambos puntos sobre detalles fijos. En caso de error se abre la vista alineada si está disponible. Guarda el proyecto.
+
+**Ajuste manual**
+
+Desactiva la vista compacta para ver las pestañas. ECS3D recuerda la elección. Abre Vídeos y luego Análisis. Limita los cambios al área de trabajo. Al leer se recuperan los controles vinculados que faltan. Guarda el proyecto. En Local Match comprueba bordes y reflejos en cada ojo y reduce la transferencia de detalle si aparecen contornos dobles.
+
 ### Funciones destacadas
 
 - Corrección automática de altura, rotación, escala y perspectiva
@@ -353,11 +395,11 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 [Sitio web](https://mamekudz.github.io/ECS3D/es/) · [Instalación](https://mamekudz.github.io/ECS3D/es/#install) · [Word](docs/manual/es-ES.docx)
 
-<!-- download Descargar --> **[Descargar · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download Descargar --> **[Descargar · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### Instalación y actualización
 
-Abre [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) y despliega Assets de la versión deseada, incluidas las preliminares. Este manual describe 0.5.0 Beta en desarrollo. Las versiones anteriores tienen menos funciones. Desde 0.4.0 el instalador se distribuye por separado. Git proporciona el código fuente.
+Abre [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) y despliega Assets de la versión deseada, incluidas las preliminares. Este manual describe 0.6.0 Beta en desarrollo. Las versiones anteriores tienen menos funciones. Desde 0.4.0 el instalador se distribuye por separado. Git proporciona el código fuente.
 
 **Instalación en Windows con procesamiento nativo**
 
@@ -440,6 +482,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights fr-FR -->
 
+### Démarrage rapide
+
+Choisissez **Traitement automatique…** dans ECS3D. Vérifiez les vues gauche et droite ou choisissez deux fichiers. L’assistant crée une composition sur leur durée commune avec des images clés modifiables pour la géométrie et la convergence.
+
+Activez la synchronisation pour deux caméras indépendantes. Choisissez si nécessaire les couleurs, la stabilisation commune et le recadrage. Cliquez sur Démarrer. L’aperçu rouge/cyan s’ouvre automatiquement. Vérifiez les contours mobiles au début et à la fin.
+
+Sans synchronisation, la paire ouverte conserve son décalage. Les nouveaux fichiers démarrent ensemble. Vérifiez la dérive. Désactivez la correction grand-angle pour les images déjà rectifiées. Sinon, indiquez son intensité avant l’alignement. Un champ droit vide reprend la valeur gauche. Choisissez le format original ou panoramique jusqu’à 2,39:1.
+
+Le suivi en arrière-plan possède son propre compteur à partir de zéro. Vous pouvez l’annuler. S’il s’arrête trop tôt, vérifiez les deux points sur des détails fixes. En cas d’erreur, l’aperçu aligné s’ouvre si disponible. Enregistrez le projet.
+
+**Réglages manuels**
+
+Désactivez la vue compacte pour afficher les onglets. ECS3D mémorise ce choix. Ouvrez Vidéos puis Analyse. Limitez les corrections à la zone de travail. La lecture restaure les commandes liées manquantes. Enregistrez le projet. Dans Local Match, vérifiez les reflets et contours mobiles de chaque œil. Réduisez le transfert de détails en cas de contours doubles.
+
 ### Points forts
 
 - Correction automatique du décalage vertical, de la rotation, de l’échelle et de la perspective
@@ -465,11 +521,11 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 [Site web](https://mamekudz.github.io/ECS3D/fr/) · [Installation](https://mamekudz.github.io/ECS3D/fr/#install) · [Word](docs/manual/fr-FR.docx)
 
-<!-- download Télécharger --> **[Télécharger · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download Télécharger --> **[Télécharger · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### Installation et mise à jour
 
-Ouvrez [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) et dépliez Assets pour la version souhaitée, y compris les préversions. Ce manuel décrit la version de développement 0.5.0 Beta. Les versions antérieures ont moins de fonctions. À partir de 0.4.0, le programme d’installation est fourni séparément. Git donne accès au code source.
+Ouvrez [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) et dépliez Assets pour la version souhaitée, y compris les préversions. Ce manuel décrit la version de développement 0.6.0 Beta. Les versions antérieures ont moins de fonctions. À partir de 0.4.0, le programme d’installation est fourni séparément. Git donne accès au code source.
 
 **Installation Windows avec traitement natif**
 
@@ -552,6 +608,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ja-JP -->
 
+### クイックスタート
+
+ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 ファイルを選択します。共通区間の新しいコンポジションに、編集可能な幾何補正と輻輳のキーフレームが作成されます。
+
+独立したカメラでは同期を有効にします。必要に応じて色合わせ、両眼共通の手ぶれ補正、切り抜きを選び、開始します。赤／シアンのプレビューが開いたら、冒頭と末尾で動く輪郭を確認します。
+
+同期を切ると既存ペアの時間差を維持します。新規ファイルは同時に開始します。時間ずれを確認してください。補正済みの映像では広角補正を切ります。必要なら位置合わせ前に強度を指定します。右が空欄なら左の値を使います。元の比率から最大 2.39:1 の映画形式まで選べます。
+
+バックグラウンド追跡ではカウンターがゼロから始まります。途中で中止できます。早期終了したら静止物上の 2 点を確認します。エラー時には利用可能な補正済みプレビューに戻ります。確認後に保存します。
+
+**手動調整**
+
+コンパクト表示を解除するとタブが表示されます。設定は保存されます。動画、解析の順に開き、作業範囲で調整区間を限定します。欠落したリンク済みコントロールは読み込み時に復元されるため保存してください。Local Match では左右別々に動く輪郭と反射を確認し、二重になる場合は細部転送を弱めます。
+
 ### 主な機能
 
 - 上下ずれ、回転、倍率、遠近を自動補正
@@ -577,11 +647,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [ウェブサイト](https://mamekudz.github.io/ECS3D/ja/) · [インストール](https://mamekudz.github.io/ECS3D/ja/#install) · [Word](docs/manual/ja-JP.docx)
 
-<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### インストールと更新
 
-[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) を開き、プレリリースも含めて目的の版の Assets を展開します。本書は開発版 0.5.0 Beta が対象です。旧版では使える機能が限られます。0.4.0 からインストーラーを別途配布します。Git からはソースを取得できます。
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) を開き、プレリリースも含めて目的の版の Assets を展開します。本書は開発版 0.6.0 Beta が対象です。旧版では使える機能が限られます。0.4.0 からインストーラーを別途配布します。Git からはソースを取得できます。
 
 **Windows でネイティブ版を導入する**
 
@@ -664,6 +734,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ko-KR -->
 
+### 빠른 시작
+
+ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두 파일을 선택합니다. 공통 구간에 새 컴포지션을 만들고 기하 및 수렴 조정에 편집 가능한 키프레임을 설정합니다.
+
+독립 카메라는 동기화를 켭니다. 필요에 따라 색상 보정, 양안 공통 안정화, 자르기를 선택하고 시작합니다. 빨강/청록 미리보기가 열리면 처음과 끝에서 움직이는 윤곽을 확인합니다.
+
+동기화를 끄면 기존 영상의 시간차를 유지합니다. 새 파일은 동시에 시작합니다. 시간차가 변하는지 확인하세요. 이미 보정한 영상은 광각 보정을 끕니다. 필요하면 정렬 전에 강도를 입력합니다. 오른쪽을 비우면 왼쪽 값을 사용합니다. 원본 또는 최대 2.39:1 화면비를 선택합니다.
+
+백그라운드 추적은 0부터 별도로 진행률을 표시하며 취소할 수 있습니다. 조기에 끝나면 고정된 물체의 두 추적점을 확인하세요. 오류가 생기면 가능한 경우 정렬된 미리보기로 돌아갑니다. 확인 후 저장하세요.
+
+**수동 조정**
+
+간결한 보기를 끄면 탭이 표시됩니다. 선택은 저장됩니다. 영상 다음에 분석을 열고 작업 영역으로 범위를 제한하세요. 누락된 연결 컨트롤은 읽을 때 복원되므로 프로젝트를 저장하세요. Local Match에서 양쪽 눈의 움직이는 윤곽과 반사를 확인하고 이중 윤곽이 생기면 세부 전송을 줄이세요.
+
 ### 주요 기능
 
 - 수직 오차, 회전, 배율, 원근 자동 보정
@@ -689,11 +773,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [웹사이트](https://mamekudz.github.io/ECS3D/ko/) · [설치](https://mamekudz.github.io/ECS3D/ko/#install) · [Word](docs/manual/ko-KR.docx)
 
-<!-- download 다운로드 --> **[다운로드 · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download 다운로드 --> **[다운로드 · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### 설치 및 업데이트
 
-[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) 에서 사전 릴리스를 포함해 원하는 버전의 Assets를 펼칩니다. 이 설명서는 개발 버전 0.5.0 Beta를 기준으로 합니다. 이전 버전은 일부 기능만 지원합니다. 0.4.0부터 설치 파일을 별도로 배포합니다. Git에서 소스 코드를 받을 수 있습니다.
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) 에서 사전 릴리스를 포함해 원하는 버전의 Assets를 펼칩니다. 이 설명서는 개발 버전 0.6.0 Beta를 기준으로 합니다. 이전 버전은 일부 기능만 지원합니다. 0.4.0부터 설치 파일을 별도로 배포합니다. Git에서 소스 코드를 받을 수 있습니다.
 
 **Windows 네이티브 설치**
 
@@ -776,6 +860,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ru-RU -->
 
+### Быстрый старт
+
+Откройте **Автообработка…** в ECS3D. Проверьте левое и правое видео или выберите два файла. Для общего интервала мастер создаст композицию с редактируемыми ключами геометрии и конвергенции.
+
+Для независимых камер включите синхронизацию. При необходимости выберите коррекцию цвета, общую стабилизацию и кадрирование. Нажмите «Начать». Откроется красно-голубой анаглиф. Проверьте движущиеся контуры в начале и конце.
+
+Без синхронизации сохраняется сдвиг открытой пары. Новые файлы стартуют вместе. Проверьте дрейф времени. Для уже исправленного видео отключите коррекцию объектива. Иначе задайте силу до выравнивания. Пустое правое поле повторяет левое. Доступны исходный формат и широкий экран до 2,39:1.
+
+Фоновое отслеживание ведёт отдельный отсчёт с нуля. Его можно отменить. При ранней остановке проверьте обе точки на неподвижных деталях. При ошибке мастер по возможности откроет выровненную пару. Сохраните проект.
+
+**Ручная настройка**
+
+Отключите компактный вид для доступа к вкладкам. Выбор сохраняется. Откройте видео, затем анализ. Ограничьте изменения рабочей областью. При чтении восстанавливаются недостающие связанные регуляторы. Сохраните проект. В Local Match проверьте движение и отражения для каждого глаза. При двоении уменьшите перенос деталей.
+
 ### Основные возможности
 
 - Автокоррекция смещения по высоте, поворота, масштаба и перспективы
@@ -801,11 +899,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [Сайт](https://mamekudz.github.io/ECS3D/ru/) · [Установка](https://mamekudz.github.io/ECS3D/ru/#install) · [Word](docs/manual/ru-RU.docx)
 
-<!-- download Скачать --> **[Скачать · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download Скачать --> **[Скачать · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### Установка и обновление
 
-Откройте [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) и разверните Assets нужного выпуска, включая предварительные версии. Руководство описывает разрабатываемую версию 0.5.0 Beta. В ранних версиях доступно меньше функций. Начиная с 0.4.0 установщик поставляется отдельно. Git содержит исходный код.
+Откройте [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) и разверните Assets нужного выпуска, включая предварительные версии. Руководство описывает разрабатываемую версию 0.6.0 Beta. В ранних версиях доступно меньше функций. Начиная с 0.4.0 установщик поставляется отдельно. Git содержит исходный код.
 
 **Установка в Windows с нативной обработкой**
 
@@ -888,6 +986,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights zh-CN -->
 
+### 快速入门
+
+在 ECS3D 中选择 **自动处理…**，检查左右视频或选择两个文件。助手会按共同时间段新建合成，并生成可编辑的几何和会聚关键帧。
+
+独立相机请启用同步。按需选择颜色匹配、双眼同步防抖和裁剪，然后点击开始。红青预览自动打开后，检查片头和片尾的运动边缘。
+
+关闭同步时保留当前视频对的时间差。新选文件同时开始。请检查时间漂移。已校正素材应关闭广角校正，否则请在对齐前输入强度。右侧留空时沿用左侧数值。可选原始比例或最高 2.39:1 的宽银幕格式。
+
+后台跟踪从零单独计数，可随时取消。提前停止时请检查静止细节上的两个跟踪点。出错时助手会尽可能打开已对齐的预览。检查后保存项目。
+
+**手动微调**
+
+关闭紧凑视图即可显示选项卡。系统会记住此设置。先打开视频，再打开分析，用工作区限制调整范围。读取时会恢复缺失的关联控件，请保存项目。在 Local Match 中分别检查双眼的运动边缘和反光，出现重影时降低细节传递强度。
+
 ### 主要功能
 
 - 自动校正垂直偏移、旋转、缩放和透视
@@ -913,11 +1025,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [网站](https://mamekudz.github.io/ECS3D/zh/) · [安装](https://mamekudz.github.io/ECS3D/zh/#install) · [Word](docs/manual/zh-CN.docx)
 
-<!-- download 下载 --> **[下载 · ECS3D 0.5.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.5.0-beta/ECS3D-v0.5.0-beta-Windows-x64-Setup.exe)
+<!-- download 下载 --> **[下载 · ECS3D 0.6.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.0-beta/ECS3D-v0.6.0-beta-Windows-x64-Setup.exe)
 
 ### 安装与更新
 
-打开 [GitHub Releases](https://github.com/mamekudz/ECS3D/releases)，展开所需版本的 Assets，也可查看预发布版本。本手册介绍开发版 0.5.0 Beta。早期版本仅提供部分功能。从 0.4.0 起单独发布安装程序。克隆 Git 仓库可获取源代码。
+打开 [GitHub Releases](https://github.com/mamekudz/ECS3D/releases)，展开所需版本的 Assets，也可查看预发布版本。本手册介绍开发版 0.6.0 Beta。早期版本仅提供部分功能。从 0.4.0 起单独发布安装程序。克隆 Git 仓库可获取源代码。
 
 **安装 Windows 原生扩展**
 

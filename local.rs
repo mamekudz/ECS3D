@@ -19,6 +19,44 @@ pub extern "C" fn ec_alloc(bytes: usize) -> *mut u64 {
 }
 
 type Pixel = [f32;4];
+
+// Keep fractional disparities through the final lookup. Interpolate premultiplied
+// RGBA and clamp the footprint to the reference half of the stereo frame.
+fn reference_pixel(rows: &[&[Pixel]], width: usize, height: usize,
+                   x: f32, y: f32) -> Option<Pixel> {
+    if !(x >= -0.5 && x < width as f32 - 0.5 && y >= -0.5 && y < height as f32 - 0.5) {
+        return None;
+    }
+    let x = x.clamp(0., (width - 1) as f32);
+    let y = y.clamp(0., (height - 1) as f32);
+    let left = x as usize;
+    let top = y as usize;
+    let right = (left + 1).min(width - 1);
+    let bottom = (top + 1).min(height - 1);
+    let a = rows[top][left];
+    let fx = x - left as f32;
+    let fy = y - top as f32;
+    if fx == 0. && fy == 0. { return Some(a); }
+    let b = rows[top][right];
+    let c = rows[bottom][left];
+    let d = rows[bottom][right];
+    Some(std::array::from_fn(|k| {
+        let upper = a[k] + fx * (b[k] - a[k]);
+        let lower = c[k] + fx * (d[k] - c[k]);
+        upper + fy * (lower - upper)
+    }))
+}
+
+#[test]
+fn fractional_reference_preserves_alpha_and_eye_boundary() {
+    let frame = [[0.;4], [1.;4], [9.;4], [9.;4],
+                 [0.5;4], [0.5;4], [9.;4], [9.;4]];
+    let rows = [&frame[..2], &frame[4..6]];
+    assert_eq!(reference_pixel(&rows,2,2,0.25,0.5),Some([0.375;4]));
+    assert_eq!(reference_pixel(&rows,2,2,1.4,0.),Some([1.;4]));
+    assert_eq!(reference_pixel(&rows,2,2,1.6,0.),None);
+}
+
 struct Eye {
     width: usize,
     height: usize,
@@ -207,6 +245,73 @@ fn depth_edges_reduce_support_only_for_conflicting_valid_matches() {
     assert_eq!(depth_support(&grid,&neighbors,45.,1.),1.);
 }
 
+// Test whether two locally plausible depths explain the observed colour as
+// a transparent mixture. A single good match takes precedence at opaque edges.
+fn mixed_surface(a:[f32;3], b:[f32;3]) -> f32 {
+    let mut length=0.;
+    let mut projection=0.;
+    let mut nearest_a=0.;
+    let mut nearest_b=0.;
+    for k in 0..3 {
+        let direction=b[k]-a[k];
+        length+=direction*direction;
+        projection-=a[k]*direction;
+        nearest_a+=a[k]*a[k];
+        nearest_b+=b[k]*b[k];
+    }
+    let nearest=nearest_a.min(nearest_b);
+    if length<0.01 || nearest<0.0025 {return 0.;}
+    let fraction=(projection/length).clamp(0.,1.);
+    let residual=(nearest_a-2.*projection*fraction+length*fraction*fraction).max(0.);
+    let improvement=(1.-residual/nearest).clamp(0.,1.);
+    let balance=4.*fraction*(1.-fraction);
+    balance*improvement*((0.01-residual)/0.01).clamp(0.,1.)
+}
+
+#[test]
+fn distinguish_mixed_surfaces_from_opaque_and_unmatched_pixels() {
+    let a=[0.4,0.,-0.4];
+    let b=[-0.4,0.,0.4];
+    assert!(mixed_surface(a,b)>0.99);
+    assert_eq!(mixed_surface(a,[0.;3]),0.);
+    assert_eq!(mixed_surface(a,[0.,0.4,0.]),0.);
+}
+
+// A reflection can change hue without changing peak brightness. Compare the
+// reference against the locally exposure-corrected prediction, including chroma.
+fn mismatch(target: Pixel, reference: Pixel, m: Match, edges:f32, highlights:f32, occlusion:f32) -> f32 {
+    let mut low=f32::INFINITY;
+    let mut high=f32::NEG_INFINITY;
+    let mut peak=0_f32;
+    let inv_target=1./target[3];
+    let inv_reference=1./reference[3];
+    for k in 0..3 {
+        let predicted=target[k]*inv_target*m.gain[k]+m.offset[k];
+        let observed=reference[k]*inv_reference;
+        peak=peak.max(predicted).max(observed);
+        let difference=observed-predicted;
+        low=low.min(difference);
+        high=high.max(difference);
+    }
+    let residual=high.abs().max(low.abs());
+    let hidden=((residual-0.10)/0.25).clamp(0.,1.);
+    let chroma=((high-low-0.08)/0.32).clamp(0.,1.);
+    let bright=((peak-0.65)/0.3).clamp(0.,1.);
+    (hidden*edges.max(occlusion)).max(highlights*chroma.max(bright*hidden))
+}
+
+#[test]
+fn protect_view_dependent_color_but_allow_exposure_matching() {
+    let mut m=Match {gain:[1.;3],offset:[0.;3],..Match::default()};
+    let red=[0.8,0.2,0.2,1.];
+    let blue=[0.2,0.2,0.8,1.];
+    assert_eq!(mismatch(red,blue,m,0.,1.,0.),1.);
+    assert_eq!(mismatch(red,blue,m,1.,0.,0.),1.);
+    assert_eq!(mismatch(red,blue,m,0.,0.,0.),0.);
+    m.gain=[1.5;3];
+    assert_eq!(mismatch([0.6,0.6,0.6,1.],[0.9,0.9,0.9,1.],m,1.,1.,1.),0.);
+}
+
 fn region(pos:f32,center:f32,size:f32,feather:f32)->f32 {
     if size<=0. {return 0.;}
     if size>=100. {return 1.;}
@@ -300,85 +405,117 @@ unsafe fn render(pixels:*mut f32,width:usize,height:usize,params:*const f64,coun
      });
      native_flow::smooth(&left,&right,&mut grid,cols,step,scale,w,height,frames,(amount as f32/100.).min(1.));
  }
- for y in 0..height {
- let mask_y=region(100.*(y as f32+0.5)/height as f32,p[6] as f32,p[8] as f32,p[9] as f32);
- if mask_y==0.{continue;}
- for x in 0..w {
- let mask=mask_y*region(100.*(x as f32+0.5)/w as f32,p[5] as f32,p[7] as f32,p[9] as f32);
- let index=y*width+w+x;
- let original=frame[index];
- let alpha=original[3];
- if mask==0. || alpha<=0.{continue;}
- let gx=x as f32/(step*scale) as f32;
- let gy=y as f32/(step*scale) as f32;
- let base=gy as usize*cols+gx as usize;
- let a=gx.fract();let b=gy.fract();
- let mut weight=0.;let mut disparity=0.;let mut delta=[0.;3];
- let neighbors=[(0,(1.-a)*(1.-b)),(1,a*(1.-b)),(cols,(1.-a)*b),(cols+1,a*b)];
- let mut support=1.;
- if edge_protection>0. {
-     support-=edge_protection*(1.-depth_support(&grid[base..],&neighbors,p[4] as f32,scale as f32));
+ // Split each SBS row once. Workers share the reference eye and own disjoint
+ // target and shift rows, so even UHD needs no additional frame copy.
+ let mut references=Vec::with_capacity(height);
+ let mut targets=Vec::with_capacity(height);
+ let mut shift_rows=shifts.chunks_mut(w);
+ for row in frame.chunks_exact_mut(width) {
+     let (reference,target)=row.split_at_mut(w);
+     references.push(&*reference);
+     targets.push((target,shift_rows.next()));
  }
- for (offset,factor) in neighbors {
- let m=grid[base+offset];
- if m.confidence<=0. || m.confidence*100.<p[4] as f32 {continue;}
- let u=x as isize+m.dx.round() as isize;let v=y as isize+m.dy.round() as isize;
- if u<0||v<0||u>=w as isize||v>=height as isize{continue;}
- let reference=frame[v as usize*width+u as usize];
- if reference[3]<=0.{continue;}
- let mut amount=factor*m.confidence*support;
- if occlusion>0. {
-     // Large residuals after local exposure compensation suggest a hidden surface.
-     let mut residual=0_f32;
-     for k in 0..3 {
-         let predicted=original[k]/alpha*m.gain[k]+m.offset[k];
-         residual=residual.max((reference[k]/reference[3]-predicted).abs());
+ let render=|start:usize, rows:&mut [(&mut [Pixel],Option<&mut [f32]>)]| {
+     for (offset,(target,shift)) in rows.iter_mut().enumerate() {
+         let y=start+offset;
+         let mask_y=region(100.*(y as f32+0.5)/height as f32,p[6] as f32,p[8] as f32,p[9] as f32);
+         if mask_y==0.{continue;}
+         for x in 0..w {
+             let mask=mask_y*region(100.*(x as f32+0.5)/w as f32,p[5] as f32,p[7] as f32,p[9] as f32);
+             let original=target[x];
+             let alpha=original[3];
+             if mask==0. || alpha<=0.{continue;}
+             let gx=x as f32/(step*scale) as f32;
+             let gy=y as f32/(step*scale) as f32;
+             let base=gy as usize*cols+gx as usize;
+             let a=gx.fract();let b=gy.fract();
+             let mut weight=0.;let mut disparity=0.;let mut delta=[0.;3];
+             let neighbors=[(0,(1.-a)*(1.-b)),(1,a*(1.-b)),(cols,(1.-a)*b),(cols+1,a*b)];
+             let mut support=1.;
+             if edge_protection>0. {
+                 support-=edge_protection*(1.-depth_support(&grid[base..],&neighbors,p[4] as f32,scale as f32));
+             }
+             let mut near=(f32::NEG_INFINITY,[0.;3]);
+             let mut far=(f32::INFINITY,[0.;3]);
+             let inspect_layers=support<0.99;
+             let mut shift_delta=0.;
+             for (offset,factor) in neighbors {
+                 if factor==0. {continue;}
+                 let m=grid[base+offset];
+                 if m.confidence<=0. || m.confidence*100.<p[4] as f32 {continue;}
+                 let Some(reference)=reference_pixel(&references,w,height,x as f32+m.dx,y as f32+m.dy) else {continue;};
+                 if reference[3]<=0.{continue;}
+                 if inspect_layers && factor*m.confidence>0.04 {
+                     let error=std::array::from_fn(|k| {
+                         (reference[k]/reference[3]-m.offset[k])/m.gain[k].max(0.01)-original[k]/alpha
+                     });
+                     if m.dx>near.0 {near=(m.dx,error);}
+                     if m.dx<far.0 {far=(m.dx,error);}
+                 }
+                 let mut amount=factor*m.confidence*support;
+                 if occlusion>0. || protection>0. || support<1. {
+                     amount*=1.-mismatch(original,reference,m,1.-support,protection,occlusion);
+                     if amount<=0. {continue;}
+                 }
+                 shift_delta+=amount*m.dy;
+                 weight+=amount;disparity+=amount*m.dx;
+                 for k in 0..3 {
+                     let adjusted=original[k]+strength*(original[k]*(m.gain[k]-1.)+alpha*m.offset[k]);
+                     let target=if detail>0. {
+                         adjusted+detail*(reference[k]*alpha/reference[3]-adjusted)
+                     } else {
+                         adjusted
+                     };
+                     delta[k]+=amount*(target-original[k]);
+                 }
+             }
+             if inspect_layers && near.0-far.0>scale as f32 {
+                 let keep=1.-edge_protection*mixed_surface(near.1,far.1);
+                 weight*=keep;
+                 disparity*=keep;
+                 shift_delta*=keep;
+                 for channel in &mut delta {*channel*=keep;}
+             }
+             if let Some(row)=shift.as_deref_mut() {row[x]=mask*vertical*shift_delta;}
+             for k in 0..3 {
+                 let output=match p[10] as usize {
+                     1=>alpha*[1.-weight,weight,0.][k],
+                     2=>alpha*(0.5+disparity/(2.*(rx*scale).max(1) as f32)),
+                     3=>delta[k].abs()*4.,
+                     _=>original[k]+delta[k]
+                 };
+                 target[x][k]=original[k]+mask*(output-original[k]);
+             }
+         }
      }
-     amount*=1.-occlusion*((residual-0.10)/0.25).clamp(0.,1.);
- }
- if protection>0. {
-     let peak=|p:Pixel| p[0].max(p[1]).max(p[2])/p[3];
-     let l=peak(reference);
-     let r=peak(original);
-     let highlight=((l.max(r)-0.7)*4.).clamp(0.,1.);
-     amount*=1.-protection*highlight*((l-r).abs()*3.).clamp(0.,1.);
- }
- if !shifts.is_empty() {shifts[y*w+x]+=mask*vertical*amount*m.dy;}
- weight+=amount;disparity+=amount*m.dx;
- for k in 0..3 {
- let adjusted=original[k]+strength*(original[k]*(m.gain[k]-1.)+alpha*m.offset[k]);
- let target=if detail>0. {
-     adjusted+detail*(reference[k]*alpha/reference[3]-adjusted)
- } else {
-     adjusted
  };
- delta[k]+=amount*(target-original[k]);
- }
- }
- for k in 0..3 {
- let output=match p[10] as usize {
- 1=>alpha*[1.-weight,weight,0.][k],
- 2=>alpha*(0.5+disparity/(2.*(rx*scale).max(1) as f32)),
- 3=>delta[k].abs()*4.,
- _=>original[k]+delta[k]
- };
- frame[index][k]=original[k]+mask*(output-original[k]);
- }
- }}
- // Inverse vertical warp of the corrected right eye. Read a whole column
- // before writing it so that output never depends on traversal direction.
+ #[cfg(not(target_arch="wasm32"))]
+ native_flow::parallel_rows(&mut targets,1,render);
+ #[cfg(target_arch="wasm32")]
+ render(0,&mut targets);
+ // Copy narrow strips before warping. Consecutive pixels share cache lines,
+ // and each strip contains every source row needed by the inverse mapping.
  if !shifts.is_empty() {
-     let mut column=vec![[0.;4];height];
-     for x in 0..w {
-         for y in 0..height {column[y]=frame[y*width+w+x];}
+     const STRIP:usize=32;
+     let mut source=vec![[0.;4];height*STRIP];
+     for start in (0..w).step_by(STRIP) {
+         let count=(w-start).min(STRIP);
          for y in 0..height {
-             let shift=shifts[y*w+x];
-             if shift==0. {continue;}
-             let source=(y as f32-shift).clamp(0.,(height-1) as f32);
-             let top=source as usize;
-             let bottom=(top+1).min(height-1);
-             for k in 0..4 {
-                 frame[y*width+w+x][k]=column[top][k]+source.fract()*(column[bottom][k]-column[top][k]);
+             let index=y*width+w+start;
+             source[y*STRIP..y*STRIP+count].copy_from_slice(&frame[index..index+count]);
+         }
+         for y in 0..height {
+             for x in 0..count {
+                 let shift=shifts[y*w+start+x];
+                 if shift==0. {continue;}
+                 let row=(y as f32-shift).clamp(0.,(height-1) as f32);
+                 let top=row as usize;
+                 let bottom=(top+1).min(height-1);
+                 for k in 0..4 {
+                     let a=source[top*STRIP+x][k];
+                     let b=source[bottom*STRIP+x][k];
+                     frame[y*width+w+start+x][k]=a+row.fract()*(b-a);
+                 }
              }
          }
      }

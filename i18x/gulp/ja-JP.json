@@ -1,4 +1,9 @@
 {
+	"Stabilization runs in the background with frame counts and cancellation. Auto setup creates a separate stereo preview and opens it for review. Compact view keeps the main controls visible.<context=\"release info\"/>": "バックグラウンドの手ぶれ補正はフレーム数を表示し、中止できます。自動処理後に専用のステレオプレビューが開きます。コンパクト表示では主要な操作だけを表示します。",
+	"A separate window shows progress and lets you cancel. Analysis follows Videos. Missing linked preview controls are restored from the stereo layer so measurement points remain accessible.<context=\"release info\"/>": "別ウィンドウで進捗を確認し、処理を中止できます。 動画の次に解析を配置しました。欠落した連動コントロールをステレオレイヤーから復元し、測定点を表示します。",
+	"Local Match tests whether two depths explain mixed colors at boundaries. Direct3D reuses buffers. The manuals explain the protection controls.<context=\"release info\"/>": "境界で二つの奥行きの色混合を検証します。Direct3D バッファを再利用し、保護設定をマニュアルに追加しました。",
+	"Local Match protects depth edges and colored reflections. Native processing filters temporal color changes separately and renders rows in parallel.<context=\"release info\"/>": "奥行き境界と色付き反射を保護。ネイティブ版は時間方向の色変化を個別に処理し、行を並列処理します。",
+	"Local Match samples the reference image at subpixel positions to reduce rounding jumps in detail transfer and highlight protection.<context=\"release info\"/>": "Local Match は参照画像をサブピクセル精度で補間し、細部やハイライトの丸めによる変動を抑えます。",
 	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "µGulp のタスクで EXE と ZIP を作成、検証し、GitHub に公開します。",
 	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "コミット、ビルド、プッシュして GitHub に公開 · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "形状の時間平滑化を改善し、マニュアルを更新。GitHub Pages のビルドを一本化しました。",
