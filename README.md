@@ -125,7 +125,7 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 ### Installation and updates
 
-Open [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) and expand Assets for the desired release, including prereleases. This manual covers the 0.4.0 Beta development build. Earlier releases have fewer features. The installer is a separate release asset starting with 0.4.0. A Git clone provides source code.
+Open [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) and expand Assets for the desired release, including prereleases. This manual covers the 0.5.0 Beta development build. Earlier releases have fewer features. The installer is a separate release asset starting with 0.4.0. A Git clone provides source code.
 
 **Windows setup with native processing**
 
@@ -246,7 +246,7 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 ### Installation und Aktualisierung
 
-Öffne [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) und klappe beim gewünschten Release „Assets“ auf. Beachte auch Vorabversionen. Dieses Handbuch beschreibt den Entwicklungsstand 0.4.0 Beta. Ältere Releases bieten nur einen Teil der Funktionen. Das Setup wird ab 0.4.0 separat veröffentlicht. Ein Git-Klon enthält den Quellcode.
+Öffne [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) und klappe beim gewünschten Release „Assets“ auf. Beachte auch Vorabversionen. Dieses Handbuch beschreibt den Entwicklungsstand 0.5.0 Beta. Ältere Releases bieten nur einen Teil der Funktionen. Das Setup wird ab 0.4.0 separat veröffentlicht. Ein Git-Klon enthält den Quellcode.
 
 **Windows-Setup mit nativer Erweiterung**
 
@@ -372,7 +372,7 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 ### Instalación y actualización
 
-Abre [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) y despliega Assets de la versión deseada, incluidas las preliminares. Este manual describe 0.4.0 Beta en desarrollo. Las versiones anteriores tienen menos funciones. Desde 0.4.0 el instalador se distribuye por separado. Git proporciona el código fuente.
+Abre [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) y despliega Assets de la versión deseada, incluidas las preliminares. Este manual describe 0.5.0 Beta en desarrollo. Las versiones anteriores tienen menos funciones. Desde 0.4.0 el instalador se distribuye por separado. Git proporciona el código fuente.
 
 **Instalación en Windows con procesamiento nativo**
 
@@ -489,7 +489,7 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 ### Installation et mise à jour
 
-Ouvrez [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) et dépliez Assets pour la version souhaitée, y compris les préversions. Ce manuel décrit la version de développement 0.4.0 Beta. Les versions antérieures ont moins de fonctions. À partir de 0.4.0, le programme d’installation est fourni séparément. Git donne accès au code source.
+Ouvrez [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) et dépliez Assets pour la version souhaitée, y compris les préversions. Ce manuel décrit la version de développement 0.5.0 Beta. Les versions antérieures ont moins de fonctions. À partir de 0.4.0, le programme d’installation est fourni séparément. Git donne accès au code source.
 
 **Installation Windows avec traitement natif**
 
@@ -606,7 +606,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### インストールと更新
 
-[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) を開き、プレリリースも含めて目的の版の Assets を展開します。本書は開発版 0.4.0 Beta が対象です。旧版では使える機能が限られます。0.4.0 からインストーラーを別途配布します。Git からはソースを取得できます。
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) を開き、プレリリースも含めて目的の版の Assets を展開します。本書は開発版 0.5.0 Beta が対象です。旧版では使える機能が限られます。0.4.0 からインストーラーを別途配布します。Git からはソースを取得できます。
 
 **Windows でネイティブ版を導入する**
 
@@ -723,7 +723,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 설치 및 업데이트
 
-[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) 에서 사전 릴리스를 포함해 원하는 버전의 Assets를 펼칩니다. 이 설명서는 개발 버전 0.4.0 Beta를 기준으로 합니다. 이전 버전은 일부 기능만 지원합니다. 0.4.0부터 설치 파일을 별도로 배포합니다. Git에서 소스 코드를 받을 수 있습니다.
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) 에서 사전 릴리스를 포함해 원하는 버전의 Assets를 펼칩니다. 이 설명서는 개발 버전 0.5.0 Beta를 기준으로 합니다. 이전 버전은 일부 기능만 지원합니다. 0.4.0부터 설치 파일을 별도로 배포합니다. Git에서 소스 코드를 받을 수 있습니다.
 
 **Windows 네이티브 설치**
 
@@ -840,7 +840,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Установка и обновление
 
-Откройте [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) и разверните Assets нужного выпуска, включая предварительные версии. Руководство описывает разрабатываемую версию 0.4.0 Beta. В ранних версиях доступно меньше функций. Начиная с 0.4.0 установщик поставляется отдельно. Git содержит исходный код.
+Откройте [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) и разверните Assets нужного выпуска, включая предварительные версии. Руководство описывает разрабатываемую версию 0.5.0 Beta. В ранних версиях доступно меньше функций. Начиная с 0.4.0 установщик поставляется отдельно. Git содержит исходный код.
 
 **Установка в Windows с нативной обработкой**
 
@@ -957,7 +957,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 安装与更新
 
-打开 [GitHub Releases](https://github.com/mamekudz/ECS3D/releases)，展开所需版本的 Assets，也可查看预发布版本。本手册介绍开发版 0.4.0 Beta。早期版本仅提供部分功能。从 0.4.0 起单独发布安装程序。克隆 Git 仓库可获取源代码。
+打开 [GitHub Releases](https://github.com/mamekudz/ECS3D/releases)，展开所需版本的 Assets，也可查看预发布版本。本手册介绍开发版 0.5.0 Beta。早期版本仅提供部分功能。从 0.4.0 起单独发布安装程序。克隆 Git 仓库可获取源代码。
 
 **安装 Windows 原生扩展**
 

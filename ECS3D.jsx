@@ -1508,19 +1508,22 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
         var elapsed=last<0 ? 0 : time-right.startTime-result.keys[last][0];
         var model=options.validateGeometry ? ValidateGeometry(fit,initial,editable,validation,right.width) : "projective";
         var smoothing=0;
-        if (last>=0 && options.geometrySmooth>0 && model!=="original") {
-            var candidate=fit.key.slice(), alpha=1-Math.exp(-elapsed/options.geometrySmooth);
-            // Reduce the temporal contribution when a shot changes rapidly.
-            for (var weight=1-alpha;weight>=0.01;weight*=0.5) {
+        if (last>=0 && elapsed>0 && options.geometrySmooth>0 && model!=="original") {
+            var unsmoothed=fit.key, upper=Math.exp(-elapsed/options.geometrySmooth);
+            // Refine the safe blend instead of dropping abruptly to half strength.
+            for (var attempt=0;attempt<8 && upper-smoothing>0.001;attempt++) {
+                var weight=attempt===0 ? upper : (upper+smoothing)/2;
+                var candidate=unsmoothed.slice();
                 for (var g=1;g<=5;g++) {
                     if (editable.indexOf(g)<0) continue;
-                    candidate[g]=fit.key[g]+weight*(result.keys[last][g]-fit.key[g]);
+                    candidate[g]=unsmoothed[g]+weight*(result.keys[last][g]-unsmoothed[g]);
                 }
-                if (SafeSmoothing(fit.good,fit.key,candidate,right.width) &&
-                    SafeSmoothing(validation,fit.key,candidate,right.width)) {
+                if (SafeSmoothing(fit.good,unsmoothed,candidate,right.width) &&
+                    SafeSmoothing(validation,unsmoothed,candidate,right.width)) {
                     fit.key=candidate;
                     smoothing=weight;
-                    break;
+                } else {
+                    upper=weight;
                 }
             }
         }

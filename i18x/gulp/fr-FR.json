@@ -1,4 +1,5 @@
 {
+	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "Lissage temporel plus précis, manuels actualisés et génération unique pour GitHub Pages.",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "L’aperçu local propose les fichiers EXE et ZIP disponibles. Un push sur main actualise GitHub Pages.",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Le réglage automatique vérifie le décalage vertical résiduel de chaque modèle sur des points de contrôle distincts.",
 	"The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>": "Le site et le README actualisent les liens après vérification SHA-256.",

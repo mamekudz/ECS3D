@@ -1,4 +1,5 @@
 {
+	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "细化几何参数的时间平滑，更新手册并合并 GitHub Pages 构建。",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "本地预览提供可用的 EXE 和 ZIP。推送 main 会更新 GitHub Pages。",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "自动校准使用独立控制点检查各几何模型的残余垂直偏移。",
 	"The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>": "网站和 README 在验证 SHA-256 后更新下载链接。",
