@@ -1,4 +1,6 @@
 {
+	"Check cancelled<context=\"ECS3D panel\"/>": "Prüfung abgebrochen",
+	"Automatically check after range analysis<context=\"ECS3D panel\"/>": "Nach Bereichsanalyse automatisch prüfen",
 	"Protect manual keyframes when replacing<context=\"ECS3D panel\"/>": "Manuelle Keyframes beim Ersetzen schützen",
 	"Measure output vertical error at playhead<context=\"ECS3D panel\"/>": "Höhenfehler der Ausgabe am Abspielkopf messen",
 	"Dynamic crop<context=\"ECS3D panel\"/>": "Dynamischer Bildbeschnitt",
@@ -151,5 +153,9 @@
 	"Create synced copy from sources<context=\"ECS3D panel\"/>": "Synchronisierte Kopie aus Quellen erstellen",
 	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "Passende Videoformate erforderlich",
 	"Check frame range<context=\"ECS3D panel\"/>": "Framebereich prüfen",
-	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Keine eindeutige Bewegung"
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Keine eindeutige Bewegung",
+	"Check<context=\"ECS3D panel\"/>": "Prüfung",
+	"Measure output across selected range<context=\"ECS3D panel\"/>": "Ausgabe im gewählten Bereich nachmessen",
+	"Input → output · independent matches<context=\"ECS3D panel\"/>": "Eingang → Ausgabe · unabhängige Messpunkte",
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "Zum größten P95-Höhenfehler"
 }

@@ -1,4 +1,6 @@
 {
+	"Check cancelled<context=\"ECS3D panel\"/>": "チェックを中止しました",
+	"Automatically check after range analysis<context=\"ECS3D panel\"/>": "範囲解析後に自動チェック",
 	"Protect manual keyframes when replacing<context=\"ECS3D panel\"/>": "置換時に手動キーフレームを保護",
 	"Measure output vertical error at playhead<context=\"ECS3D panel\"/>": "再生位置で出力の垂直誤差を測定",
 	"Dynamic crop<context=\"ECS3D panel\"/>": "動的クロップ",
@@ -151,5 +153,9 @@
 	"Create synced copy from sources<context=\"ECS3D panel\"/>": "素材から同期コピーを作成",
 	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "サイズ、ピクセル比、フレームレートを揃えてください",
 	"Check frame range<context=\"ECS3D panel\"/>": "範囲を確認してください",
-	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "動きが不明確です。別の時点を選択してください。"
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "動きが不明確です。別の時点を選択してください。",
+	"Check<context=\"ECS3D panel\"/>": "検証",
+	"Measure output across selected range<context=\"ECS3D panel\"/>": "選択範囲の出力を測定",
+	"Input → output · independent matches<context=\"ECS3D panel\"/>": "入力 → 出力 · 独立した対応点",
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "垂直誤差 P95 が最大のフレームへ"
 }

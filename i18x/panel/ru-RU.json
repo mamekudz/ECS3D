@@ -1,4 +1,6 @@
 {
+	"Check cancelled<context=\"ECS3D panel\"/>": "Проверка отменена",
+	"Automatically check after range analysis<context=\"ECS3D panel\"/>": "Проверять после анализа диапазона",
 	"Protect manual keyframes when replacing<context=\"ECS3D panel\"/>": "Сохранять ручные ключи при замене",
 	"Measure output vertical error at playhead<context=\"ECS3D panel\"/>": "Измерить вертикальную ошибку на текущем кадре",
 	"Dynamic crop<context=\"ECS3D panel\"/>": "Динамическое кадрирование",
@@ -151,5 +153,9 @@
 	"Create synced copy from sources<context=\"ECS3D panel\"/>": "Создать синхронную копию исходников",
 	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "Проверьте размер, формат пикселя и частоту кадров",
 	"Check frame range<context=\"ECS3D panel\"/>": "Проверьте диапазон кадров",
-	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Движение неоднозначно. Выберите другой момент."
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Движение неоднозначно. Выберите другой момент.",
+	"Check<context=\"ECS3D panel\"/>": "Проверка",
+	"Measure output across selected range<context=\"ECS3D panel\"/>": "Измерить выход в выбранном диапазоне",
+	"Input → output · independent matches<context=\"ECS3D panel\"/>": "Вход → выход · независимые пары",
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "К максимальной ошибке P95"
 }

@@ -1,4 +1,5 @@
 {
+	"Source version<context=\"website sourceVersion\"/>": "소스 버전",
 	"English<context=\"website language\"/>": "한국어",
 	"Stereoscopic 3D (S3D) Plugin for EffectCraft<context=\"website title\"/>": "EffectCraft용 입체 3D(S3D) 플러그인",
 	"Synchronize left and right video, automate stereo alignment and fine-tune depth with editable keyframes in EffectCraft.<context=\"website summary\"/>": "좌우 영상을 동기화하고 자동으로 정렬한 뒤 EffectCraft 키프레임으로 깊이를 세밀하게 조절하세요.",
@@ -37,5 +38,6 @@
 	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "양쪽에 공통으로 적용할 고정 또는 동적 자르기",
 	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "서브픽셀 정합, 대응점 편집 및 잔여 수직 오차 측정",
 	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성",
-	"The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"website nativeHighlight\"/>": "Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다."
+	"The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"website nativeHighlight\"/>": "Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"website inspectionHighlight\"/>": "선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다."
 }

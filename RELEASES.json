@@ -1,6 +1,19 @@
 [
     {
         "main": 0,
+        "minor": 5,
+        "revision": 0,
+        "date": "2026-12-06 13:10",
+        "beta": true,
+        "info": [
+            "Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>",
+            "Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>",
+            "Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>",
+            "The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
         "minor": 4,
         "revision": 0,
         "date": "2026-12-06 12:04",

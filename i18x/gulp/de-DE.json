@@ -1,4 +1,7 @@
 {
+	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "Die lokale Website zeigt vorhandene EXE- und ZIP-Pakete. Ein Push auf main aktualisiert GitHub Pages.",
+	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Die automatische Justage prüft den verbleibenden Höhenversatz für jedes Geometriemodell anhand separater Kontrollpunkte.",
+	"The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>": "Website und README aktualisieren die Downloadlinks nach Prüfung der SHA-256-Summen.",
 	"The README and website list highlights for the beta and development builds in eight languages. Both lists share the same i18x translations.<context=\"release info\"/>": "README und Website zeigen in acht Sprachen, welche Funktionen die Beta und die Entwicklungsversion bieten. i18x aktualisiert beide Übersichten gemeinsam.",
 	"In development: shared crop optimization, camera profiles, adjustable stabilization, drift checks and batch processing.<context=\"release info\"/>": "In Entwicklung: gemeinsamer Bildausschnitt, Kameraprofile, variable Stabilisierung, Driftprüfung und Stapelverarbeitung.",
 	"In development: Alt-drag to offset curves and adjust convergence across a range.<context=\"release info\"/>": "In Entwicklung: Kurven mit Alt verschieben und Konvergenz für einen Bereich bearbeiten.",
@@ -101,5 +104,6 @@
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Dieses Tag existiert bereits. Bitte auf GitHub prüfen.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "Der Commit hat sich während des Builds geändert. Release-Entwurf erneut starten.",
 	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "Commit, Build, Push und GitHub-Entwurf · <version/>",
-	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Ein Task übernimmt Commit, Paketprüfung und Push und erstellt oder aktualisiert den GitHub-Entwurf mit EXE und ZIP."
+	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Ein Task übernimmt Commit, Paketprüfung und Push und erstellt oder aktualisiert den GitHub-Entwurf mit EXE und ZIP.",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Höhenfehler vor und nach der Korrektur im gewählten Bereich messen und zum geprüften Bild mit dem höchsten 95. Perzentil springen."
 }

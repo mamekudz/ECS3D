@@ -1,4 +1,7 @@
 {
+	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "Локальный просмотр предлагает доступные EXE и ZIP. Отправка main обновляет GitHub Pages.",
+	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Остаточное смещение по высоте для каждой модели проверяется по отдельным контрольным точкам.",
+	"The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>": "Сайт и README обновляют ссылки после проверки SHA-256.",
 	"The README and website list highlights for the beta and development builds in eight languages. Both lists share the same i18x translations.<context=\"release info\"/>": "В README и на сайте перечислены основные возможности бета-версии и версии в разработке на восьми языках. Оба списка используют общие переводы i18x.",
 	"In development: shared crop optimization, camera profiles, adjustable stabilization, drift checks and batch processing.<context=\"release info\"/>": "В разработке: общий кадр, профили камер, сила стабилизации, проверка дрейфа и пакетная обработка.",
 	"In development: Alt-drag to offset curves and adjust convergence across a range.<context=\"release info\"/>": "В разработке: смещение кривых с Alt и сведение в диапазоне.",
@@ -101,5 +104,6 @@
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Проверьте существующий тег на GitHub.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "Коммит изменился во время сборки. Повторите попытку.",
 	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "Коммит, сборка, отправка и черновик GitHub · <version/>",
-	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Коммит, сборка, отправка и черновик GitHub (EXE + ZIP)"
+	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Коммит, сборка, отправка и черновик GitHub (EXE + ZIP)",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем."
 }

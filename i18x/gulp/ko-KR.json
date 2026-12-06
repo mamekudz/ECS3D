@@ -1,4 +1,7 @@
 {
+	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "로컬 미리보기에서 EXE와 ZIP을 제공합니다. main에 푸시하면 GitHub Pages가 갱신됩니다.",
+	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "각 모델의 잔여 수직 오차를 별도의 제어점으로 검증합니다.",
+	"The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>": "SHA-256 검증 후 웹사이트와 README 링크를 갱신합니다.",
 	"The README and website list highlights for the beta and development builds in eight languages. Both lists share the same i18x translations.<context=\"release info\"/>": "README와 웹사이트에 베타와 개발 버전의 주요 기능을 8개 언어로 표시합니다. 두 목록은 i18x 번역을 공유합니다.",
 	"In development: shared crop optimization, camera profiles, adjustable stabilization, drift checks and batch processing.<context=\"release info\"/>": "개발 중: 공통 자르기, 카메라 프로필, 안정화 강도, 동기화 확인 및 일괄 처리.",
 	"In development: Alt-drag to offset curves and adjust convergence across a range.<context=\"release info\"/>": "개발 중: Alt 곡선 이동 및 구간 수렴 조정.",
@@ -101,5 +104,6 @@
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "GitHub에서 기존 태그를 확인하세요.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "빌드 중 커밋이 변경되었습니다. 다시 시도하세요.",
 	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "커밋, 빌드, 푸시 및 GitHub 초안 · <version/>",
-	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "커밋, 빌드, 푸시 및 GitHub 초안 (EXE + ZIP)"
+	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "커밋, 빌드, 푸시 및 GitHub 초안 (EXE + ZIP)",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다."
 }

@@ -1,4 +1,5 @@
 {
+	"Source version<context=\"website sourceVersion\"/>": "ソースのバージョン",
 	"English<context=\"website language\"/>": "日本語",
 	"Stereoscopic 3D (S3D) Plugin for EffectCraft<context=\"website title\"/>": "EffectCraft 用立体視 3D（S3D）プラグイン",
 	"Synchronize left and right video, automate stereo alignment and fine-tune depth with editable keyframes in EffectCraft.<context=\"website summary\"/>": "左右の動画を同期し、ステレオ映像を自動調整。EffectCraft のキーフレームで奥行きを細かく編集できます。",
@@ -37,5 +38,6 @@
 	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "左右共通の固定または動的クロップ",
 	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "サブピクセル照合で位置を調整し、対応点の編集と上下ずれの測定を行う",
 	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力",
-	"The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"website nativeHighlight\"/>": "Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。"
+	"The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"website nativeHighlight\"/>": "Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"website inspectionHighlight\"/>": "指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。"
 }

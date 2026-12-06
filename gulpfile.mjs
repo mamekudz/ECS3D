@@ -661,7 +661,7 @@ function _OpenWebsite(url) {
 }
 
 export async function websiteBuild() {
-    Build();
+    Build({preview:true});
 }
 
 export async function libraryPrepare() {
@@ -741,7 +741,7 @@ _LibraryTask(libraryOpen, "📂", 'Open release folder<context="µDisplayName"/>
 _LibraryTask(libraryFork, "⑂", 'Create official catalog fork on GitHub<context="µDisplayName"/>'.i18xRegister());
 
 export async function websitePreview() {
-    Build();
+    Build({preview:true});
     _OpenWebsite(pathToFileURL(path.join(DIST, "index.html")).href);
 }
 
@@ -770,15 +770,8 @@ export async function websiteSitemap() {
 }
 
 export async function websitePublish() {
-    Build();
-    if (_Git("branch", "--show-current") !== "main" || _Git("status", "--porcelain")) {
-        throw new Error("Run gitStatus, gitCommit and gitPush on main before publishing.");
-    }
     const repository = "mamekudz/ECS3D";
-    const remote = _Git("ls-remote", "https://github.com/" + repository + ".git", "refs/heads/main");
-    if (remote.split(/\s/)[0] !== _Git("rev-parse", "HEAD")) {
-        throw new Error("Synchronize main with GitHub before publishing.");
-    }
+    console.log("Redeploying GitHub main. Push local changes to deploy them automatically.");
     if (spawnSync("gh", ["auth", "status", "--hostname", "github.com"]).status !== 0) {
         _OpenWebsite("https://github.com/" + repository + "/actions/workflows/website.yml");
         console.log("GitHub Actions → Run workflow → main");

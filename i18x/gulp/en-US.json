@@ -1,4 +1,7 @@
 {
+	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.",
+	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Automatic alignment checks residual height offsets for each geometry model using separate control points.",
+	"The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>": "The website and README update download links after verifying SHA-256 checksums.",
 	"The README and website list highlights for the beta and development builds in eight languages. Both lists share the same i18x translations.<context=\"release info\"/>": "The README and website list highlights for the beta and development builds in eight languages. Both lists share the same i18x translations.",
 	"In development: shared crop optimization, camera profiles, adjustable stabilization, drift checks and batch processing.<context=\"release info\"/>": "In development: shared crop optimization, camera profiles, adjustable stabilization, drift checks and batch processing.",
 	"In development: Alt-drag to offset curves and adjust convergence across a range.<context=\"release info\"/>": "In development: Alt-drag to offset curves and adjust convergence across a range.",
@@ -101,5 +104,6 @@
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Review the existing release tag on GitHub.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "The commit changed during the build. Restart the release draft task.",
 	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "Commit, build, push and prepare GitHub release · <version/>",
-	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft."
+	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error."
 }

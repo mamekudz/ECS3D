@@ -1,4 +1,5 @@
 {
+    "sourceVersion": "Source version",
     "language": "English",
     "title": "Stereoscopic 3D (S3D) Plugin for EffectCraft",
     "summary": "Synchronize left and right video, automate stereo alignment and fine-tune depth with editable keyframes in EffectCraft.",
@@ -37,5 +38,6 @@
     "cropHighlight": "Fit both views to a common crop, fixed or animated",
     "qualityHighlight": "Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error",
     "batchHighlight": "Process multiple stereo pairs and export editable projects, MP4 videos and quality reports",
-    "nativeHighlight": "The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames."
+    "nativeHighlight": "The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.",
+    "inspectionHighlight": "Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error."
 }

@@ -1,4 +1,5 @@
 {
+	"Source version<context=\"website sourceVersion\"/>": "源码版本",
 	"English<context=\"website language\"/>": "简体中文",
 	"Stereoscopic 3D (S3D) Plugin for EffectCraft<context=\"website title\"/>": "适用于 EffectCraft 的立体 3D（S3D）插件",
 	"Synchronize left and right video, automate stereo alignment and fine-tune depth with editable keyframes in EffectCraft.<context=\"website summary\"/>": "同步左右视频，自动校正立体画面，并在 EffectCraft 中用关键帧精细调整景深位置。",
@@ -37,5 +38,6 @@
 	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "计算双眼共用的固定或动态裁剪区域",
 	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差",
 	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告",
-	"The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"website nativeHighlight\"/>": "Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。"
+	"The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"website nativeHighlight\"/>": "Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"website inspectionHighlight\"/>": "测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。"
 }

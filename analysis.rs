@@ -391,7 +391,10 @@ fn control_errors(points:&[(usize,Pair)],width:f64,key:&Key)->(f64,f64,f64) {
 // Twelve header bytes: magic, payload length and FNV-1a (little endian).
 // A newline separates the numeric header from the nine-byte point records.
 fn analyze(frame:&[Pixel],width:usize,height:usize,params:&[f64]) -> Vec<u8> {
-    let w=if params[0]>=0.5 {160} else {80};
+    // The inspection grid differs from both alignment grids. Measure the
+    // observed displacement directly, without solving another transform.
+    let inspect=params[1].round()==4096.;
+    let w=if inspect {144} else if params[0]>=0.5 {160} else {80};
     let h=2*((height as f64*w as f64/(2.*width as f64)).round() as usize).max(8);
     if h>254 {return b"unsupported aspect".to_vec();}
     let left=Grid::sample(frame,width,height,0,w,h);
@@ -399,6 +402,11 @@ fn analyze(frame:&[Pixel],width:usize,height:usize,params:&[f64]) -> Vec<u8> {
     let mask=params[1].round() as u32;
     let mut initial=[0.;13];
     initial[1..].copy_from_slice(&params[2..14]);
+    if inspect {
+        let mut points=left.matches(&right,3);
+        points.retain_mut(|p| refine_source(frame,width,height,w,h,p));
+        return packet(format!("{w},{h},0,0,0"),&initial,points,Vec::new());
+    }
     let mut coarse=0;
     let mut seed=None;
     if w==160 {
@@ -435,15 +443,19 @@ fn analyze(frame:&[Pixel],width:usize,height:usize,params:&[f64]) -> Vec<u8> {
             result.key=candidate;
         }
     }
-    let mut header=format!("{w},{h},{coarse},{},{}",result.generations,result.seed_error);
-    for value in &result.key[1..] { header.push_str(&format!(",{value}")); }
+    packet(format!("{w},{h},{coarse},{},{}",result.generations,result.seed_error),
+        &result.key,result.good,validation)
+}
+
+fn packet(mut header:String,key:&Key,good:Vec<Pair>,validation:Vec<(usize,Pair)>)->Vec<u8> {
+    for value in &key[1..] { header.push_str(&format!(",{value}")); }
     header.push('\n');
     let mut bytes=header.into_bytes();
     let mut append=|point:Pair,kind:u8| {
         bytes.push(kind);
         for value in point.grid {bytes.extend(value.to_le_bytes());}
     };
-    for point in result.good {append(point,0);}
+    for point in good {append(point,0);}
     for (_,point) in validation {append(point,1);}
     bytes
 }

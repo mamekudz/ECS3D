@@ -1,4 +1,7 @@
 {
+	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "L’aperçu local propose les fichiers EXE et ZIP disponibles. Un push sur main actualise GitHub Pages.",
+	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Le réglage automatique vérifie le décalage vertical résiduel de chaque modèle sur des points de contrôle distincts.",
+	"The website and README update download links after verifying SHA-256 checksums.<context=\"release info\"/>": "Le site et le README actualisent les liens après vérification SHA-256.",
 	"The README and website list highlights for the beta and development builds in eight languages. Both lists share the same i18x translations.<context=\"release info\"/>": "Le README et le site présentent les nouveautés de la bêta et de la version de développement en huit langues. Les deux listes utilisent les mêmes traductions i18x.",
 	"In development: shared crop optimization, camera profiles, adjustable stabilization, drift checks and batch processing.<context=\"release info\"/>": "En développement : cadrage commun, profils caméra, stabilisation réglable, contrôle de dérive et traitement par lots.",
 	"In development: Alt-drag to offset curves and adjust convergence across a range.<context=\"release info\"/>": "En développement : décaler les courbes avec Alt et régler la convergence par plage.",
@@ -101,5 +104,6 @@
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Vérifiez le tag existant sur GitHub.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "Le commit a changé pendant la compilation. Réessayez.",
 	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "Commit, compilation, push et brouillon GitHub · <version/>",
-	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Commit, compilation, push et brouillon GitHub (EXE + ZIP)"
+	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Commit, compilation, push et brouillon GitHub (EXE + ZIP)",
+	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé."
 }

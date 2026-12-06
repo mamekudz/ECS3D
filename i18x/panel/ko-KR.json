@@ -1,4 +1,6 @@
 {
+	"Check cancelled<context=\"ECS3D panel\"/>": "검사 취소됨",
+	"Automatically check after range analysis<context=\"ECS3D panel\"/>": "구간 분석 후 자동 검사",
 	"Protect manual keyframes when replacing<context=\"ECS3D panel\"/>": "교체 시 수동 키프레임 보호",
 	"Measure output vertical error at playhead<context=\"ECS3D panel\"/>": "재생 위치에서 출력 수직 오차 측정",
 	"Dynamic crop<context=\"ECS3D panel\"/>": "동적 자르기",
@@ -151,5 +153,9 @@
 	"Create synced copy from sources<context=\"ECS3D panel\"/>": "원본에서 동기화 사본 만들기",
 	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "크기, 픽셀 비율, 프레임률을 맞추세요",
 	"Check frame range<context=\"ECS3D panel\"/>": "범위를 확인하세요",
-	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "움직임이 불분명합니다. 다른 시점을 선택하세요."
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "움직임이 불분명합니다. 다른 시점을 선택하세요.",
+	"Check<context=\"ECS3D panel\"/>": "검사",
+	"Measure output across selected range<context=\"ECS3D panel\"/>": "선택 구간의 출력 측정",
+	"Input → output · independent matches<context=\"ECS3D panel\"/>": "입력 → 출력 · 독립 대응점",
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "수직 오차 P95가 가장 큰 프레임으로"
 }

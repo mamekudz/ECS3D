@@ -1,4 +1,6 @@
 {
+	"Check cancelled<context=\"ECS3D panel\"/>": "Vérification annulée",
+	"Automatically check after range analysis<context=\"ECS3D panel\"/>": "Vérifier après analyse de la plage",
 	"Protect manual keyframes when replacing<context=\"ECS3D panel\"/>": "Protéger les images clés manuelles lors du remplacement",
 	"Measure output vertical error at playhead<context=\"ECS3D panel\"/>": "Mesurer l’écart vertical de sortie à la tête de lecture",
 	"Dynamic crop<context=\"ECS3D panel\"/>": "Recadrage dynamique",
@@ -151,5 +153,9 @@
 	"Create synced copy from sources<context=\"ECS3D panel\"/>": "Créer une copie synchronisée des sources",
 	"Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": "Vérifier taille, pixels et cadence",
 	"Check frame range<context=\"ECS3D panel\"/>": "Vérifier la plage",
-	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Mouvement ambigu. Essayer un autre instant."
+	"Ambiguous motion. Try another moment.<context=\"ECS3D panel\"/>": "Mouvement ambigu. Essayer un autre instant.",
+	"Check<context=\"ECS3D panel\"/>": "Contrôle",
+	"Measure output across selected range<context=\"ECS3D panel\"/>": "Mesurer la sortie sur la plage sélectionnée",
+	"Input → output · independent matches<context=\"ECS3D panel\"/>": "Entrée → sortie · points indépendants",
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "Aller à l’erreur verticale P95 maximale"
 }
