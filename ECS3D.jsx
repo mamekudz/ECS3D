@@ -747,6 +747,18 @@ function WriteAlignment(data, scope, customStart, customEnd, selection, mode, st
         var guardCount = plan.add.length;
         if (mode === "offset") {
             var delta = keys[0][id];
+            if (start<=owner.inPoint+epsilon && end>=owner.outPoint-epsilon) {
+                // Translate the entire curve in place, including keys outside a trimmed layer.
+                plan.values=[];
+                for (var n=0;n<Math.max(1,prop.numKeys);n++) {
+                    var shiftedValue=(prop.numKeys ? prop.keyValue(n+1) : prop.value)+delta;
+                    if (data.bounds && (shiftedValue<data.bounds[0] || shiftedValue>data.bounds[1]))
+                        throw Error("Offset exceeds slider limits.");
+                    plan.values.push(shiftedValue);
+                }
+                plans.push(plan);
+                continue;
+            }
             var timesToShift = [start];
             for (var keyIndex=1;keyIndex<=prop.numKeys;keyIndex++) {
                 var keyTime=prop.keyTime(keyIndex);
@@ -783,6 +795,11 @@ function WriteAlignment(data, scope, customStart, customEnd, selection, mode, st
     }
     for (var p = 0; p < plans.length; p++) {
             var edit = plans[p];
+            if (edit.values) {
+                if (!edit.prop.numKeys) edit.prop.setValue(edit.values[0]);
+                else for (var k=0;k<edit.values.length;k++) edit.prop.setValueAtKey(k+1,edit.values[k]);
+                continue;
+            }
             for (var r = 0; r < edit.remove.length; r++) edit.prop.removeKey(edit.remove[r]);
             for (var a = 0; a < edit.add.length; a++) {
                 var pair = edit.add[a];
@@ -1754,6 +1771,7 @@ function ProjectAnalysis(layer, data) {
     // BEGIN generated i18x
     var locales=["en-US","de-DE","es-ES","fr-FR","ja-JP","ko-KR","ru-RU","zh-CN"];
     var catalog={
+        "Shift convergence curve in selected range<context=\"ECS3D panel\"/>": ["Shift convergence curve in selected range","Konvergenzkurve im gewählten Bereich verschieben","Desplazar la curva de convergencia en el intervalo seleccionado","Décaler la courbe de convergence sur la plage choisie","選択範囲の輻輳曲線を移動","선택 구간의 수렴 곡선 이동","Сдвинуть кривую конвергенции в выбранном диапазоне","平移所选范围内的会聚曲线"],
         "Auto setup…<context=\"ECS3D panel\"/>": ["Auto setup…","Automatisch bearbeiten …","Procesamiento automático…","Traitement automatique…","自動処理…","자동 처리…","Автообработка…","自动处理…"],
         "New composition from both full clips<context=\"ECS3D panel\"/>": ["New composition from both full clips","Neue Komposition aus beiden vollständigen Videos","Nueva composición con ambos vídeos completos","Nouvelle composition avec les deux vidéos entières","両方の全クリップから新規コンポジションを作成","두 전체 영상으로 새 컴포지션 생성","Новая композиция из двух полных видео","使用两个完整视频新建合成"],
         "Synchronize automatically<context=\"ECS3D panel\"/>": ["Synchronize automatically","Automatisch synchronisieren","Sincronizar automáticamente","Synchroniser automatiquement","自動同期","자동 동기화","Автосинхронизация","自动同步"],
@@ -1934,6 +1952,7 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Konvergenzkurve im gewählten Bereich verschieben": "Shift convergence curve in selected range<context=\"ECS3D panel\"/>",
         "Automatische Geometrie und Konvergenz": "Automatic geometry and convergence<context=\"ECS3D panel\"/>",
         "Entzerrung größer als 0 einstellen.": "Enter lens strength above zero.<context=\"ECS3D panel\"/>",
         "Beide Videos auswählen.": "Select both videos.<context=\"ECS3D panel\"/>",
@@ -2142,13 +2161,34 @@ function ProjectAnalysis(layer, data) {
     scope.selection = 0;
     var times = area.add("group");
     times.add("statictext", undefined, "Von");
-    var from = times.add("edittext", undefined, "0");
-    from.characters = 7;
+    var from = times.add("edittext", undefined, "");
+    from.characters = 9;
+    times.add("statictext", undefined, "s");
     times.add("statictext", undefined, "Bis (exkl.)");
-    var to = times.add("edittext", undefined, "5");
-    to.characters = 7;
-    times.enabled = false;
-    scope.onChange = function () { times.enabled = scope.selection.index === 1; };
+    var to = times.add("edittext", undefined, "");
+    to.characters = 9;
+    times.add("statictext", undefined, "s");
+    var customTimes=null, editingTimes=false;
+    function _DisplayRange(comp) {
+        var custom=scope.selection.index===1;
+        if (editingTimes && !custom) customTimes=[from.text,to.text];
+        if (custom!==editingTimes) {
+            from.enabled=to.enabled=custom;
+            if (custom && customTimes) {
+                from.text=customTimes[0];
+                to.text=customTimes[1];
+            }
+            editingTimes=custom;
+        }
+        if (custom) return;
+        var range=comp && comp.layers ? _SelectedRange(comp) : null;
+        var start=range ? String(Number(range[0].toFixed(6))) : "";
+        var end=range ? String(Number(range[1].toFixed(6))) : "";
+        if (from.text!==start) from.text=start;
+        if (to.text!==end) to.text=end;
+    }
+    from.enabled=to.enabled=false;
+    scope.onChange=function(){_DisplayRange(app.project && app.project.activeItem);};
     var setupRow = panel.add("group");
     var fastPreview=setupRow.add("button",undefined,"Adaptive Vorschau");
     fastPreview.onClick=_Run(function () {
@@ -2344,6 +2384,7 @@ function ProjectAnalysis(layer, data) {
         followTask = null;
         try {
             var comp=app.project && app.project.activeItem;
+            _DisplayRange(comp);
             if (!comp || !comp.layers) lastActiveComp=null;
             else if (!job) {
                 // Reopening the same file reuses numeric IDs but replaces the comp object.
@@ -2770,7 +2811,7 @@ function ProjectAnalysis(layer, data) {
         if (p && (p.cancelled || p.lowConfidenceStop)) throw Error(trackCamera.text+" · "+done+" / "+total);
         if (state.running) {
             return {percent:Math.min(99,Math.floor(100*done/Math.max(1,total))),
-                label:trackCamera.text+" · "+done+" / "+total};
+                label:trackCamera.text, count:done+" / "+total};
         }
         job.tracking=null;
         for (var i=0;i<state.tracker.points.length;i++){
@@ -3015,7 +3056,7 @@ function ProjectAnalysis(layer, data) {
     var pointRow=diagnostics.add("group");
     var pointIndex=_Input(pointRow,"Paar",1);
     var loadPoint=pointRow.add("button",undefined,"Paar anzeigen");
-    var overlayPoint=pointRow.add("button",undefined,"Im Bild bearbeiten");
+    loadPoint.helpTip=_Translate("Im Bild bearbeiten");
     var coordinates=diagnostics.add("group");
     var coordinatesFields=["L x","L y","R x","R y"].map(function(label){return _Input(coordinates,label,0);});
     var pairActions=diagnostics.add("group");
@@ -3170,17 +3211,20 @@ function ProjectAnalysis(layer, data) {
             var error=Math.abs(VerticalError(p,graph.key,graph.w));
             var intensity=Clamp(error/3,0,1);
             if (p.manual) _Rectangle(g,x-7,y-7,14,14,[0,0.8,1,1]);
-            if (i+1===Number(pointIndex.text)) {
-                var rx=(p.x+0.5)*w,ry=(p.y*graph.w/graph.h+0.5)*h;
-                g.newPath();
-                g.moveTo(x,y);
-                g.lineTo(rx,ry);
-                g.strokePath(g.newPen(g.PenType.SOLID_COLOR,[0,0.9,1,1],1));
-                _Rectangle(g,rx-3,ry-3,6,6,[0,0.9,1,1]);
-                _Rectangle(g,x-6,y-6,12,12,[1,1,1,1]);
-            }
             _Rectangle(g,x-4,y-4,8,8,[intensity,1-intensity,0.1,1]);
         }
+        var selected=points[Number(pointIndex.text)-1];
+        if (!selected) return;
+        var lx=(selected.leftX+0.5)*w,ly=(selected.target*graph.w/graph.h+0.5)*h;
+        var rx=(selected.x+0.5)*w,ry=(selected.y*graph.w/graph.h+0.5)*h;
+        g.newPath();
+        g.moveTo(lx,ly);
+        g.lineTo(rx,ry);
+        g.strokePath(g.newPen(g.PenType.SOLID_COLOR,[1,1,1,1],2));
+        _Rectangle(g,lx-8,ly-8,16,16,[1,1,1,1]);
+        _Rectangle(g,lx-6,ly-6,12,12,[1,0.15,0.15,1]);
+        _Rectangle(g,rx-6,ry-6,12,12,[0,0,0,1]);
+        _Rectangle(g,rx-4,ry-4,8,8,[0,1,1,1]);
     };
     map.addEventListener("mousedown",function(event) {
         if (!graph) return;
@@ -3197,7 +3241,7 @@ function ProjectAnalysis(layer, data) {
             if (dx*dx+dy*dy<best) {best=dx*dx+dy*dy;index=i;}
         }
         pointIndex.text=String(index+1);
-        loadPoint.onClick();
+        pointIndex.onChange();
     });
     map.addEventListener("mouseup",function(event) {
         if (!corner || !excludeArea.value) return;
@@ -3239,7 +3283,11 @@ function ProjectAnalysis(layer, data) {
         _RefreshGraph();
         return "Koordinaten in Pixeln der Originalaugen.";
     }
-    loadPoint.onClick=pointIndex.onChange=_Run(_ShowPoint);
+    pointIndex.onChange=_Run(_ShowPoint);
+    loadPoint.onClick=_Run(function(){
+        _ShowPoint();
+        return _EyePoints(true);
+    });
     worstPair.onClick=_Run(function(){
         var g=_Measurement(),points=_ReferencePoints(g),worst=-1;
         for (var i=0;i<points.length;i++) {
@@ -3284,7 +3332,6 @@ function ProjectAnalysis(layer, data) {
         return write ? name+" auf Left und Right verschieben, dann Bildpunkte übernehmen." :
             "Koordinaten prüfen und Paar übernehmen.";
     }
-    overlayPoint.onClick=_Run(function () { return _EyePoints(true); });
     readOverlay.onClick=_Run(function () { return _EyePoints(false); });
     function _EditPair(action,bounds) {
         var g=_Measurement(), index=Number(pointIndex.text)-1;
@@ -3465,6 +3512,12 @@ function ProjectAnalysis(layer, data) {
     function _Bind(_index) {
         var slider = sliders[_index], field = fields[_index];
         var drag=null;
+        var pressedAlt=false,pressedCtrl=false;
+        slider.addEventListener("mousedown",function(event){
+            var keys=ScriptUI.environment.keyboardState;
+            pressedAlt=event.altKey || keys.altKey;
+            pressedCtrl=event.ctrlKey || keys.ctrlKey;
+        });
         lastPositions[_index] = 0;
         function _UpdateSlider() {
             var active = app.project.activeItem;
@@ -3473,11 +3526,14 @@ function ProjectAnalysis(layer, data) {
                 read.onClick();
                 slider.value = offset;
             }
-            if (!drag) drag={range:ScriptUI.environment.keyboardState.altKey,
+            var keys=ScriptUI.environment.keyboardState;
+            if (!drag) drag={range:pressedAlt || keys.altKey || (_index===5 && shiftConvergence.value),
+                fine:pressedCtrl || keys.ctrlKey,
                 start:_Number(field.text),comp:active.id,time:active.time};
             var position = (slider.value-sliderCenter)/sliderCenter;
             var previous = lastPositions[_index];
-            var fine = fineControl.value || ScriptUI.environment.keyboardState.ctrlKey;
+            var fine = fineControl.value || drag.fine || keys.ctrlKey;
+            if (position===previous) return status.text;
             var value = _SliderValue(_index,position);
             if (fine) {
                 // Use a constant fine step even near the steep ends of the slider.
@@ -3503,6 +3559,7 @@ function ProjectAnalysis(layer, data) {
             var message = _UpdateSlider();
             var finished=drag;
             drag=null;
+            pressedAlt=pressedCtrl=false;
             if (finished.range) {
                 try {
                     var active=app.project.activeItem;
@@ -3520,6 +3577,12 @@ function ProjectAnalysis(layer, data) {
         });
         field.onChange = _Run(function () {
             var value = _Number(field.text);
+            if (_index===5 && shiftConvergence.value) {
+                var target=AlignmentTarget();
+                var current=target.property(6).valueAtTime(target.comp.time,true);
+                try { return _RangeEdit(6,value-current); }
+                finally { read.onClick(); }
+            }
             centers[_index] = value;
             lastPositions[_index] = 0;
             fineDrag[_index] = false;
@@ -3528,6 +3591,7 @@ function ProjectAnalysis(layer, data) {
             return _ApplyControl();
         });
     }
+    var shiftConvergence=depthTab.add("checkbox",undefined,"Konvergenzkurve im gewählten Bereich verschieben");
     for (var i = 0; i < names.length; i++) {
         var row = (i === 5 ? depthTab : i < 5 ? geometry : color).add("group");
         var check = row.add("checkbox", undefined, names[i]);
@@ -3798,8 +3862,10 @@ function ProjectAnalysis(layer, data) {
         var win = new Window("palette", "ECS3D");
         win.orientation = "column";
         win.alignChildren = "fill";
-        var label = win.add("statictext", undefined, "0 %", {multiline:true});
+        var label = win.add("statictext", undefined, "", {multiline:true});
         label.preferredSize = [400, 48];
+        var counter = win.add("statictext", undefined, "0 %");
+        counter.characters = 32;
         var meter = win.add("progressbar", undefined, 0, 100);
         var stop = win.add("button", undefined, cancel.text);
         stop.onClick = function () { if (job) cancel.onClick(); };
@@ -3810,7 +3876,7 @@ function ProjectAnalysis(layer, data) {
             }
             return true;
         };
-        progressWindow = {win:win, label:label, meter:meter};
+        progressWindow = {win:win, label:label, counter:counter, meter:meter};
         win.show();
     }
     function _Busy(active) {
@@ -4004,7 +4070,7 @@ function ProjectAnalysis(layer, data) {
                 if (options.steady) {
                     chooseCameraPoints();
                     job.tracking=startTracking();
-                    return {percent:0,label:trackCamera.text+" · 0 / "+job.tracking.frames};
+                    return {percent:0,label:trackCamera.text,count:"0 / "+job.tracking.frames};
                 }
             }
             if (options.steady) {
@@ -4062,10 +4128,12 @@ function ProjectAnalysis(layer, data) {
                 return;
             }
             bar.value = state.percent;
-            status.text = state.percent+" % · "+state.label;
+            var counter = state.percent+" %"+(state.count ? " · "+state.count : "");
+            status.text = counter+" · "+state.label;
             if (progressWindow) {
                 progressWindow.meter.value = state.percent;
-                progressWindow.label.text = status.text;
+                progressWindow.label.text = state.label;
+                progressWindow.counter.text = counter;
             }
             _Schedule();
         } catch (error) { _Finish(String(error),false); }
@@ -4121,6 +4189,7 @@ function ProjectAnalysis(layer, data) {
         } catch (error) { status.text = _Translate(String(error.message || error)); }
     };
     function _ReadControls(reuseMeasurementList) {
+        _DisplayRange(app.project && app.project.activeItem);
         var effect = AlignmentTarget();
         var pairComp=effect.layer.containingComp;
         if (syncOwner!==pairComp.id && effect.layer.name==="Right") {

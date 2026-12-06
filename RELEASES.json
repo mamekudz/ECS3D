@@ -2,6 +2,18 @@
     {
         "main": 0,
         "minor": 6,
+        "revision": 1,
+        "date": "2026-12-06 16:33",
+        "beta": true,
+        "info": [
+            "Enable “Shift convergence curve in selected range” to adjust the whole curve. Select Entire analysis to preserve all key times and keep static values constant.<context=\"release info\"/>",
+            "Time fields show the selected interval in seconds. Tracking displays the complete frame count on a separate line.<context=\"release info\"/>",
+            "Show pair opens both point controls in the stereo composition and highlights the pair on the map.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
+        "minor": 6,
         "revision": 0,
         "date": "2026-12-06 14:10",
         "beta": true,

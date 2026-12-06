@@ -513,7 +513,11 @@ Korrektur: package.json ist die einzige Website-Version. website/release.json un
 libraryPublish erkennt vorhandene öffentliche Tags. Bei Website-, Dokumentations- und Verwaltungsänderungen prüft der Task die Website und pusht main. Ohne neuen Commit startet er Pages erneut. Änderungen an Plugin-Dateien gegenüber dem veröffentlichten Tag erfordern eine neue Version. Szenarien mit simuliertem GitHub und lokalem Git-Vergleich geprüft.
 Der frühere Pages-Bot hat bf66c04 mit bereits übernommenem README und veralteter website/release.json erzeugt. libraryPublish integriert diesen Sonderfall automatisch nach Inhaltsvergleich. Merge und Push mit den tatsächlichen Git-Ständen in isolierten lokalen Repositories erfolgreich getestet.
 
-## 0.6.0 Beta – Local Match
+## 0.6.1 Beta – Bedienung und Fehlerkorrekturen
+
+Die Zeitfelder zeigen den ausgewählten Bereich in Sekunden mit exklusivem Ende. Für globale Konvergenz den Bereich „Gesamte Analyse“ wählen und „Konvergenzkurve im gewählten Bereich verschieben“ aktivieren. Bestehende Keys werden direkt geändert, konstante Werte bleiben statisch. Teilbereiche können zusätzliche Randpunkte benötigen. „Paar anzeigen“ öffnet die Punktregler beider Augen. Der Tracking-Zähler steht in einer eigenen Zeile. README-Highlights werden aus RELEASES.json und den Gulp-Übersetzungen erzeugt.
+
+## 0.6.0 Beta - Local Match
 Referenzzugriff bilinear in vormultipliziertem RGBA, begrenzt auf das Referenzauge. Die bisherige Ganzzahlrundung nach der Subpixelsuche entfällt. Regressionstest für Alpha und SBS-Grenze. Rust-Tests, WASM/DLL-Vergleich, GPU-Test und Paketbau bestanden.
 Kontrollversuch gegen WASM 0.5: SANY0012 und CHD/left bei 0, 5, 10 s auf 320×180, zweites Auge durch lineare Verschiebung um 3,25/3,5/3,75 px erzeugt. Detailtransfer 100 %, übrige Standardwerte. Mittlere absolute RGB-Abweichung zum unveränderten Ziel ohne 10 px Rand: SANY 0,009998 auf 0,003365, CHD 0,002004 auf 0,000805. Synthetische Textur 0,001606 auf 0,001321. Die lineare Erzeugung begünstigt bilineare Abtastung. Offen: echte Verdeckungen, Reflexionen, Flimmern bei Bewegung und Laufzeit im Vollbild vergleichen. Handbücher Stand 0.5. Release 0.6 lokal vorbereitet.
 

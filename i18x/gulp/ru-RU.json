@@ -1,4 +1,7 @@
 {
+	"Enable “Shift convergence curve in selected range” to adjust the whole curve. Select Entire analysis to preserve all key times and keep static values constant.<context=\"release info\"/>": "Включите сдвиг кривой конвергенции. Для всего анализа сохраняется время ключей, а постоянные значения остаются без ключей.",
+	"Time fields show the selected interval in seconds. Tracking displays the complete frame count on a separate line.<context=\"release info\"/>": "Границы показаны в секундах. Счётчик кадров отслеживания вынесен в отдельную строку.",
+	"Show pair opens both point controls in the stereo composition and highlights the pair on the map.<context=\"release info\"/>": "Показ пары открывает обе точки в стереокомпозиции и выделяет их на карте.",
 	"Stabilization runs in the background with frame counts and cancellation. Auto setup creates a separate stereo preview and opens it for review. Compact view keeps the main controls visible.<context=\"release info\"/>": "Фоновая стабилизация показывает число кадров и поддерживает отмену. Мастер создаёт и открывает отдельную стереокомпозицию. В компактном режиме видны основные элементы управления.",
 	"A separate window shows progress and lets you cancel. Analysis follows Videos. Missing linked preview controls are restored from the stereo layer so measurement points remain accessible.<context=\"release info\"/>": "В отдельном окне можно следить за ходом работы и отменить её. Вкладка анализа следует за видео. Недостающие связанные регуляторы восстанавливаются из стереослоя для отображения точек.",
 	"Local Match tests whether two depths explain mixed colors at boundaries. Direct3D reuses buffers. The manuals explain the protection controls.<context=\"release info\"/>": "На границах проверяется смесь цветов двух планов. Direct3D повторно использует буферы. В руководства добавлено описание защиты.",
@@ -77,7 +80,6 @@
 	"Install from isolated test catalog<context=\"µDisplayName\"/>": "Установить из изолированного каталога",
 	"Run official local validation<context=\"µDisplayName\"/>": "Запустить официальную локальную проверку",
 	"Prepare catalog submission<context=\"µDisplayName\"/>": "Подготовить заявку в каталог",
-
 	"Verify published release downloads<context=\"µDisplayName\"/>": "Проверить опубликованные файлы",
 	"Open release folder<context=\"µDisplayName\"/>": "Открыть папку выпуска",
 	"Create official catalog fork on GitHub<context=\"µDisplayName\"/>": "Создать форк каталога на GitHub",
@@ -111,7 +113,6 @@
 	"Switch to main before preparing the release.<context=\"draft\"/>": "Перейдите на main.",
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Проверьте существующий тег на GitHub.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "Коммит изменился во время сборки. Повторите попытку.",
-
 	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Коммит, сборка, отправка и черновик GitHub (EXE + ZIP)",
 	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем."
 }

@@ -24,10 +24,22 @@ const features = [
 const releasesUrl = REPO+"/releases";
 const directDownloads = process.env.ECS3D_RELEASE_UNAVAILABLE !== "1";
 
+function releaseHighlights(locale,heading) {
+    const release = read("RELEASES.json").find(r =>
+        [r.main,r.minor,r.revision].join(".")+(r.beta?"-beta":"") === VERSION);
+    assert(release?.info?.length,"Missing release highlights for "+VERSION);
+    const messages = read("i18x/gulp/"+locale+".json");
+    const bullets = release.info.map(key =>
+        "- "+(messages[key] || key.replace(/<context=.*$/, "")));
+    return [heading+" ["+"ECS3D v"+VERSION+"]("+REPO+"/releases/tag/v"+VERSION+")",
+        "",...bullets].join("\n");
+}
+
 function readmeHighlights(locale,t) {
     const list = keys => keys.map(key=>"- "+t[key]).join("\n");
     return [
         "<!-- highlights "+locale+" -->",
+        ...(locale==="en-US" ? [] : [releaseHighlights(locale,"### "+t.highlights+" ·")]),
         "### "+t.quickStart,
         t.quickPair,
         t.quickReview,
@@ -66,7 +78,9 @@ export function UpdateTranslations() {
     const file = path.join(ROOT,"README.md");
     const original = fs.readFileSync(file,"utf8");
     const newline = original.includes("\r\n") ? "\r\n" : "\n";
-    let markdown = original.replace(/^\*\*ECS3D [^*]+\*\*/m,"**ECS3D "+VERSION+"**");
+    const header = releaseHighlights("en-US","## Release highlights ·");
+    let markdown = original.replace(/<!-- current release -->[\s\S]*?<!-- end current release -->/,
+        () => ("<!-- current release -->\n\n"+header+"\n\n<!-- end current release -->").replaceAll("\n",newline));
     for (const locale of LOCALES) {
         const t = _Catalog(locale,true);
         if (![t.highlights,...features.map(k=>t[k])].every(Boolean)) continue;
@@ -256,7 +270,7 @@ function previewPackages() {
 export function Build({preview=false}={}) {
     const translations = {};
     const markdown = fs.readFileSync(path.join(ROOT,"README.md"),"utf8").replaceAll("\r\n","\n");
-    assert(markdown.includes("**ECS3D "+VERSION+"**"),"Refresh the README with websiteTranslations");
+    assert(markdown.includes(releaseHighlights("en-US","## Release highlights ·")),"Refresh the README with websiteTranslations");
     for (const locale of LOCALES) {
         translations[locale] = _Catalog(locale,false);
         assert(markdown.includes(readmeHighlights(locale,translations[locale])),locale+" README needs websiteTranslations");
