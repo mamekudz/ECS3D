@@ -1,4 +1,6 @@
 {
+	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "Одна задача µGulp собирает, проверяет и публикует EXE и ZIP на GitHub.",
+	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "Сохранить, собрать, отправить и опубликовать на GitHub · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "Улучшено временное сглаживание геометрии, обновлены руководства и объединена сборка GitHub Pages.",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "Локальный просмотр предлагает доступные EXE и ZIP. Отправка main обновляет GitHub Pages.",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Остаточное смещение по высоте для каждой модели проверяется по отдельным контрольным точкам.",
@@ -70,7 +72,7 @@
 	"Install from isolated test catalog<context=\"µDisplayName\"/>": "Установить из изолированного каталога",
 	"Run official local validation<context=\"µDisplayName\"/>": "Запустить официальную локальную проверку",
 	"Prepare catalog submission<context=\"µDisplayName\"/>": "Подготовить заявку в каталог",
-	"Create GitHub release draft<context=\"µDisplayName\"/>": "Создать черновик выпуска GitHub",
+
 	"Verify published release downloads<context=\"µDisplayName\"/>": "Проверить опубликованные файлы",
 	"Open release folder<context=\"µDisplayName\"/>": "Открыть папку выпуска",
 	"Create official catalog fork on GitHub<context=\"µDisplayName\"/>": "Создать форк каталога на GitHub",
@@ -104,7 +106,7 @@
 	"Switch to main before preparing the release.<context=\"draft\"/>": "Перейдите на main.",
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Проверьте существующий тег на GitHub.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "Коммит изменился во время сборки. Повторите попытку.",
-	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "Коммит, сборка, отправка и черновик GitHub · <version/>",
+
 	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Коммит, сборка, отправка и черновик GitHub (EXE + ZIP)",
 	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем."
 }

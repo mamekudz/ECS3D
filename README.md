@@ -6,9 +6,9 @@
 
 # ECS3D - Stereoscopic 3D (S3D) Plugin for EffectCraft
 
-**Source version: 0.5.0-beta** · [Published releases](https://github.com/mamekudz/ECS3D/releases)
+**ECS3D 0.5.0-beta**
 
-**[Download ECS3D 0.2.0 Beta for Windows (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download Download --> **[Download · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -24,25 +24,20 @@ S3D means stereoscopic video. ECS3D aligns left and right camera views for depth
 
 ### Highlights
 
-**Included in 0.2.0-beta**
-
 - Automatically correct vertical offset, rotation, scale and perspective
 - Synchronize two recordings by motion or frame number
+- Compare audio and motion, check for drift and estimate left/right eye order
 - Adjust convergence and fine-tune alignment with interpolated keyframes
 - Match color, brightness and contrast between cameras
-- Create side-by-side, top/bottom, row or column interleaved and anaglyph views
-- Use the panel and manuals in eight languages. The code is MIT licensed.
-
-**Additional features in the development build 0.5.0-beta**
-
-- Compare audio and motion, check for drift and estimate left/right eye order
 - Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1
 - Stabilize both eyes with a shared translation, rotation and scale
 - Fit both views to a common crop, fixed or animated
 - Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error
+- Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.
+- Create side-by-side, top/bottom, row or column interleaved and anaglyph views
 - Process multiple stereo pairs and export editable projects, MP4 videos and quality reports
 - The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
-- Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.
+- Use the panel and manuals in eight languages. The code is MIT licensed.
 
 <!-- end highlights en-US -->
 
@@ -121,7 +116,7 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 [Website](https://mamekudz.github.io/ECS3D/) · [Install](https://mamekudz.github.io/ECS3D/#install) · [Word](docs/manual/en-US.docx)
 
-**[Download · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download Download --> **[Download · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### Installation and updates
 
@@ -214,25 +209,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Auf einen Blick
 
-**Enthalten in 0.2.0-beta**
-
 - Höhenversatz, Drehung, Maßstab und Perspektive automatisch korrigieren
 - Zwei Aufnahmen anhand von Bewegung oder Bildnummer synchronisieren
+- Ton und Bewegung vergleichen, Zeitdrift prüfen und Augenfolge abschätzen
 - Konvergenz und Justage mit interpolierten Keyframes nachbearbeiten
 - Farbe, Helligkeit und Kontrast beider Kameras angleichen
-- Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
-- Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
-
-**Zusätzlich in der Entwicklungsversion 0.5.0-beta**
-
-- Ton und Bewegung vergleichen, Zeitdrift prüfen und Augenfolge abschätzen
 - Weitwinkel je Auge entzerren und Kameraprofile für Breitbild bis 2,39:1 speichern
 - Beide Augen mit identischer Verschiebung, Drehung und Skalierung stabilisieren
 - Gemeinsamen Bildausschnitt fest oder dynamisch berechnen
 - Justage mit Subpixelmessungen verfeinern, Messpunktpaare bearbeiten und verbleibende Höhenfehler messen
+- Höhenfehler vor und nach der Korrektur im gewählten Bereich messen und zum geprüften Bild mit dem höchsten 95. Perzentil springen.
+- Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
 - Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen
 - Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
-- Höhenfehler vor und nach der Korrektur im gewählten Bereich messen und zum geprüften Bild mit dem höchsten 95. Perzentil springen.
+- Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
 
 <!-- end highlights de-DE -->
 
@@ -242,7 +232,7 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 [Website](https://mamekudz.github.io/ECS3D/de/) · [Installation](https://mamekudz.github.io/ECS3D/de/#install) · [Word](docs/manual/de-DE.docx)
 
-**[Herunterladen · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download Herunterladen --> **[Herunterladen · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### Installation und Aktualisierung
 
@@ -340,25 +330,20 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 ### Funciones destacadas
 
-**Disponible en 0.2.0-beta**
-
 - Corrección automática de altura, rotación, escala y perspectiva
 - Sincronización por movimiento o número de fotograma
+- Comparar audio y movimiento, detectar deriva y estimar el orden de las vistas
 - Ajuste de convergencia y alineación con fotogramas clave interpolados
 - Igualación de color, brillo y contraste entre cámaras
-- Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
-- Panel y manuales en ocho idiomas. Código con licencia MIT.
-
-**Novedades de la versión de desarrollo 0.5.0-beta**
-
-- Comparar audio y movimiento, detectar deriva y estimar el orden de las vistas
 - Corregir la distorsión por ojo y guardar perfiles para formatos de hasta 2,39:1
 - Estabilizar ambas vistas con el mismo desplazamiento, rotación y escala
 - Calcular un recorte común fijo o dinámico
 - Afinar la alineación con precisión subpíxel, editar correspondencias y medir el error vertical residual
+- Mide el error vertical antes y después de la corrección y salta al fotograma analizado con el mayor percentil 95.
+- Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
 - Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes
 - El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
-- Mide el error vertical antes y después de la corrección y salta al fotograma analizado con el mayor percentil 95.
+- Panel y manuales en ocho idiomas. Código con licencia MIT.
 
 <!-- end highlights es-ES -->
 
@@ -368,7 +353,7 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 [Sitio web](https://mamekudz.github.io/ECS3D/es/) · [Instalación](https://mamekudz.github.io/ECS3D/es/#install) · [Word](docs/manual/es-ES.docx)
 
-**[Descargar · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download Descargar --> **[Descargar · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### Instalación y actualización
 
@@ -457,25 +442,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Points forts
 
-**Disponible dans 0.2.0-beta**
-
 - Correction automatique du décalage vertical, de la rotation, de l’échelle et de la perspective
 - Synchronisation par mouvement ou numéro d’image
+- Comparer son et mouvement, vérifier la dérive et estimer l’ordre des vues
 - Réglage de la convergence et de l’alignement par images clés interpolées
 - Harmonisation des couleurs, de la luminosité et du contraste
-- Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
-- Panneau et manuels en huit langues. Code sous licence MIT.
-
-**Nouveautés de la version de développement 0.5.0-beta**
-
-- Comparer son et mouvement, vérifier la dérive et estimer l’ordre des vues
 - Corriger le grand-angle par vue et enregistrer des profils jusqu’au format 2,39:1
 - Stabiliser les deux vues avec les mêmes déplacements, rotation et échelle
 - Calculer un cadrage commun fixe ou animé
 - Affiner l’alignement au sous-pixel, modifier les correspondances et mesurer l’écart vertical résiduel
+- Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé.
+- Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
 - Traiter plusieurs paires par lots et produire des projets modifiables, des vidéos MP4 et des rapports
 - Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
-- Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé.
+- Panneau et manuels en huit langues. Code sous licence MIT.
 
 <!-- end highlights fr-FR -->
 
@@ -485,7 +465,7 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 [Site web](https://mamekudz.github.io/ECS3D/fr/) · [Installation](https://mamekudz.github.io/ECS3D/fr/#install) · [Word](docs/manual/fr-FR.docx)
 
-**[Télécharger · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download Télécharger --> **[Télécharger · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### Installation et mise à jour
 
@@ -574,25 +554,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 主な機能
 
-**収録バージョン 0.2.0-beta**
-
 - 上下ずれ、回転、倍率、遠近を自動補正
 - 動きやフレーム番号で左右の映像を同期
+- 音声と動きを比較し、同期ずれと左右の順序を確認
 - キーフレーム補間で輻輳と位置合わせを微調整
 - 左右の色、明るさ、コントラストを統一
-- 左右、上下、行・列交互、アナグリフ表示
-- パネルとマニュアルは8言語対応。コードはMITライセンス。
-
-**開発版の追加機能 0.5.0-beta**
-
-- 音声と動きを比較し、同期ずれと左右の順序を確認
 - 左右別の広角補正とカメラ設定の保存、最大2.39:1のワイド出力
 - 共通の移動、回転、拡大率で左右を安定化
 - 左右共通の固定または動的クロップ
 - サブピクセル照合で位置を調整し、対応点の編集と上下ずれの測定を行う
+- 指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。
+- 左右、上下、行・列交互、アナグリフ表示
 - 複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力
 - Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
-- 指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。
+- パネルとマニュアルは8言語対応。コードはMITライセンス。
 
 <!-- end highlights ja-JP -->
 
@@ -602,7 +577,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [ウェブサイト](https://mamekudz.github.io/ECS3D/ja/) · [インストール](https://mamekudz.github.io/ECS3D/ja/#install) · [Word](docs/manual/ja-JP.docx)
 
-**[ダウンロード · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download ダウンロード --> **[ダウンロード · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### インストールと更新
 
@@ -691,25 +666,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 주요 기능
 
-**지원 버전 0.2.0-beta**
-
 - 수직 오차, 회전, 배율, 원근 자동 보정
 - 움직임 또는 프레임 번호로 두 영상 동기화
+- 음성과 움직임 비교, 동기화 오차 확인 및 좌우 순서 추정
 - 키프레임 보간으로 수렴과 정렬 미세 조정
 - 두 카메라의 색상, 밝기, 대비 일치
-- 좌우, 상하, 행·열 교차 및 애너글리프 출력
-- 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
-
-**개발 버전의 추가 기능 0.5.0-beta**
-
-- 음성과 움직임 비교, 동기화 오차 확인 및 좌우 순서 추정
 - 눈별 광각 보정, 카메라 프로필 저장 및 최대 2.39:1 와이드 출력
 - 동일한 이동, 회전, 배율로 양쪽 영상 안정화
 - 양쪽에 공통으로 적용할 고정 또는 동적 자르기
 - 서브픽셀 정합, 대응점 편집 및 잔여 수직 오차 측정
+- 선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다.
+- 좌우, 상하, 행·열 교차 및 애너글리프 출력
 - 여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성
 - Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
-- 선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다.
+- 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
 
 <!-- end highlights ko-KR -->
 
@@ -719,7 +689,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [웹사이트](https://mamekudz.github.io/ECS3D/ko/) · [설치](https://mamekudz.github.io/ECS3D/ko/#install) · [Word](docs/manual/ko-KR.docx)
 
-**[다운로드 · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download 다운로드 --> **[다운로드 · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### 설치 및 업데이트
 
@@ -808,25 +778,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Основные возможности
 
-**Доступно в 0.2.0-beta**
-
 - Автокоррекция смещения по высоте, поворота, масштаба и перспективы
 - Синхронизация по движению или номеру кадра
+- Сравнение звука и движения, проверка дрейфа и оценка порядка ракурсов
 - Настройка сведения и выравнивания с интерполяцией ключевых кадров
 - Согласование цвета, яркости и контраста двух камер
-- Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
-- Панель и руководства на восьми языках. Код под лицензией MIT.
-
-**Дополнительно в версии для разработчиков 0.5.0-beta**
-
-- Сравнение звука и движения, проверка дрейфа и оценка порядка ракурсов
 - Раздельная коррекция широкоугольных объективов и профили камер для форматов до 2,39:1
 - Общая стабилизация с одинаковым сдвигом, поворотом и масштабом
 - Общее фиксированное или динамическое кадрирование
 - Уточнение совмещения с субпиксельной точностью, правка пар точек и измерение остаточного вертикального смещения
+- Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем.
+- Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
 - Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов
 - Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
-- Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем.
+- Панель и руководства на восьми языках. Код под лицензией MIT.
 
 <!-- end highlights ru-RU -->
 
@@ -836,7 +801,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [Сайт](https://mamekudz.github.io/ECS3D/ru/) · [Установка](https://mamekudz.github.io/ECS3D/ru/#install) · [Word](docs/manual/ru-RU.docx)
 
-**[Скачать · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download Скачать --> **[Скачать · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### Установка и обновление
 
@@ -925,25 +890,20 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 主要功能
 
-**已发布版本 0.2.0-beta**
-
 - 自动校正垂直偏移、旋转、缩放和透视
 - 根据运动或帧号同步两段视频
+- 对比声音和运动，检查同步漂移并估计左右眼顺序
 - 通过关键帧插值微调会聚和对齐
 - 匹配两台相机的颜色、亮度和对比度
-- 支持左右、上下、行交错、列交错和红青立体
-- 面板和手册支持八种语言，代码采用 MIT 许可证。
-
-**开发版新增功能 0.5.0-beta**
-
-- 对比声音和运动，检查同步漂移并估计左右眼顺序
 - 分别校正双眼广角畸变，保存相机配置，支持最高 2.39:1 宽银幕
 - 对双眼应用相同的平移、旋转和缩放以稳定画面
 - 计算双眼共用的固定或动态裁剪区域
 - 通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差
+- 测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。
+- 支持左右、上下、行交错、列交错和红青立体
 - 批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告
 - Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
-- 测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。
+- 面板和手册支持八种语言，代码采用 MIT 许可证。
 
 <!-- end highlights zh-CN -->
 
@@ -953,7 +913,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [网站](https://mamekudz.github.io/ECS3D/zh/) · [安装](https://mamekudz.github.io/ECS3D/zh/#install) · [Word](docs/manual/zh-CN.docx)
 
-**[下载 · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
+<!-- download 下载 --> **[下载 · GitHub Releases](https://github.com/mamekudz/ECS3D/releases)**
 
 ### 安装与更新
 

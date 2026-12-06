@@ -365,7 +365,7 @@ export function ForkCatalog() {
     run("gh",["repo","fork",upstream,"--clone=false","--remote=false"],{stdio:"inherit"});
 }
 
-export function CheckDraft(messages) {
+export function CheckRelease(messages) {
     const git = (...args)=>run("git",args);
     if (git("branch","--show-current")!=="main") throw new Error(messages.branch);
     const releases = JSON.parse(run("gh",["api","--hostname","github.com","--paginate","--slurp",
@@ -378,8 +378,8 @@ export function CheckDraft(messages) {
     return {remote,draft:matching[0]};
 }
 
-export function DraftRelease(commit,messages) {
-    const {remote,draft}=CheckDraft(messages);
+export function PublishRelease(commit,messages) {
+    const {remote,draft}=CheckRelease(messages);
     if (remote!==commit) throw new Error(messages.changed);
     const assets = path.join(OUTPUT,"assets");
     const files=fs.readdirSync(assets).sort((a,b)=>Number(a==="SHA256SUMS")-Number(b==="SHA256SUMS"));
@@ -390,13 +390,22 @@ export function DraftRelease(commit,messages) {
             run("gh",["release","upload",TAG,"--repo","mamekudz/ECS3D","--clobber",
                 ...changed.map(name=>path.join(assets,name))],{stdio:"inherit"});
         }
-        if (draft.target_commitish!==commit) {
-            run("gh",["api","--hostname","github.com","--method","PATCH","--silent",
-                "repos/mamekudz/ECS3D/releases/"+draft.id,"-f","target_commitish="+commit]);
-        }
-        return;
+    } else {
+        run("gh",["release","create",TAG,"--repo","mamekudz/ECS3D","--draft","--target",commit,
+            "--title","ECS3D "+VERSION,"--notes-file",path.join(OUTPUT,"release.md"),
+            ...(VERSION.includes("-")?["--prerelease"]:[]),...files.map(name=>path.join(assets,name))],{stdio:"inherit"});
     }
-    run("gh",["release","create",TAG,"--repo","mamekudz/ECS3D","--draft","--target",commit,
-        "--title","ECS3D "+VERSION,"--notes-file",path.join(OUTPUT,"release.md"),
-        ...(VERSION.includes("-")?["--prerelease"]:[]),...files.map(name=>path.join(assets,name))],{stdio:"inherit"});
+    // Only expose a complete upload. A failed run can resume with the same tag.
+    const staged=CheckRelease(messages);
+    if (staged.remote!==commit || !staged.draft) throw new Error(messages.changed);
+    const uploaded=staged.draft.assets;
+    assert(uploaded.length===files.length && files.every(name=>uploaded.some(asset=>
+        asset.name===name && asset.state==="uploaded" &&
+        asset.digest==="sha256:"+hash(path.join(assets,name)))),
+        "GitHub assets differ from the tested package. Check the release files and retry.");
+    const published=JSON.parse(run("gh",["api","--hostname","github.com","--method","PATCH",
+        "repos/mamekudz/ECS3D/releases/"+staged.draft.id,
+        "-f","target_commitish="+commit,"-F","prerelease="+VERSION.includes("-"),"-F","draft=false"]));
+    assert(published.draft===false && published.tag_name===TAG,"Check GitHub release status.");
+    console.log(published.html_url);
 }

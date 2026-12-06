@@ -1,4 +1,6 @@
 {
+	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "Une tâche µGulp génère, vérifie et publie les fichiers EXE et ZIP sur GitHub.",
+	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "Valider, compiler, pousser et publier sur GitHub · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "Lissage temporel plus précis, manuels actualisés et génération unique pour GitHub Pages.",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "L’aperçu local propose les fichiers EXE et ZIP disponibles. Un push sur main actualise GitHub Pages.",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Le réglage automatique vérifie le décalage vertical résiduel de chaque modèle sur des points de contrôle distincts.",
@@ -70,7 +72,7 @@
 	"Install from isolated test catalog<context=\"µDisplayName\"/>": "Installer depuis un catalogue isolé",
 	"Run official local validation<context=\"µDisplayName\"/>": "Lancer la validation officielle locale",
 	"Prepare catalog submission<context=\"µDisplayName\"/>": "Préparer la contribution au catalogue",
-	"Create GitHub release draft<context=\"µDisplayName\"/>": "Créer un brouillon de version GitHub",
+
 	"Verify published release downloads<context=\"µDisplayName\"/>": "Vérifier les téléchargements publiés",
 	"Open release folder<context=\"µDisplayName\"/>": "Ouvrir le dossier de version",
 	"Create official catalog fork on GitHub<context=\"µDisplayName\"/>": "Créer un fork du catalogue sur GitHub",
@@ -104,7 +106,7 @@
 	"Switch to main before preparing the release.<context=\"draft\"/>": "Passez sur main.",
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Vérifiez le tag existant sur GitHub.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "Le commit a changé pendant la compilation. Réessayez.",
-	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "Commit, compilation, push et brouillon GitHub · <version/>",
+
 	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "Commit, compilation, push et brouillon GitHub (EXE + ZIP)",
 	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé."
 }

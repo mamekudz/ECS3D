@@ -1,4 +1,6 @@
 {
+	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "µGulp のタスクで EXE と ZIP を作成、検証し、GitHub に公開します。",
+	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "コミット、ビルド、プッシュして GitHub に公開 · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "形状の時間平滑化を改善し、マニュアルを更新。GitHub Pages のビルドを一本化しました。",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "ローカルプレビューから EXE と ZIP を開けます。main へのプッシュで GitHub Pages を更新します。",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "各モデルの残留垂直ずれを別の制御点で検証します。",
@@ -70,7 +72,7 @@
 	"Install from isolated test catalog<context=\"µDisplayName\"/>": "独立したテストカタログからインストール",
 	"Run official local validation<context=\"µDisplayName\"/>": "公式のローカル検証を実行",
 	"Prepare catalog submission<context=\"µDisplayName\"/>": "カタログへの申請を準備",
-	"Create GitHub release draft<context=\"µDisplayName\"/>": "GitHub リリースの下書きを作成",
+
 	"Verify published release downloads<context=\"µDisplayName\"/>": "公開ファイルを検証",
 	"Open release folder<context=\"µDisplayName\"/>": "リリースフォルダーを開く",
 	"Create official catalog fork on GitHub<context=\"µDisplayName\"/>": "GitHub で公式カタログをフォーク",
@@ -104,7 +106,7 @@
 	"Switch to main before preparing the release.<context=\"draft\"/>": "main に切り替えてください。",
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "既存のタグを GitHub で確認してください。",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "ビルド中にコミットが変わりました。再試行してください。",
-	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "コミット、ビルド、プッシュ、GitHub 下書き · <version/>",
+
 	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "コミット、ビルド、プッシュ、GitHub 下書き (EXE + ZIP)",
 	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。"
 }

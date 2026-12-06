@@ -2,12 +2,18 @@ import path from "node:path";
 import * as Library from "./tools/library.mjs";
 import { pathToFileURL } from "node:url";
 import { Build, DIST, SITE, Sitemap, UpdateTranslations } from "./website/build.mjs";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync as runFile, spawn, spawnSync } from "node:child_process";
+
 import { access, copyFile, mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { homedir, tmpdir } from "node:os";
 import { existsSync, readFileSync } from "node:fs";
 import { InstallStringExtensions, LogAccordion, ReportProgress } from "gulp-mu-gulp-api";
+
+// µGulp captures the command output even when Windows hides the console.
+function execFileSync(command, args, options) {
+    return runFile(command, args, { windowsHide: true, ...options });
+}
 
 InstallStringExtensions();
 
@@ -272,7 +278,7 @@ async function _InstallRustup() {
 }
 
 export async function setupRust() {
-    const probe = spawnSync(_RustTool("rustup"), ["--version"]);
+    const probe = spawnSync(_RustTool("rustup"), ["--version"], {windowsHide:true});
     if (probe.error?.code === "ENOENT" && process.platform === "win32") await _InstallRustup();
     else if (probe.error) throw probe.error;
     execFileSync(_RustTool("rustup"), ["toolchain", "install", "stable", "--profile", "minimal",
@@ -290,7 +296,7 @@ function _CompileWasm(command, prefix, destination = import.meta.dirname, select
 
 async function Plugin() {
     for (const [command, prefix] of [[_RustTool("rustc"), []], [_RustTool("rustup"), ["run", "stable", "rustc"]]]) {
-        const probe = spawnSync(command, [...prefix, "--print", "target-libdir", "--target", wasmTarget], { encoding: "utf8" });
+        const probe = spawnSync(command, [...prefix, "--print", "target-libdir", "--target", wasmTarget], { encoding: "utf8", windowsHide:true });
         if (probe.error && probe.error.code !== "ENOENT") throw probe.error;
         if (probe.status === 0 && existsSync(probe.stdout.trim())) {
             const version=execFileSync(command,[...prefix,"-vV"],{encoding:"utf8"});
@@ -687,15 +693,13 @@ export async function libraryFork() {
     Library.ForkCatalog();
 }
 
-export async function libraryDraft() {
+export async function libraryPublish() {
     const messages = {
         branch:'Switch to main before preparing the release.<context="draft"/>'.i18xTrans(),
-        commit:'Run gitCommit, then gitPush, then restart the release draft task.<context="draft"/>'.i18xTrans(),
-        push:'Run gitPush to synchronize main, then restart the release draft task.<context="draft"/>'.i18xTrans(),
         tag:'Review the existing release tag on GitHub.<context="draft"/>'.i18xTrans(),
         changed:'The commit changed during the build. Restart the release draft task.<context="draft"/>'.i18xTrans()
     };
-    const {remote} = Library.CheckDraft(messages);
+    const {remote} = Library.CheckRelease(messages);
     ensureOrigin();
     if (_Git("ls-files","--unmerged") || existsSync(_Git("rev-parse","--git-path","MERGE_HEAD"))) {
         throw new Error("Finish the Git merge before preparing a release.");
@@ -712,7 +716,7 @@ export async function libraryDraft() {
     if (_Git("status","--porcelain") || _Git("rev-parse","HEAD")!==commit ||
         _Git("branch","--show-current")!=="main") throw new Error(messages.changed);
     if (remote!==commit) console.log(_Git("push","origin",commit+":refs/heads/main"));
-    Library.DraftRelease(commit,messages);
+    Library.PublishRelease(commit,messages);
     _OpenWebsite("https://github.com/mamekudz/ECS3D/releases");
 }
 
@@ -735,7 +739,7 @@ _LibraryTask(libraryPrepare, "📦", 'Build and test release <version/><context=
 _LibraryTask(libraryTest, "🔬", 'Install from isolated test catalog<context="µDisplayName"/>'.i18xRegister());
 _LibraryTask(libraryValidate, "✓", 'Run official local validation<context="µDisplayName"/>'.i18xRegister());
 _LibraryTask(librarySubmission, "⑂", 'Prepare catalog submission<context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(libraryDraft, "📝", 'Create GitHub release draft<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryPublish, "🚀", 'Commit, build, push and publish on GitHub · <version/><context="µDisplayName"/>'.i18xRegister());
 _LibraryTask(libraryPublished, "🌐", 'Verify published release downloads<context="µDisplayName"/>'.i18xRegister());
 _LibraryTask(libraryOpen, "📂", 'Open release folder<context="µDisplayName"/>'.i18xRegister());
 _LibraryTask(libraryFork, "⑂", 'Create official catalog fork on GitHub<context="µDisplayName"/>'.i18xRegister());
@@ -772,7 +776,7 @@ export async function websiteSitemap() {
 export async function websitePublish() {
     const repository = "mamekudz/ECS3D";
     console.log("Redeploying GitHub main. Push local changes to deploy them automatically.");
-    if (spawnSync("gh", ["auth", "status", "--hostname", "github.com"]).status !== 0) {
+    if (spawnSync("gh", ["auth", "status", "--hostname", "github.com"], {windowsHide:true}).status !== 0) {
         _OpenWebsite("https://github.com/" + repository + "/actions/workflows/website.yml");
         console.log("GitHub Actions → Run workflow → main");
         return;
@@ -825,17 +829,16 @@ _WebsiteTask(websiteBing, "B",
 // Keep individual CLI tasks available for automation and troubleshooting.
 export async function installAll() {
     const installer = await nativeInstaller();
-    execFileSync(installer, [], {stdio:"inherit"});
+    execFileSync(installer, [], {stdio:"inherit", windowsHide:false});
 }
 installAll.µGroup = "ECS3D";
 installAll.µOrder = 1;
 installAll.µDisplayName = 'Install complete Windows package · <version/><context="µDisplayName"/>'.i18xRegister();
 installAll.µIcon = "📦";
 batchStereo.µGroup = Manual.µGroup = "ECS3D";
-libraryPrepare.µGroup = libraryDraft.µGroup = "GitHub Releases";
+libraryPrepare.µGroup = libraryPublish.µGroup = "GitHub Releases";
 libraryPrepare.µDisplayName = 'Build and test EXE and ZIP · <version/><context="µDisplayName"/>'.i18xRegister();
-libraryDraft.µDisplayName = 'Commit, build, push and prepare GitHub release · <version/><context="µDisplayName"/>'.i18xRegister();
-for (const task of [libraryPrepare,libraryDraft]) {
+for (const task of [libraryPrepare,libraryPublish]) {
     task.µTooltip = task.µDescription = task.µDisplayName;
 }
 for (const task of [

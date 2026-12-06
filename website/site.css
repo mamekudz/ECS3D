@@ -54,9 +54,7 @@ footer img { width:68px }
  .languages { position:fixed; top:7rem; right:4%; max-height:65vh; overflow:auto }
 }
 
-.highlights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem 3rem }
-.highlights > div { border-top:1px solid var(--line); overflow-wrap:anywhere }
-.highlights ul { padding-inline-start:1.25rem; margin-bottom:0 }
+.highlights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:3rem; padding-inline-start:1.25rem; overflow-wrap:anywhere }
 .highlights li { margin-bottom:.55rem; padding-inline-start:.25rem }
 .highlights li::marker { color:var(--ice) }
 @media(max-width:760px) {

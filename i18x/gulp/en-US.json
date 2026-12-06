@@ -1,4 +1,6 @@
 {
+	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.",
+	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "Commit, build, push and publish on GitHub · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "Automatic alignment checks residual height offsets for each geometry model using separate control points.",
@@ -70,7 +72,7 @@
 	"Install from isolated test catalog<context=\"µDisplayName\"/>": "Install from isolated test catalog",
 	"Run official local validation<context=\"µDisplayName\"/>": "Run official local validation",
 	"Prepare catalog submission<context=\"µDisplayName\"/>": "Prepare catalog submission",
-	"Create GitHub release draft<context=\"µDisplayName\"/>": "Create GitHub release draft",
+
 	"Verify published release downloads<context=\"µDisplayName\"/>": "Verify published release downloads",
 	"Open release folder<context=\"µDisplayName\"/>": "Open release folder",
 	"Create official catalog fork on GitHub<context=\"µDisplayName\"/>": "Create official catalog fork on GitHub",
@@ -104,7 +106,7 @@
 	"Switch to main before preparing the release.<context=\"draft\"/>": "Switch to main before preparing the release.",
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "Review the existing release tag on GitHub.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "The commit changed during the build. Restart the release draft task.",
-	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "Commit, build, push and prepare GitHub release · <version/>",
+
 	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.",
 	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error."
 }

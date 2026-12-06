@@ -1,4 +1,6 @@
 {
+	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "µGulp 작업 하나로 EXE와 ZIP을 빌드하고 검증한 뒤 GitHub에 게시합니다.",
+	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "커밋, 빌드, 푸시 및 GitHub 공개 · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "시간축 기하 보정을 개선하고 설명서를 갱신했으며 GitHub Pages 빌드를 통합했습니다.",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "로컬 미리보기에서 EXE와 ZIP을 제공합니다. main에 푸시하면 GitHub Pages가 갱신됩니다.",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "각 모델의 잔여 수직 오차를 별도의 제어점으로 검증합니다.",
@@ -70,7 +72,7 @@
 	"Install from isolated test catalog<context=\"µDisplayName\"/>": "격리된 테스트 카탈로그에서 설치",
 	"Run official local validation<context=\"µDisplayName\"/>": "공식 로컬 검증 실행",
 	"Prepare catalog submission<context=\"µDisplayName\"/>": "카탈로그 등록 준비",
-	"Create GitHub release draft<context=\"µDisplayName\"/>": "GitHub 릴리스 초안 만들기",
+
 	"Verify published release downloads<context=\"µDisplayName\"/>": "게시된 다운로드 검증",
 	"Open release folder<context=\"µDisplayName\"/>": "릴리스 폴더 열기",
 	"Create official catalog fork on GitHub<context=\"µDisplayName\"/>": "GitHub에서 공식 카탈로그 포크",
@@ -104,7 +106,7 @@
 	"Switch to main before preparing the release.<context=\"draft\"/>": "main으로 전환하세요.",
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "GitHub에서 기존 태그를 확인하세요.",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "빌드 중 커밋이 변경되었습니다. 다시 시도하세요.",
-	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "커밋, 빌드, 푸시 및 GitHub 초안 · <version/>",
+
 	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "커밋, 빌드, 푸시 및 GitHub 초안 (EXE + ZIP)",
 	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다."
 }

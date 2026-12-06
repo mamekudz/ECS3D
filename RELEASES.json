@@ -6,6 +6,7 @@
         "date": "2026-12-06 13:10",
         "beta": true,
         "info": [
+            "One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>",
             "Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>",
             "Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>",
             "Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>",

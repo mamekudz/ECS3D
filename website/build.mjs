@@ -12,26 +12,26 @@ const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
 const SOURCE = read("website/en-US.src.json");
 // Keep downloads on the published tag while development moves ahead.
 const {version:VERSION,installer} = read("website/release.json");
-const DEVELOPMENT_VERSION = read("package.json").version;
+const PROJECT_VERSION = read("package.json").version;
 const DOWNLOAD = REPO + "/releases/download/v" + VERSION + "/ECS3D-v" + VERSION + ".zip";
 const SETUP = installer ? DOWNLOAD.replace(/\.zip$/, "-Windows-x64-Setup.exe") : "";
 const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const fields = Object.entries(SOURCE);
-const released = ["alignHighlight","timeHighlight","depthHighlight","colorHighlight","outputHighlight","accessHighlight"];
-const development = [];
-const nativeFeatures = ["syncHighlight","lensHighlight","motionHighlight","cropHighlight","qualityHighlight","batchHighlight","nativeHighlight"];
-(installer ? released : development).push(...nativeFeatures);
-(VERSION.localeCompare("0.5.0", "en", {numeric:true})>=0 ? released : development).push("inspectionHighlight");
+const features = [
+    "alignHighlight","timeHighlight","syncHighlight","depthHighlight","colorHighlight",
+    "lensHighlight","motionHighlight","cropHighlight","qualityHighlight","inspectionHighlight",
+    "outputHighlight","batchHighlight","nativeHighlight","accessHighlight"
+];
+const releasesUrl = REPO+"/releases";
+const matchingRelease = VERSION===PROJECT_VERSION;
 
 function readmeHighlights(locale,t) {
     const list = keys => keys.map(key=>"- "+t[key]).join("\n");
     return [
         "<!-- highlights "+locale+" -->",
         "### "+t.highlights,
-        "**"+t.released+" "+VERSION+"**",
-        list(released),
-        ...(development.length ? ["**"+t.development+" "+DEVELOPMENT_VERSION+"**",list(development)] : []),
+        list(features),
         "<!-- end highlights "+locale+" -->"
     ].join("\n\n");
 }
@@ -61,20 +61,22 @@ export function UpdateTranslations() {
     const file = path.join(ROOT,"README.md");
     const original = fs.readFileSync(file,"utf8");
     const newline = original.includes("\r\n") ? "\r\n" : "\n";
-    let markdown = original.replace(/^\*\*Source version: [^*]+\*\*/m,"**Source version: "+DEVELOPMENT_VERSION+"**");
+    let markdown = original.replace(/^\*\*ECS3D [^*]+\*\*/m,"**ECS3D "+PROJECT_VERSION+"**");
     for (const locale of LOCALES) {
         const t = _Catalog(locale,true);
-        if (![t.highlights,t.released,t.development,...released.map(k=>t[k]),...development.map(k=>t[k])].every(Boolean)) continue;
+        if (![t.highlights,...features.map(k=>t[k])].every(Boolean)) continue;
         const start = markdown.indexOf("<!-- highlights "+locale+" -->");
         const endMarker = "<!-- end highlights "+locale+" -->";
         const end = markdown.indexOf(endMarker,start);
         assert(start>=0 && end>start,"Missing README highlights markers for "+locale);
         markdown = markdown.slice(0,start)+readmeHighlights(locale,t).replaceAll("\n",newline)+markdown.slice(end+endMarker.length);
     }
-    const display=VERSION.replace("-beta"," Beta");
-    markdown=markdown.replace(/\*\*\[([^\n\]]*?)\]\(https:\/\/github\.com\/mamekudz\/ECS3D\/releases\/download\/v[^)]+\.zip\)\*\*(?: · \[Windows x64 Setup \(EXE\)\]\([^)]+\))?/g,
-        (_,label)=>"**["+label.replace(/\d+\.\d+\.\d+(?: Beta|-beta)?/,display)+"]("+DOWNLOAD+")**"+
-            (SETUP ? " · [Windows x64 Setup (EXE)]("+SETUP+")" : ""));
+    markdown=markdown.replace(/<!-- download ([^>]+) -->[^\r\n]*/g,(_,label)=>{
+        const prefix="<!-- download "+label+" --> ";
+        if (!matchingRelease) return prefix+"**["+label+" · GitHub Releases]("+releasesUrl+")**";
+        return prefix+"**["+label+" · ECS3D "+VERSION+" (ZIP)]("+DOWNLOAD+")**"+
+            (SETUP ? " · [Windows x64 Setup (EXE)]("+SETUP+")" : "");
+    });
     if (markdown!==original) fs.writeFileSync(file,markdown);
 }
 
@@ -102,19 +104,25 @@ function _Page(locale, translations, localPackages) {
     const schema = {
         "@context":"https://schema.org", "@graph":[
             {"@type":"SoftwareApplication", "@id":SITE+"#software", name:"ECS3D",
-                url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:"Windows",
+                url:SITE, description:raw.summary, softwareVersion:PROJECT_VERSION, operatingSystem:"Windows",
                 applicationCategory:"MultimediaApplication", softwareRequirements:"EffectCraft",
                 author:{"@type":"Person",name:"Meinolf Amekudzi"}, image, sameAs:REPO,
-                downloadUrl:SETUP || DOWNLOAD, inLanguage:LOCALES, featureList:released.slice(0,5).map(key=>raw[key])},
+                downloadUrl:matchingRelease ? SETUP || DOWNLOAD : releasesUrl, inLanguage:LOCALES, featureList:features.slice(0,5).map(key=>raw[key])},
             {"@type":"WebPage",url,inLanguage:locale,name:"ECS3D – "+raw.title,about:{"@id":SITE+"#software"}},
             ...(url===SITE ? [] : [{"@type":"BreadcrumbList",itemListElement:[
                 {"@type":"ListItem",position:1,name:"ECS3D",item:SITE},
                 {"@type":"ListItem",position:2,name:raw.language,item:url}]}])
         ]
     };
-    const packageVersion = localPackages ? DEVELOPMENT_VERSION : VERSION;
+    const packageVersion = localPackages ? PROJECT_VERSION : VERSION;
     const download = localPackages ? base + localPackages.zip : DOWNLOAD;
     const setup = localPackages ? base + localPackages.exe : SETUP;
+    const direct = localPackages || matchingRelease;
+    const releaseLink = '<a href="'+releasesUrl+'">GitHub Releases</a>';
+    const downloadLinks = direct
+        ? (setup ? '<a href="'+setup+'">Windows x64 Setup (EXE)</a> ' : '')+
+          '<a href="'+download+'">'+t.download+' · ECS3D '+packageVersion+' (ZIP)</a>'
+        : '<a href="'+releasesUrl+'">'+t.download+' · GitHub Releases</a>';
     const alternate = [...LOCALES,"x-default"].map(code =>
         `<link rel="alternate" hreflang="${code}" href="${SITE}${code==="x-default"?"":route(code)}">`).join("\n");
     const verification = [["google-site-verification",process.env.GOOGLE_SITE_VERIFICATION],["msvalidate.01",process.env.BING_SITE_VERIFICATION]]
@@ -150,23 +158,20 @@ ${verification}
 <nav><a href="#manuals">${t.manuals}</a><a href="#faq">FAQ</a><a href="${REPO}">GitHub</a>
 <details><summary>${t.language}</summary><div class="languages">${languages}</div></details></nav></header>
 <main>
-<section class="hero"><div><small>ECS3D / ${t.sourceVersion} ${DEVELOPMENT_VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
-<div class="actions">${setup ? '<a href="'+setup+'">Windows x64 · EXE '+packageVersion+' ↓</a>' : ""}<a href="${download}">${t.download} · ZIP ${packageVersion} ↓</a><a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
+<section class="hero"><div><small>ECS3D / ${PROJECT_VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
+<div class="actions">${downloadLinks}<a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
 <section id="highlights"><h2>${t.highlights}</h2>
-<div class="highlights">
-<div><h3>${t.released} ${VERSION}</h3><ul>${highlights(released)}</ul></div>
-${development.length ? "<div><h3>"+t.development+" "+DEVELOPMENT_VERSION+"</h3><ul>"+highlights(development)+"</ul></div>" : ""}
-</div></section>
+<ul class="highlights">${highlights(features)}</ul></section>
 <section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
 ${panel}
 <div class="pair">${compare}</div>
 <p>${t.measurement} · <strong>1.826 → 1.719 px</strong> · <a href="${REPO}/blob/main/tools/check_alignment.py">Python</a></p>
 <a href="${REPO}/tree/main/examples/CHD">Bunker of the Dead · CHD · EffectCraft 0.24.1</a></section>
 <section id="install"><h2>${t.install}</h2>
-${setup ? '<p><a href="'+setup+'">Windows x64 Setup (EXE)</a> · Effect → Scan for Effect Helpers → Window → ECS3D</p>' : ""}
-<a href="${download}">${t.download} · ECS3D ${packageVersion} (ZIP)</a> · <a href="${REPO}/releases">GitHub Releases</a> · <a href="https://github.com/storytold/effectcraft">EffectCraft</a>
+${downloadLinks}${direct ? " · "+releaseLink : ""} · <a href="https://github.com/storytold/effectcraft">EffectCraft</a>
+${direct && setup ? "<p>Effect → Scan for Effect Helpers → Window → ECS3D</p>" : ""}
 <p>${t.availability}</p><p>${t.restart}</p>
-<details><summary>${t.source}</summary><a href="${REPO}/archive/refs/tags/v${VERSION}.zip">${t.source} (.zip)</a>
+<details><summary>${t.source}</summary><a href="${REPO}/archive/refs/heads/main.zip">${t.source} (.zip)</a>
 <p>${t.instructions}</p><pre><code>npm install
 npx gulp setup</code></pre></details></section>
 <section id="manuals"><h2>${t.manuals}</h2><div class="books">${manuals}</div></section>
@@ -205,7 +210,7 @@ export function CheckSite() {
             for (const ext of ["pdf","docx"]) assert(html.includes("manual/"+code+"."+ext+'"'));
         }
         const schema = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1]);
-        assert(schema["@graph"].some(item=>item["@type"]==="SoftwareApplication" && item.softwareVersion===VERSION));
+        assert(schema["@graph"].some(item=>item["@type"]==="SoftwareApplication" && item.softwareVersion===PROJECT_VERSION));
         assert(!/undefined|\+\+\+VERSION|<img(?![^>]* alt=)/.test(html));
         for (const [,link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
             const target = new URL(link,url);
@@ -228,7 +233,7 @@ export function CheckSite() {
 }
 
 function previewPackages() {
-    const tag = "v"+DEVELOPMENT_VERSION;
+    const tag = "v"+PROJECT_VERSION;
     const folder = path.join(ROOT,"dist","library",tag,"assets");
     const zip = "ECS3D-"+tag+".zip";
     const exe = "ECS3D-"+tag+"-Windows-x64-Setup.exe";
@@ -243,7 +248,7 @@ function previewPackages() {
 export function Build({preview=false}={}) {
     const translations = {};
     const markdown = fs.readFileSync(path.join(ROOT,"README.md"),"utf8").replaceAll("\r\n","\n");
-    assert(markdown.includes("**Source version: "+DEVELOPMENT_VERSION+"**"),"Refresh the README with websiteTranslations");
+    assert(markdown.includes("**ECS3D "+PROJECT_VERSION+"**"),"Refresh the README with websiteTranslations");
     for (const locale of LOCALES) {
         translations[locale] = _Catalog(locale,false);
         assert(markdown.includes(readmeHighlights(locale,translations[locale])),locale+" README needs websiteTranslations");

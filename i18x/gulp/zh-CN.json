@@ -1,4 +1,6 @@
 {
+	"One µGulp task builds, verifies and publishes the EXE and ZIP on GitHub.<context=\"release info\"/>": "一个 µGulp 任务即可构建、验证并在 GitHub 发布 EXE 和 ZIP。",
+	"Commit, build, push and publish on GitHub · <version/><context=\"µDisplayName\"/>": "提交、构建、推送并在 GitHub 发布 · <version/>",
 	"Finer temporal geometry smoothing, updated manuals and a single website build for GitHub Pages.<context=\"release info\"/>": "细化几何参数的时间平滑，更新手册并合并 GitHub Pages 构建。",
 	"Local previews link to available EXE and ZIP packages. Pushing main updates GitHub Pages.<context=\"release info\"/>": "本地预览提供可用的 EXE 和 ZIP。推送 main 会更新 GitHub Pages。",
 	"Automatic alignment checks residual height offsets for each geometry model using separate control points.<context=\"release info\"/>": "自动校准使用独立控制点检查各几何模型的残余垂直偏移。",
@@ -70,7 +72,7 @@
 	"Install from isolated test catalog<context=\"µDisplayName\"/>": "从独立测试目录安装",
 	"Run official local validation<context=\"µDisplayName\"/>": "运行官方本地验证",
 	"Prepare catalog submission<context=\"µDisplayName\"/>": "准备提交到目录",
-	"Create GitHub release draft<context=\"µDisplayName\"/>": "创建 GitHub 发布草稿",
+
 	"Verify published release downloads<context=\"µDisplayName\"/>": "验证已发布的下载",
 	"Open release folder<context=\"µDisplayName\"/>": "打开发布文件夹",
 	"Create official catalog fork on GitHub<context=\"µDisplayName\"/>": "在 GitHub 上派生官方目录",
@@ -104,7 +106,7 @@
 	"Switch to main before preparing the release.<context=\"draft\"/>": "请切换到 main。",
 	"Review the existing release tag on GitHub.<context=\"draft\"/>": "请在 GitHub 检查已有标签。",
 	"The commit changed during the build. Restart the release draft task.<context=\"draft\"/>": "构建期间提交发生变化，请重试。",
-	"Commit, build, push and prepare GitHub release · <version/><context=\"µDisplayName\"/>": "提交、构建、推送并准备 GitHub 草稿 · <version/>",
+
 	"One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>": "提交、构建、推送并准备 GitHub 草稿 (EXE + ZIP)",
 	"Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.<context=\"release info\"/>": "测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。"
 }
