@@ -1,5 +1,7 @@
 # ECS3D
 
+Stapelverarbeitung im Panel und über µGulp gemeinsam pflegen. Beide verwenden createQuickJob. Im Panel werden Paare im offenen Projekt verarbeitet, optionale Projektkopien enthalten alle bisherigen Kompositionen. Für getrennte Projekte die JSON-Warteschlange über batchStereo ausführen. Die Option steady aktiviert gemeinsames Tracking. Der Panel-Export benötigt die EffectCraft-Schreibfreigabe und für MP4 eine leere Renderliste. Die Freigabe entscheidet der Benutzer. Ordnersuche ordnet nur eindeutige Seitenkennungen zu.
+
 Der Einstieg im Panel ist „Automatisch bearbeiten …“. Der Assistent verwendet die Quellen des geöffneten Paars oder zwei neu gewählte Videos und erstellt eine eigene Komposition über die gemeinsame Dauer. Die Reihenfolge links/rechts legt der Benutzer fest. Bei deaktivierter Synchronisation übernimmt der Assistent den vorhandenen Versatz. Neu gewählte Dateien beginnen dann gleichzeitig. Die Objektivstärke wird je Auge vor der Justage angewendet. Gemeinsames Tracking folgt auf die Justage. Nach Erfolg immer die fertige Rot/Cyan-Komposition öffnen, auch nach Tracking und Breitbildausgabe. Die Kompaktansicht merkt sich ihre Einstellung und lässt den Assistenten zugänglich.
 
 Aktueller Stand und nächste Schritte siehe [Weiterentwicklung](#weiterentwicklung). Die fachlichen Details und Messverfahren stehen im Arbeitsplan vom 04.12.2026.

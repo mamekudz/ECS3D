@@ -40,14 +40,14 @@ export async function processQueue(file,cli,panel,plugins) {
     for (const [index,item] of config.jobs.entries()) {
         let staging;
         try {
-            const {name,offset="auto",interval=5,lens=[0,0],format="original",color=false,
+            const {name,offset="auto",interval=5,lens=[0,0],format="original",color=false,steady=false,
                 adaptive=false,dynamicCrop=false,views=["sbs"],bitrate=16000}=item;
             const aspect=["original","1.85","2.35","2.39"].indexOf(format);
             if (typeof name!=="string" || !/^[\p{L}\p{N}_-][\p{L}\p{N} _.-]*$/u.test(name) ||
                 /[. ]$/.test(name) || !(offset==="auto" || Number.isInteger(offset)) ||
                 !Number.isFinite(interval) || interval<=0 || !Number.isInteger(bitrate) || bitrate<=0 ||
                 !Array.isArray(lens) || lens.length!==2 || lens.some(n=>!Number.isFinite(n)||n<0||n>95) ||
-                aspect<0 || (aspect && !lens.some(Boolean)) || typeof color!=="boolean" || typeof adaptive!=="boolean" ||
+                aspect<0 || typeof steady!=="boolean" || typeof color!=="boolean" || typeof adaptive!=="boolean" ||
                 typeof dynamicCrop!=="boolean" || !Array.isArray(views) || new Set(views).size!==views.length ||
                 views.some(v=>!["sbs","anaglyph"].includes(v))) throw Error("Invalid job settings");
             const left=path.resolve(base,item.left),right=path.resolve(base,item.right);
@@ -69,7 +69,7 @@ export async function processQueue(file,cli,panel,plugins) {
             }
             staging=await mkdtemp(path.join(destination,".ecs3d-"));
             const outputs=views.map(view=>({view,path:path.join(staging,view+".mp4")}));
-            const request={left,right,offset,interval,lens,format:aspect,color,adaptive,dynamicCrop,bitrate,plugins,outputs};
+            const request={left,right,offset,interval,lens,format,color,steady,adaptive,dynamicCrop,bitrate,plugins,outputs};
             const script=path.join(staging,"job.jsx"),project=path.join(staging,name+".ecproj");
             await writeFile(script,"var ecs3dBatchJob="+JSON.stringify(request)+";\n"+source);
             const result=await run(cli,["--empty","--save-as",project,"script",script]);

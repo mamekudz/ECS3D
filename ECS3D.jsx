@@ -1771,6 +1771,18 @@ function ProjectAnalysis(layer, data) {
     // BEGIN generated i18x
     var locales=["en-US","de-DE","es-ES","fr-FR","ja-JP","ko-KR","ru-RU","zh-CN"];
     var catalog={
+        "Allow scripts to write files for export<context=\"ECS3D panel\"/>": ["Allow scripts to write files for export","Für den Export Schreibzugriff erlauben","Permita escribir archivos para exportar","Autorisez l’écriture des fichiers pour exporter","書き出しにはファイル書き込みを許可してください","내보내려면 파일 쓰기를 허용하세요","Разрешите запись файлов для экспорта","导出前请允许脚本写入文件"],
+        "Interval (s)<context=\"ECS3D panel\"/>": ["Interval (s)","Intervall (Sekunden)","Intervalo (s)","Intervalle (s)","間隔 (秒)","간격 (초)","Интервал (с)","间隔（秒）"],
+        "Adaptive analysis<context=\"ECS3D panel\"/>": ["Adaptive analysis","Adaptive Analyse","Análisis adaptativo","Analyse adaptative","適応解析","적응형 분석","Адаптивный анализ","自适应分析"],
+        "Unambiguous L/R pairs. Add other pairs manually.<context=\"ECS3D panel\"/>": ["Unambiguous L/R pairs. Add other pairs manually.","Eindeutige L/R-Paare. Weitere Paare manuell hinzufügen.","Pares I/D identificados. Añada los demás a mano.","Paires G/D identifiées. Ajoutez les autres manuellement.","左右ペアを検出。他は手動で追加してください。","좌우 쌍을 찾았습니다. 나머지는 직접 추가하세요.","Найденные пары. Остальные добавьте вручную.","已识别左右配对。请手动添加其他配对。"],
+        "Check output folder<context=\"ECS3D panel\"/>": ["Check output folder","Ausgabeordner prüfen","Compruebe la carpeta de salida","Vérifiez le dossier de sortie","出力先を確認","출력 폴더 확인","Проверьте папку вывода","检查输出目录"],
+        "Already exists<context=\"ECS3D panel\"/>": ["Already exists","Bereits vorhanden","Ya existe","Existe déjà","既に存在します","이미 존재함","Уже существует","已存在"],
+        "Clear the render queue first.<context=\"ECS3D panel\"/>": ["Clear the render queue first.","Renderliste zuerst leeren.","Vacíe la cola de renderizado.","Videz la file de rendu.","レンダーキューを空にしてください。","렌더 대기열을 비우세요.","Очистите очередь рендера.","请先清空渲染队列。"],
+        "Copy entire project after each pair (.ecproj)<context=\"ECS3D panel\"/>": ["Copy entire project after each pair (.ecproj)","Kopie des gesamten Projekts nach jedem Paar (.ecproj)","Copiar todo el proyecto tras cada par (.ecproj)","Copier le projet entier après chaque paire (.ecproj)","各ペアの後でプロジェクト全体をコピー (.ecproj)","쌍마다 전체 프로젝트 복사 (.ecproj)","Копия всего проекта после каждой пары (.ecproj)","每对完成后复制整个项目 (.ecproj)"],
+        "Output folder<context=\"ECS3D panel\"/>": ["Output folder","Zielordner","Carpeta de salida","Dossier de sortie","出力先","출력 폴더","Папка вывода","输出目录"],
+        "Remove<context=\"ECS3D panel\"/>": ["Remove","Entfernen","Quitar","Retirer","削除","제거","Убрать","移除"],
+        "Scan folder<context=\"ECS3D panel\"/>": ["Scan folder","Ordner durchsuchen","Explorar carpeta","Analyser le dossier","フォルダー検索","폴더 검색","Поиск в папке","扫描文件夹"],
+        "Batch processing…<context=\"ECS3D panel\"/>": ["Batch processing…","Stapelverarbeitung …","Procesamiento por lotes…","Traitement par lots…","一括処理…","일괄 처리…","Пакетная обработка…","批量处理…"],
         "Shift convergence curve in selected range<context=\"ECS3D panel\"/>": ["Shift convergence curve in selected range","Konvergenzkurve im gewählten Bereich verschieben","Desplazar la curva de convergencia en el intervalo seleccionado","Décaler la courbe de convergence sur la plage choisie","選択範囲の輻輳曲線を移動","선택 구간의 수렴 곡선 이동","Сдвинуть кривую конвергенции в выбранном диапазоне","平移所选范围内的会聚曲线"],
         "Auto setup…<context=\"ECS3D panel\"/>": ["Auto setup…","Automatisch bearbeiten …","Procesamiento automático…","Traitement automatique…","自動処理…","자동 처리…","Автообработка…","自动处理…"],
         "New composition from both full clips<context=\"ECS3D panel\"/>": ["New composition from both full clips","Neue Komposition aus beiden vollständigen Videos","Nueva composición con ambos vídeos completos","Nouvelle composition avec les deux vidéos entières","両方の全クリップから新規コンポジションを作成","두 전체 영상으로 새 컴포지션 생성","Новая композиция из двух полных видео","使用两个完整视频新建合成"],
@@ -1878,7 +1890,6 @@ function ProjectAnalysis(layer, data) {
         "Show pair<context=\"ECS3D panel\"/>": ["Show pair","Paar anzeigen","Mostrar par","Afficher la paire","ペアを表示","쌍 표시","Показать пару","显示点对"],
         "Save pair<context=\"ECS3D panel\"/>": ["Save pair","Paar übernehmen","Guardar par","Enregistrer la paire","ペアを保存","쌍 저장","Сохранить пару","保存点对"],
         "Refit geometry at this point<context=\"ECS3D panel\"/>": ["Refit geometry at this point","Geometrie an diesem Justagepunkt neu optimieren","Reajustar geometría aquí","Réajuster la géométrie ici","この位置の幾何補正を再計算","현재 지점 기하 재계산","Уточнить геометрию здесь","重新优化此处几何"],
-        "Interval (s)<context=\"ECS3D panel\"/>": ["Interval (s)","Intervall (Sekunden)","Intervalo (s)","Intervalle (s)","間隔 (秒)","간격 (초)","Интервал (с)","间隔（秒）"],
         "Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>": ["Two-stage search (80 and 160 px)","Zweistufige Suche (80 und 160 Pixel breit)","Búsqueda en dos etapas (80 y 160 px)","Recherche en deux passes (80 et 160 px)","2段階探索 (80・160 px)","2단계 탐색 (80, 160 px)","Два прохода (80 и 160 пикс.)","两阶段搜索（80 和 160 像素）"],
         "Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>": ["Prefer simpler geometry using validation points","Einfachere Geometrie anhand von Kontrollpunkten bevorzugen","Preferir geometría simple según puntos de control","Privilégier la géométrie simple selon les points de contrôle","検証点に基づき単純な補正を優先","검증점에 따라 단순한 보정 우선","Предпочитать простую модель по контрольным точкам","依据验证点优先采用简单模型"],
         "Detect cuts and large changes<context=\"ECS3D panel\"/>": ["Detect cuts and large changes","Szenenschnitte und starke Bildänderungen prüfen","Detectar cortes y cambios fuertes","Détecter les coupes et changements importants","カットと大きな変化を検出","장면 전환과 큰 변화 감지","Искать склейки и резкие изменения","检测切镜和显著变化"],
@@ -1952,6 +1963,18 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Für den Export Schreibzugriff erlauben": "Allow scripts to write files for export<context=\"ECS3D panel\"/>",
+        "Intervall (s)": "Interval (s)<context=\"ECS3D panel\"/>",
+        "Adaptive Analyse": "Adaptive analysis<context=\"ECS3D panel\"/>",
+        "Eindeutige L/R-Paare. Weitere Paare manuell hinzufügen.": "Unambiguous L/R pairs. Add other pairs manually.<context=\"ECS3D panel\"/>",
+        "Ausgabeordner prüfen": "Check output folder<context=\"ECS3D panel\"/>",
+        "Bereits vorhanden": "Already exists<context=\"ECS3D panel\"/>",
+        "Renderliste zuerst leeren.": "Clear the render queue first.<context=\"ECS3D panel\"/>",
+        "Kopie des gesamten Projekts nach jedem Paar (.ecproj)": "Copy entire project after each pair (.ecproj)<context=\"ECS3D panel\"/>",
+        "Zielordner": "Output folder<context=\"ECS3D panel\"/>",
+        "Entfernen": "Remove<context=\"ECS3D panel\"/>",
+        "Ordner durchsuchen": "Scan folder<context=\"ECS3D panel\"/>",
+        "Stapelverarbeitung …": "Batch processing…<context=\"ECS3D panel\"/>",
         "Konvergenzkurve im gewählten Bereich verschieben": "Shift convergence curve in selected range<context=\"ECS3D panel\"/>",
         "Automatische Geometrie und Konvergenz": "Automatic geometry and convergence<context=\"ECS3D panel\"/>",
         "Entzerrung größer als 0 einstellen.": "Enter lens strength above zero.<context=\"ECS3D panel\"/>",
@@ -2154,6 +2177,7 @@ function ProjectAnalysis(layer, data) {
     };
     var compareOriginal=false;
     var quick = panel.add("button",undefined,"Automatisch bearbeiten …");
+    var batchButton=panel.add("button",undefined,"Stapelverarbeitung …");
     var compact = panel.add("checkbox",undefined,"Kompaktansicht");
     var area = panel.add("panel", undefined, "Zeitbereich der Komposition");
     area.orientation = "row";
@@ -2789,7 +2813,7 @@ function ProjectAnalysis(layer, data) {
         _Schedule();
         return trackCamera.text;
     });
-    function startTracking() {
+    function startTracking(blocking) {
         var comp=app.project.activeItem;
         if (!comp || !/^ECS3D [0-9]+ L motion$/.test(comp.name))
             throw Error("Open ECS3D L motion.");
@@ -2798,8 +2822,8 @@ function ProjectAnalysis(layer, data) {
             throw Error("Select the Camera stabilization tracker.");
         var percent=_Bound(stability,100);
         if (state.running) throw Error(trackCamera.text+" …");
-        var run=app.run("track.analyze",{start:0,end:comp.duration-comp.frameDuration,wait:false});
-        return {comp:comp,layer:state.layer,uid:state.tracker.uid,percent:percent,frames:run.frames};
+        app.run("track.analyze",{start:0,end:comp.duration-comp.frameDuration,wait:!!blocking});
+        return {comp:comp,layer:state.layer,uid:state.tracker.uid,percent:percent,frames:Math.round(comp.duration/comp.frameDuration)-1};
     }
     function pollTracking(){
         var tracking=job.tracking, state=app.run("track.status",{}), p=state.progress;
@@ -3530,6 +3554,8 @@ function ProjectAnalysis(layer, data) {
             if (!drag) drag={range:pressedAlt || keys.altKey || (_index===5 && shiftConvergence.value),
                 fine:pressedCtrl || keys.ctrlKey,
                 start:_Number(field.text),comp:active.id,time:active.time};
+            if (keys.altKey) drag.range=true;
+            if (keys.ctrlKey) drag.fine=true;
             var position = (slider.value-sliderCenter)/sliderCenter;
             var previous = lastPositions[_index];
             var fine = fineControl.value || drag.fine || keys.ctrlKey;
@@ -3548,6 +3574,8 @@ function ProjectAnalysis(layer, data) {
             field.text = String(Number(value.toFixed(6)));
             if (drag.range) return "Δ "+Number((value-drag.start).toFixed(6));
             checks[_index].value = true;
+            // Wait for the final modifier state before committing a convergence key.
+            if (_index===5) return field.text+" px";
             return _ApplyControl();
         }
         function _ApplyControl() {
@@ -3564,9 +3592,11 @@ function ProjectAnalysis(layer, data) {
                 try {
                     var active=app.project.activeItem;
                     if (active.id!==finished.comp || active.time!==finished.time) throw Error("Playhead changed.");
-                    return _RangeEdit(_index+1,Number((_Number(field.text)-finished.start).toFixed(6)));
+                    var delta=Number((_Number(field.text)-finished.start).toFixed(6));
+                    return delta ? _RangeEdit(_index+1,delta) : status.text;
                 } finally { read.onClick(); }
             }
+            if (_index===5 && _Number(field.text)!==finished.start) message=_ApplyControl();
             if (fineDrag[_index]) {
                 centers[_index] = _Number(field.text);
                 lastPositions[_index] = 0;
@@ -3592,6 +3622,7 @@ function ProjectAnalysis(layer, data) {
         });
     }
     var shiftConvergence=depthTab.add("checkbox",undefined,"Konvergenzkurve im gewählten Bereich verschieben");
+    shiftConvergence.value=true;
     for (var i = 0; i < names.length; i++) {
         var row = (i === 5 ? depthTab : i < 5 ? geometry : color).add("group");
         var check = row.add("checkbox", undefined, names[i]);
@@ -3883,6 +3914,7 @@ function ProjectAnalysis(layer, data) {
         compare.enabled = outputButton.enabled = curvesButton.enabled = previewRow.enabled = navigation.enabled = area.enabled = tabs.enabled = setupRow.enabled = manual.enabled = !active;
         direct.enabled = single.enabled = !active;
         quick.enabled = !active;
+        batchButton.enabled = !active;
         cancel.enabled = active;
         if (active) {
             bar.value = 0;
@@ -4003,12 +4035,17 @@ function ProjectAnalysis(layer, data) {
         } catch (error) { status.text=String(error); }
     };
     function startQuick(options){
+        job=createQuickJob(options);
+        beginQueue();
+    }
+    function createQuickJob(options){
         var depth=_DepthOptions(), analysisJob, preview, pair, stage=0, output={};
+        var report={sync:null,zoom:null};
         var savedLens=[lensStrength.text,rightStrength.text], savedFormat=format.selection.index;
         var savedStabilize=stabilize.value;
         depth.mode=1;
         depth.validateGeometry=true;
-        depth.adaptive=true;
+        depth.adaptive=options.adaptive!==false;
         function importEye(input){
             return input.fileToImport?app.project.importFile(new ImportOptions(input.fileToImport)):input;
         }
@@ -4020,10 +4057,11 @@ function ProjectAnalysis(layer, data) {
                 try {
                     probe.time=probe.duration/2;
                     _ShowPair(probe,offset);
-                    _CompareSources(false);
+                    report.sync=_CompareSources(false);
                     offset=_SyncSources().offset;
                 } finally { probe.remove(); }
             }
+            report.offset=offset;
             pair=CreateStereoPair(left,right,offset);
             _ShowPair(pair,offset);
             view.selection=0;
@@ -4036,7 +4074,7 @@ function ProjectAnalysis(layer, data) {
                 pair=AlignmentTarget().layer.containingComp;
             } else _Preview();
             preview=app.project.activeItem;
-            analysisJob=StartStereoAnalysis(5,options.color?"1,2,3,4,5,6,7,8,9,10,11,12":"1,2,3,4,5,6",true,depth,false,null);
+            analysisJob=StartStereoAnalysis(options.interval || 5,options.color?"1,2,3,4,5,6,7,8,9,10,11,12":"1,2,3,4,5,6",true,depth,false,null);
         }
         function step(){
             if (stage===0) {
@@ -4053,7 +4091,11 @@ function ProjectAnalysis(layer, data) {
                 if (!state.done) return {percent:2+Math.round(state.percent*0.86),label:state.label};
                 preview.openInViewer();
                 ShowStereoCurves();
-                if (options.crop) CropStereo(AlignmentTarget(),0,pair.duration,false);
+                if (options.crop) report.zoom=CropStereo(AlignmentTarget(),0,pair.duration,!!options.dynamicCrop);
+                report.measurements=state.result.quality.map(function(q,i){
+                    return {time:state.result.keys[i][0],pairs:q.pairs,p95:q.p95Px,engine:q.engine,
+                        validation:q.validation,depthExceeded:q.depth.exceeded,edgeConflict:q.depth.edge};
+                });
                 read.onClick();
                 _RevealKeys();
                 stage++;
@@ -4069,7 +4111,7 @@ function ProjectAnalysis(layer, data) {
                 stage++;
                 if (options.steady) {
                     chooseCameraPoints();
-                    job.tracking=startTracking();
+                    job.tracking=startTracking(options.blocking);
                     return {percent:0,label:trackCamera.text,count:"0 / "+job.tracking.frames};
                 }
             }
@@ -4080,15 +4122,248 @@ function ProjectAnalysis(layer, data) {
             var result=output.preview || preview;
             result.openInViewer();
             result.time=result.workAreaStart;
-            return {done:true,quickResult:result.name};
+            return {done:true,quickResult:result.name,anaglyph:result,sbs:output.preview?result.layer(1).source:pair,report:report};
         }
-        job={step:step,finish:function(success){
+        return {step:step,finish:function(success){
             lensStrength.text=savedLens[0];
             rightStrength.text=savedLens[1];
             format.selection=savedFormat;
             stabilize.value=savedStabilize;
             if (!success && preview) preview.openInViewer();
         }};
+    }
+    var batchFormats=["original","1.85","2.35","2.39"];
+    function batchOptions(item){
+        return {inputs:[{fileToImport:new File(item.left)},{fileToImport:new File(item.right)}],
+            offset:item.offset==="auto"?0:item.offset,sync:item.offset==="auto",color:item.color,
+            crop:true,steady:item.steady,lens:item.lens,aspect:batchFormats.indexOf(item.format),
+            interval:item.interval,adaptive:item.adaptive,dynamicCrop:item.dynamicCrop};
+    }
+    function queueVideo(result,viewName,path,bitrate){
+        return app.run("renderQueue.add",{comp:result[viewName].name,format:"h264",output:path,
+            timeSpan:"comp",audio:"auto",bitrate:bitrate}).id;
+    }
+    function writeQueueFile(path,value){
+        var file=new File(path);
+        if (file.exists) throw Error(path+" – "+_Translate("Bereits vorhanden"));
+        file.encoding="UTF-8";
+        if (!file.open("w")) throw Error(path);
+        try { if (file.write(JSON.stringify(value,null,2))===false) throw Error(path); }
+        finally { file.close(); }
+    }
+    function requireEmptyQueue(){
+        var state=app.run("renderQueue.list",{});
+        if (state.rendering || state.items.length) throw Error(_Translate("Renderliste zuerst leeren."));
+    }
+    function startBatch(config){
+        var index=0;
+        function nextPair(){
+            var item=config.jobs[index],folder=new Folder(config.output+"/"+item.name);
+            if (folder.exists) throw Error(folder.fsName+" – "+_Translate("Bereits vorhanden"));
+            folder.create();
+            if (!folder.exists) throw Error(folder.fsName+" – "+_Translate("Ausgabeordner prüfen"));
+            var prefix=folder.fsName+"/", result=null, video=0;
+            var work=createQuickJob(batchOptions(item)), analyzeStep=work.step, finishPair=work.finish;
+            work.finish=function(success){
+                if (work.renderId){
+                    var queue=app.run("renderQueue.list",{});
+                    if (queue.items.length===1 && queue.items[0].id===work.renderId){
+                        if (queue.rendering) app.run("renderQueue.stop",{});
+                        else app.run("renderQueue.remove",{index:1});
+                    }
+                }
+                finishPair(success);
+            };
+            work.step=function(){
+                var title=(index+1)+" / "+config.jobs.length+" · "+item.name+" · ";
+                if (!result){
+                    var state=analyzeStep();
+                    if (!state.done){state.label=title+state.label;return state;}
+                    result=state;
+                    if (config.project) app.run("file.saveCopy",{path:prefix+item.name+".ecproj"});
+                }
+                if (work.renderId){
+                    var queue=app.run("renderQueue.list",{}), entry=queue.items[0];
+                    if (!entry || entry.id!==work.renderId) throw Error("Render queue changed");
+                    var progress=queue.progress || {};
+                    if (queue.rendering) return {
+                        percent:Math.floor(100*(progress.done||0)/Math.max(1,entry.frames)),
+                        count:(progress.done||0)+" / "+entry.frames,label:title+item.views[video]+".mp4"
+                    };
+                    if (!entry.last_timing || entry.last_timing.frames!==entry.frames) throw Error("Incomplete render: "+item.name);
+                    app.run("renderQueue.remove",{index:1});
+                    work.renderId=null;
+                    video++;
+                }
+                if (video<item.views.length){
+                    requireEmptyQueue();
+                    var name=item.views[video],path=prefix+name+".mp4";
+                    if (new File(path).exists) throw Error(path);
+                    work.renderId=queueVideo(result,name,path,item.bitrate);
+                    app.run("renderQueue.render",{wait:false});
+                    return {percent:0,label:title+name+".mp4"};
+                }
+                writeQueueFile(prefix+"report.json",{settings:item,analysis:result.report});
+                index++;
+                if (index===config.jobs.length) return {done:true,quickResult:index+" · "+config.output};
+                work.finish(true);
+                work.finish=null;
+                job=nextPair();
+                return {percent:0,label:config.jobs[index].name};
+            };
+            return work;
+        }
+        if (config.jobs[0].views.length) requireEmptyQueue();
+        job=nextPair();
+        beginQueue();
+    }
+    function suggestPairs(files){
+        var groups={},pairs=[];
+        for (var i=0;i<files.length;i++){
+            var file=files[i], stem=file.name.replace(/\.(mp4|mov|m4v|avi|mkv|mts|m2ts|webm)$/i,"");
+            if (stem===file.name) continue;
+            var match=/(^|[_. -])(left|right|links|rechts|l|r)(?=$|[_. 0-9-])/i.exec(stem);
+            if (!match) continue;
+            var key="$"+stem.replace(match[0],match[1]).toLowerCase();
+            var group=groups[key] || (groups[key]=[[],[]]);
+            group[/^l/i.test(match[2])?0:1].push(file);
+        }
+        for (var id in groups){
+            var sides=groups[id];
+            if (sides[0].length===1 && sides[1].length===1) pairs.push([sides[0][0],sides[1][0]]);
+        }
+        return pairs;
+    }
+    batchButton.onClick=function(){
+        if (job) return;
+        var dialog=new Window("dialog",batchButton.text),pairs=[];
+        dialog.alignChildren="fill";
+        if (!app.run("prefs.get",{key:"scripting.allowScriptsWriteFiles"})) {
+            var hint=dialog.add("statictext",undefined,_Translate("Für den Export Schreibzugriff erlauben")+"\nSettings › Scripting & Expressions › Allow Scripts to Write Files and Access Network",{multiline:true});
+            hint.preferredSize=[480,65];
+        }
+        function button(parent,label,action){
+            parent.add("button",undefined,_Translate(label)).onClick=function(){
+                try { action(); } catch(error){ alert(String(error)); }
+            };
+        }
+        function option(parent,label,value){
+            var box=parent.add("checkbox",undefined,_Translate(label));
+            box.value=value;
+            return box;
+        }
+        var row=dialog.add("group");
+        var list=dialog.add("dropdownlist",undefined,[]);
+        list.preferredSize.width=480;
+        var paths=dialog.add("statictext",undefined,"",{multiline:true});
+        paths.preferredSize=[480,60];
+        function selected(){return list.selection?list.selection.index:-1;}
+        list.onChange=function(){
+            var pair=pairs[selected()];
+            paths.text=pair?"L   "+pair[0].fsName+"\nR   "+pair[1].fsName:"";
+        };
+        function refresh(index){
+            list.removeAll();
+            for (var i=0;i<pairs.length;i++) list.add("item",(i+1)+" · "+pairs[i][0].name+" / "+pairs[i][1].name);
+            if (pairs.length) list.selection=Math.max(0,Math.min(index,pairs.length-1));
+            list.onChange();
+        }
+        button(row,"Paar hinzufügen",function(){
+            var left=File.openDialog(_Translate("Video links"));
+            if (!left) return;
+            var right=File.openDialog(_Translate("Video rechts"));
+            if (right){pairs.push([left,right]);refresh(pairs.length-1);}
+        });
+        button(row,"Ordner durchsuchen",function(){
+            var folder=Folder.selectDialog(_Translate("Ordner durchsuchen"));
+            if (!folder) return;
+            var found=suggestPairs(folder.getFiles());
+            var first=pairs.length;
+            found.forEach(function(pair){
+                if (!pairs.some(function(existing){
+                    return existing[0].fsName===pair[0].fsName && existing[1].fsName===pair[1].fsName;
+                })) pairs.push(pair);
+            });
+            refresh(first);
+            alert(found.length+" · "+_Translate("Eindeutige L/R-Paare. Weitere Paare manuell hinzufügen."));
+        });
+        button(row,"L ↔ R",function(){var i=selected();if(i>=0){pairs[i].reverse();refresh(i);}});
+        button(row,"Entfernen",function(){var i=selected();if(i>=0){pairs.splice(i,1);refresh(i);}});
+        var sync=option(dialog,"Automatisch synchronisieren",true);
+        var color=option(dialog,"Farben angleichen",true);
+        var steady=option(dialog,"Beide Augen gemeinsam stabilisieren",false);
+        var adaptive=option(dialog,"Adaptive Analyse",true);
+        var dynamic=option(dialog,"Dynamischer Bildbeschnitt",false);
+        var optics=dialog.add("group");
+        var strength=_Input(optics,_Translate("Weitwinkel (%)"),0);
+        var rightStrengthField=_Input(optics,_Translate("Rechts (%) – leer = links"),"");
+        var aspect=optics.add("dropdownlist",undefined,["Original","1.85:1","2.35:1","2.39:1"]);
+        aspect.selection=0;
+        var settings=dialog.add("group");
+        var intervalField=_Input(settings,_Translate("Intervall (s)"),5);
+        var rate=_Input(settings,"MP4 · H.264 (kbit/s)",16000);
+        var outputs=dialog.add("group");
+        var sbs=option(outputs,"Side-by-Side Full",true);
+        var ana=option(outputs,"Anaglyph Rot/Cyan",false);
+        var project=option(dialog,"Kopie des gesamten Projekts nach jedem Paar (.ecproj)",true);
+        var destination=dialog.add("group");
+        var pathField=destination.add("edittext",undefined,"");
+        pathField.characters=34;
+        button(destination,"Zielordner",function(){
+            var folder=Folder.selectDialog(_Translate("Zielordner"));
+            if (folder) pathField.text=folder.fsName;
+        });
+        function collect(){
+            if (!pairs.length) throw Error(_Translate("Beide Videos auswählen."));
+            var folder=new Folder(pathField.text);
+            if (!pathField.text || !folder.exists) throw Error(_Translate("Ausgabeordner prüfen"));
+            var a=_Bound(strength,95),b=/\S/.test(rightStrengthField.text)?_Bound(rightStrengthField,95):a;
+            var seconds=_Number(intervalField.text),bitrate=_Number(rate.text);
+            if (!(seconds>0 && bitrate>=1 && bitrate===Math.floor(bitrate))) throw Error("s / kbit/s");
+            var views=[];
+            if (sbs.value) views.push("sbs");
+            if (ana.value) views.push("anaglyph");
+            if (!views.length && !project.value) throw Error("MP4 / .ecproj");
+            var jobs=[];
+            for (var i=0;i<pairs.length;i++){
+                var left=pairs[i][0],right=pairs[i][1];
+                if (!left.exists || !right.exists || left.fsName.toLowerCase()===right.fsName.toLowerCase()) throw Error(_Translate("Beide Videos auswählen."));
+                var name=(i+1)+"-"+left.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_.-]/g,"_")+"-3D";
+                var target=new Folder(folder.fsName+"/"+name);
+                if (target.exists) throw Error(target.fsName+" – "+_Translate("Bereits vorhanden"));
+                jobs.push({name:name,left:left.fsName,right:right.fsName,offset:sync.value?"auto":0,
+                    interval:seconds,lens:[a,b],format:batchFormats[aspect.selection.index],color:color.value,
+                    steady:steady.value,adaptive:adaptive.value,dynamicCrop:dynamic.value,views:views,bitrate:bitrate});
+            }
+            return {output:folder.fsName,project:project.value,jobs:jobs};
+        }
+        var actions=dialog.add("group");
+        button(actions,"Abbrechen",function(){dialog.close(0);});
+        button(actions,"µGulp JSON",function(){
+            var config=collect();
+            var exportDialog=new Window("dialog","µGulp · batch.local.json");
+            exportDialog.alignChildren="fill";
+            var json=exportDialog.add("edittext",undefined,JSON.stringify(config,null,2),{multiline:true,readonly:true,scrolling:true});
+            json.preferredSize=[500,300];
+            var controls=exportDialog.add("group");
+            button(controls,"Abbrechen",function(){exportDialog.close(0);});
+            button(controls,"JSON …",function(){
+                var file=File.saveDialog("µGulp · batch.local.json");
+                if (!file) return;
+                writeQueueFile(/\.json$/i.test(file.fsName)?file.fsName:file.fsName+".json",config);
+                exportDialog.close(1);
+            });
+            exportDialog.show();
+        });
+        button(actions,"Starten",function(){
+            var config=collect();
+            startBatch(config);
+            dialog.close(1);
+        });
+        dialog.show();
+    };
+
+    function beginQueue(){
         callback="ecs3dQuick"+Date.now();
         $.global[callback]=_Tick;
         _Busy(true);
@@ -4096,7 +4371,7 @@ function ProjectAnalysis(layer, data) {
     }
 
     function _Schedule() {
-        timer = app.scheduleTask("$.global." + callback + "()", job && job.tracking ? 150 : 10, false);
+        timer = app.scheduleTask("$.global." + callback + "()", job && (job.tracking || job.renderId) ? 150 : 10, false);
     }
     function _Tick() {
         timer = null;
@@ -4356,47 +4631,21 @@ function ProjectAnalysis(layer, data) {
     if (typeof ecs3dBatchJob!=="undefined") {
         var request=ecs3dBatchJob;
         request.plugins.forEach(function(path){app.run("effect.plugins.load",{path:path});});
-        var batchLeft=app.project.importFile(new ImportOptions(new File(request.left)));
-        var batchRight=app.project.importFile(new ImportOptions(new File(request.right)));
-        var offset=request.offset,syncReport=null;
-        if (offset==="auto") {
-            var temporary=CreateStereoPair(batchLeft,batchRight,0);
-            temporary.time=temporary.duration/2;
-            read.onClick();
-            syncReport=_CompareSources(false);
-            $.writeln(syncReport);
-            offset=_SyncSources().offset;
-            temporary.remove();
-        }
-        var batchPair=CreateStereoPair(batchLeft,batchRight,offset);
-        if (request.lens[0] || request.lens[1]) {
-            lensStrength.text=String(request.lens[0]);
-            rightStrength.text=String(request.lens[1]);
-            format.selection=request.format;
-            _RectifiedPair();
-            batchPair=AlignmentTarget().layer.containingComp;
-        } else _Preview();
-        var batchOptions=_DepthOptions();
-        batchOptions.mode=1;
-        batchOptions.validateGeometry=true;
-        batchOptions.adaptive=request.adaptive;
-        var batchAnalysis=StartStereoAnalysis(request.interval,
-            request.color?"1,2,3,4,5,6,7,8,9,10,11,12":"1,2,3,4,5,6",true,batchOptions,false,null);
+        var options=batchOptions(request);
+        options.blocking=true;
+        job=createQuickJob(options);
         var state,progress=-10;
         do {
-            state=batchAnalysis.step();
-            if (state.percent>=progress+10) {
+            state=job.step();
+            if (state.percent>=progress+10 || state.percent<progress) {
                 progress=state.percent;
                 $.writeln(progress+"% "+state.label);
             }
         } while (!state.done);
-        ShowStereoCurves();
-        var batchZoom=CropStereo(AlignmentTarget(),0,batchPair.duration,request.dynamicCrop);
-        var batchPreview=app.project.activeItem;
+        job.finish(true);
+        job=null;
         request.outputs.forEach(function(output){
-            var comp=output.view==="sbs"?batchPair:batchPreview;
-            app.run("renderQueue.add",{comp:comp.name,format:"h264",output:output.path,
-                timeSpan:"comp",audio:"auto",bitrate:request.bitrate});
+            queueVideo(state,output.view,output.path,request.bitrate);
         });
         if (request.outputs.length) {
             app.run("renderQueue.render",{wait:true});
@@ -4406,11 +4655,7 @@ function ProjectAnalysis(layer, data) {
             })) throw Error("Incomplete stereo render.");
             request.outputs.forEach(function(){app.run("renderQueue.remove",{index:1});});
         }
-        $.writeln("ECS3D_RESULT "+JSON.stringify({offset:offset,sync:syncReport,zoom:batchZoom,
-            measurements:state.result.quality.map(function(q,i){
-                return {time:state.result.keys[i][0],pairs:q.pairs,p95:q.p95Px,engine:q.engine,
-                    validation:q.validation,depthExceeded:q.depth.exceeded,edgeConflict:q.depth.edge};
-            })}));
+        $.writeln("ECS3D_RESULT "+JSON.stringify(state.report));
         return;
     }
     read.onClick();

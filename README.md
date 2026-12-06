@@ -44,6 +44,8 @@ Tracking runs in the background. Its counter starts at zero for this stage. Canc
 
 Turn off Compact view to show the tabs. ECS3D remembers this choice. Open Videos, then Analysis. Use the work area for selective changes. Missing linked preview controls are restored when read. Save to retain the repair. For Local Match, inspect moving edges and reflections in each eye and reduce detail transfer if outlines double.
 
+Batch processing lets you review L/R pairs, choose an output folder and export side-by-side or red/cyan MP4 files. Panel exports require script write access and an empty render queue. Each optional project copy includes the whole open project. For separate projects, copy the µGulp JSON into batch.local.json and run Process stereo queue. Set steady to true for shared stabilization.
+
 ### Highlights
 
 - Automatically correct vertical offset, rotation, scale and perspective
@@ -249,6 +251,8 @@ Das Tracking läuft im Hintergrund. Der Bildzähler beginnt für diesen Schritt 
 
 Schalte die Kompaktansicht aus, um die Reiter einzublenden. ECS3D merkt sich die Auswahl. Öffne zuerst Videos, dann Analyse. Begrenze Änderungen über den Arbeitsbereich. Fehlende verknüpfte Vorschauregler werden beim Einlesen wiederhergestellt. Speichere die Reparatur im Projekt. Prüfe bei Local Match bewegte Kanten und Reflexionen für jedes Auge einzeln. Reduziere bei Doppelkonturen den Detailtransfer.
 
+Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und exportierst Side-by-Side oder Rot/Cyan als MP4. Der Panel-Export braucht Schreibzugriff für Skripte und eine leere Renderliste. Jede optionale Projektkopie enthält das gesamte geöffnete Projekt. Für getrennte Projekte kopiere das µGulp-JSON in batch.local.json und starte „Stereo-Warteschlange verarbeiten“. Mit steady auf true stabilisierst du beide Augen gemeinsam.
+
 ### Auf einen Blick
 
 - Höhenversatz, Drehung, Maßstab und Perspektive automatisch korrigieren
@@ -390,6 +394,8 @@ El seguimiento en segundo plano tiene su propio contador desde cero. Puedes canc
 
 Desactiva la vista compacta para ver las pestañas. ECS3D recuerda la elección. Abre Vídeos y luego Análisis. Limita los cambios al área de trabajo. Al leer se recuperan los controles vinculados que faltan. Guarda el proyecto. En Local Match comprueba bordes y reflejos en cada ojo y reduce la transferencia de detalle si aparecen contornos dobles.
 
+En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo o rojo/cian. El panel necesita permiso de escritura y una cola vacía. Cada copia incluye el proyecto completo. Para proyectos separados copia el JSON de µGulp a batch.local.json. Usa steady para estabilizar.
+
 ### Funciones destacadas
 
 - Corrección automática de altura, rotación, escala y perspectiva
@@ -521,6 +527,8 @@ Le suivi en arrière-plan possède son propre compteur à partir de zéro. Vous 
 **Réglages manuels**
 
 Désactivez la vue compacte pour afficher les onglets. ECS3D mémorise ce choix. Ouvrez Vidéos puis Analyse. Limitez les corrections à la zone de travail. La lecture restaure les commandes liées manquantes. Enregistrez le projet. Dans Local Match, vérifiez les reflets et contours mobiles de chaque œil. Réduisez le transfert de détails en cas de contours doubles.
+
+Le traitement par lots permet de vérifier les paires et de choisir le dossier et les MP4 côte à côte ou rouge/cyan. Autorisez l’écriture et videz la file de rendu. Chaque copie contient tout le projet. Pour des projets séparés, copiez le JSON µGulp dans batch.local.json. Activez steady pour stabiliser.
 
 ### Points forts
 
@@ -654,6 +662,8 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 コンパクト表示を解除するとタブが表示されます。設定は保存されます。動画、解析の順に開き、作業範囲で調整区間を限定します。欠落したリンク済みコントロールは読み込み時に復元されるため保存してください。Local Match では左右別々に動く輪郭と反射を確認し、二重になる場合は細部転送を弱めます。
 
+一括処理で左右ペアと保存先を確認し、並列または赤／シアンの MP4 を出力します。書き込み許可と空のレンダーキューが必要です。コピーはプロジェクト全体を含みます。個別に保存するには µGulp JSON を batch.local.json にコピーします。steady で手ぶれを補正します。
+
 ### 主な機能
 
 - 上下ずれ、回転、倍率、遠近を自動補正
@@ -785,6 +795,8 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 **수동 조정**
 
 간결한 보기를 끄면 탭이 표시됩니다. 선택은 저장됩니다. 영상 다음에 분석을 열고 작업 영역으로 범위를 제한하세요. 누락된 연결 컨트롤은 읽을 때 복원되므로 프로젝트를 저장하세요. Local Match에서 양쪽 눈의 움직이는 윤곽과 반사를 확인하고 이중 윤곽이 생기면 세부 전송을 줄이세요.
+
+일괄 처리에서 좌우 쌍과 출력 폴더를 확인하고 좌우 병렬 또는 적청 MP4를 선택합니다. 쓰기 권한과 빈 렌더 대기열이 필요합니다. 복사본은 전체 프로젝트를 포함합니다. 개별 프로젝트는 µGulp JSON을 batch.local.json에 복사하세요. steady로 안정화를 켭니다.
 
 ### 주요 기능
 
@@ -918,6 +930,8 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 Отключите компактный вид для доступа к вкладкам. Выбор сохраняется. Откройте видео, затем анализ. Ограничьте изменения рабочей областью. При чтении восстанавливаются недостающие связанные регуляторы. Сохраните проект. В Local Match проверьте движение и отражения для каждого глаза. При двоении уменьшите перенос деталей.
 
+В пакетной обработке проверьте пары, выберите папку и MP4 с парой по горизонтали или анаглифом. Нужны разрешение записи и пустая очередь рендера. Копия содержит весь проект. Для отдельных проектов скопируйте JSON µGulp в batch.local.json. Включите steady для стабилизации.
+
 ### Основные возможности
 
 - Автокоррекция смещения по высоте, поворота, масштаба и перспективы
@@ -1049,6 +1063,8 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 **手动微调**
 
 关闭紧凑视图即可显示选项卡。系统会记住此设置。先打开视频，再打开分析，用工作区限制调整范围。读取时会恢复缺失的关联控件，请保存项目。在 Local Match 中分别检查双眼的运动边缘和反光，出现重影时降低细节传递强度。
+
+批量处理中可核对左右配对，选择输出目录及左右并排或红青 MP4。面板需要脚本写入权限和空渲染队列。副本包含整个项目。若要分别保存项目，请将 µGulp JSON 复制到 batch.local.json。启用 steady 可同步防抖。
 
 ### 主要功能
 

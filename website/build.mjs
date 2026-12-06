@@ -47,6 +47,7 @@ function readmeHighlights(locale,t) {
         t.quickTracking,
         "**"+t.manualWorkflow+"**",
         t.quickManual,
+        t.quickBatch,
         "### "+t.highlights,
         list(features),
         "<!-- end highlights "+locale+" -->"
@@ -181,7 +182,7 @@ ${verification}
 <p>${escape(t.quickPair).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>
 <p>${t.quickReview}</p>
 <details><summary>${t.manualWorkflow}</summary>
-<p>${t.quickOptions}</p><p>${t.quickTracking}</p><p>${t.quickManual}</p></details></section>
+<p>${t.quickOptions}</p><p>${t.quickTracking}</p><p>${t.quickManual}</p><p>${t.quickBatch}</p></details></section>
 <section id="highlights"><h2>${t.highlights}</h2>
 <ul class="highlights">${highlights(features)}</ul></section>
 <section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
