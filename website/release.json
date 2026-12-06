@@ -1,4 +1,4 @@
 {
-    "version": "0.2.0-beta",
-    "installer": false
+    "version": "0.5.0-beta",
+    "installer": true
 }
