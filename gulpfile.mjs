@@ -110,10 +110,23 @@ async function Check() {
     execFileSync(PYTHON, ["-c", "import ast, pathlib, zipfile; ast.parse(pathlib.Path('ecs3d.py').read_text(encoding='utf8')); zipfile.ZipFile('" + MANUAL + "').read('word/document.xml')"]);
 }
 
-async function Preview() {
-    const args = JSON.parse(process.env.ECS3D_ARGS || '["--help"]');
-    execFileSync(PYTHON, ["ecs3d.py", ...args], { stdio: "inherit" });
+export async function batchStereo() {
+    const {processQueue}=await import("./tools/batch.mjs");
+    await Plugin();
+    await processQueue(process.env.ECS3D_BATCH || "batch.local.json",cli,panelSource,modules.map(item=>item.output));
 }
+
+async function Preview() {
+    const args = JSON.parse(process.env.ECS3D_ARGS || "[]");
+    if (!Array.isArray(args) || args.some(arg => typeof arg !== "string")) {
+        throw new Error('ECS3D_ARGS must be a JSON array of strings.');
+    }
+    if (!args.length) return openDemo();
+    execFileSync(PYTHON, ["ecs3d.py", ...args], { cwd:root, stdio:"inherit" });
+}
+batchStereo.µDisplayName = 'Process stereo queue<context="µDisplayName"/>'.i18xRegister();
+batchStereo.µGroup = 'Development<context="µGroup"/>'.i18xRegister();
+batchStereo.µAutoClose = false;
 Preview.µAutoClose = false;
 
 const wasmTarget = "wasm32-unknown-unknown";

@@ -21,5 +21,20 @@
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "Starte EffectCraft neu und öffne Fenster → ECS3D. Probiere CHD-Auto.ecproj mit beiden MP4-Dateien im selben Ordner aus. Arbeite während der Beta mit einer Kopie.",
 	"Source<context=\"website source\"/>": "Quellcode",
 	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "Entpacke die ZIP-Datei. Wähle in EffectCraft 0.26.0 unter Windows den Menüpunkt Effect → Install Effect Plug-in Bundle (Folder) und öffne den entpackten Ordner ECS3D. Das Paket enthält das Panel und alle vier Effekte.",
-	"Download<context=\"website download\"/>": "Herunterladen"
+	"Download<context=\"website download\"/>": "Herunterladen",
+	"Highlights<context=\"website highlights\"/>": "Auf einen Blick",
+	"Included in<context=\"website released\"/>": "Enthalten in",
+	"Additional features in the development build<context=\"website development\"/>": "Zusätzlich in der Entwicklungsversion",
+	"Automatically correct vertical offset, rotation, scale and perspective<context=\"website alignHighlight\"/>": "Höhenversatz, Drehung, Maßstab und Perspektive automatisch korrigieren",
+	"Synchronize two recordings by motion or frame number<context=\"website timeHighlight\"/>": "Zwei Aufnahmen anhand von Bewegung oder Bildnummer synchronisieren",
+	"Adjust convergence and fine-tune alignment with interpolated keyframes<context=\"website depthHighlight\"/>": "Konvergenz und Justage mit interpolierten Keyframes nachbearbeiten",
+	"Match color, brightness and contrast between cameras<context=\"website colorHighlight\"/>": "Farbe, Helligkeit und Kontrast beider Kameras angleichen",
+	"Create side-by-side, top/bottom, row or column interleaved and anaglyph views<context=\"website outputHighlight\"/>": "Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen",
+	"Use the panel and manuals in eight languages. The code is MIT licensed.<context=\"website accessHighlight\"/>": "Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.",
+	"Compare audio and motion, check for drift and estimate left/right eye order<context=\"website syncHighlight\"/>": "Ton und Bewegung vergleichen, Zeitdrift prüfen und Augenfolge abschätzen",
+	"Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1<context=\"website lensHighlight\"/>": "Weitwinkel je Auge entzerren und Kameraprofile für Breitbild bis 2,39:1 speichern",
+	"Stabilize both eyes with a shared translation, rotation and scale<context=\"website motionHighlight\"/>": "Beide Augen mit identischer Verschiebung, Drehung und Skalierung stabilisieren",
+	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "Gemeinsamen Bildausschnitt fest oder dynamisch berechnen",
+	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "Justage mit Subpixelmessungen verfeinern, Messpunktpaare bearbeiten und verbleibende Höhenfehler messen",
+	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen"
 }

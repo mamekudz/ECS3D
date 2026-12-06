@@ -86,14 +86,14 @@ impl Grid {
         (xy-x*y/25.)/(xx*yy).sqrt()
     }
 
-    fn matches(&self, right:&Grid) -> Vec<Pair> {
+    fn matches(&self, right:&Grid, stride:usize) -> Vec<Pair> {
         let (w,h) = (self.w,self.h);
         let rx = (w*15).div_ceil(100);
         let ry = w.div_ceil(20);
         let mut pairs = Vec::new();
         let mut candidates = Vec::new();
-        for y in (3..h-3).step_by(3) {
-            'point: for x in (3..w-3).step_by(3) {
+        for y in (3..h-3).step_by(stride) {
+            'point: for x in (3..w-3).step_by(stride) {
                 let a = y*w+x;
                 let (mut best,mut bx,mut by) = (-1.,0,0);
                 candidates.clear();
@@ -171,11 +171,24 @@ fn refine_source(frame:&[Pixel], width:usize, height:usize, w:usize, h:usize, p:
     let mut energy=0.;
     for v in &mut patch { *v-=mean; energy+=v.powi(2); }
     if energy<0.002 {return false;}
+    // Adjacent search windows overlap. Convert the right-eye neighbourhood
+    // once, including the one-pixel border needed for subpixel refinement.
+    let span=(2*margin+1) as usize;
+    let mut tile=Vec::with_capacity(span*span);
+    for y in ry-margin..=ry+margin {
+        for x in rx-margin..=rx+margin {
+            tile.push(luminance(width as isize+x,y));
+        }
+    }
     let score=|x:isize,y:isize| {
         let (mut sum,mut square,mut cross)=(0.,0.,0.);
-        for (i,&a) in patch.iter().enumerate() {
-            let b=luminance(width as isize+x+2*(i%SIDE) as isize-HALF,y+2*(i/SIDE) as isize-HALF);
-            sum+=b; square+=b*b; cross+=a*b;
+        let start=(y-ry+margin-HALF) as usize*span+(x-rx+margin-HALF) as usize;
+        for row in 0..SIDE {
+            let base=start+2*row*span;
+            for col in 0..SIDE {
+                let b=tile[base+2*col];
+                sum+=b; square+=b*b; cross+=patch[row*SIDE+col]*b;
+            }
         }
         cross/(energy*(square-sum*sum/COUNT).max(1e-12)).sqrt()
     };
@@ -311,6 +324,70 @@ fn fit(points:&[Pair],width:f64,mask:u32,initial:Key,seed:Option<Key>) -> Option
     Some(Fit {key,good,generations,seed_error})
 }
 
+fn spatial_candidate(good:&[Pair],width:f64,mask:u32,mut key:Key)->Key {
+    let genes:Vec<_>=(1..=5).filter(|&id|enabled(mask,id)).collect();
+    let low=[0.,-10.,-width*0.12,0.85,-0.2,-0.2];
+    let high=[0.,10.,width*0.12,1.15,0.2,0.2];
+    // Reduce the influence of densely textured regions without giving an
+    // isolated correspondence more than three times the weight of another.
+    let cell=|p:&Pair| {
+        let bin=|v:f64| ((v+0.5)*8.).floor().clamp(0.,7.) as usize;
+        bin(p.x)+8*bin(p.y)
+    };
+    let mut counts=[0usize;64];
+    for p in good { counts[cell(p)]+=1; }
+    let weights:Vec<_>=good.iter().map(|p|1./(counts[cell(p)] as f64).sqrt().min(3.)).collect();
+    let score=|k:&Key| good.iter().map(residual(k,width)).zip(&weights)
+        .map(|(e,w)|w*(1.+e*e).sqrt()).sum::<f64>();
+    let mut best=score(&key);
+    // Solve the coupled rotation, scale and perspective increments together.
+    // Damping keeps nearly collinear feature sets from producing huge steps.
+    for _ in 0..12 {
+        let mut normal=[[0.;7];6];
+        let (sin,cos)=key[1].to_radians().sin_cos();
+        for (p,weight) in good.iter().zip(&weights) {
+            let d=1.+key[4]*p.x+key[5]*p.y;
+            let y=width*(sin*p.x+cos*p.y);
+            let predicted=(key[3]*y+key[2])/d;
+            let e=predicted-width*p.target;
+            let jac=[0.,(width*key[3]*(cos*p.x-sin*p.y)).to_radians()/d,
+                1./d,y/d,-predicted*p.x/d,-predicted*p.y/d];
+            let w=weight/(1.+e*e).sqrt();
+            for &i in &genes {
+                for &j in &genes { normal[i][j]+=w*jac[i]*jac[j]; }
+                normal[i][6]-=w*jac[i]*e;
+            }
+        }
+        for &i in &genes { normal[i][i]=normal[i][i]*1.001+1e-8; }
+        for &i in &genes {
+            let pivot=normal[i][i];
+            for j in i..=6 { normal[i][j]/=pivot; }
+            for &row in &genes {
+                if row==i { continue; }
+                let factor=normal[row][i];
+                for j in i..=6 { normal[row][j]-=factor*normal[i][j]; }
+            }
+        }
+        let mut candidate=key;
+        for &id in &genes { candidate[id]=(key[id]+normal[id][6]).clamp(low[id],high[id]); }
+        let value=score(&candidate);
+        if !value.is_finite() || value>=best { break; }
+        key=candidate;
+        best=value;
+    }
+    key
+}
+
+// These control pairs select the model. Their scores are diagnostics,
+// not an independent estimate of accuracy on unseen footage.
+fn control_errors(points:&[(usize,Pair)],width:f64,key:&Key)->(f64,f64,f64) {
+    let error=residual(key,width);
+    let mut values:Vec<_>=points.iter().map(|(_,p)|error(p)).collect();
+    values.sort_by(f64::total_cmp);
+    let n=values.len();
+    (values.iter().sum::<f64>()/n as f64,values[n/2],values[(95*n).div_ceil(100)-1])
+}
+
 // Twelve header bytes: magic, payload length and FNV-1a (little endian).
 // A newline separates the numeric header from the nine-byte point records.
 fn analyze(frame:&[Pixel],width:usize,height:usize,params:&[f64]) -> Vec<u8> {
@@ -325,23 +402,39 @@ fn analyze(frame:&[Pixel],width:usize,height:usize,params:&[f64]) -> Vec<u8> {
     let mut coarse=0;
     let mut seed=None;
     if w==160 {
-        let pairs=left.half().matches(&right.half());
+        let pairs=left.half().matches(&right.half(),3);
         coarse=pairs.len();
         seed=fit(&pairs,width as f64,mask,initial,None).map(|f|f.key);
     }
-    let mut pairs=left.matches(&right);
+    let mut pairs=left.matches(&right,3);
     if w>80 {
         let mut refined=pairs.clone();
         refined.retain_mut(|p| refine_source(frame,width,height,w,h,p));
+        // Sparse shots otherwise fall back to coarse grid coordinates.
+        // Re-sample rather than duplicating the original correspondences.
+        if refined.len()<100 {
+            let mut dense=left.matches(&right,1);
+            dense.retain_mut(|p| refine_source(frame,width,height,w,h,p));
+            if dense.len()>refined.len() { refined=dense; }
+        }
         if refined.len()>=25 {pairs=refined;}
     }
     let reserve=pairs.len()>=25;
     let (validation,training):(Vec<_>,Vec<_>)=pairs.into_iter().enumerate()
         .partition(|(i,_)|reserve && i%5==2);
     let training:Vec<_>=training.into_iter().map(|(_,p)|p).collect();
-    let Some(result)=fit(&training,width as f64,mask,initial,seed) else {
+    let Some(mut result)=fit(&training,width as f64,mask,initial,seed) else {
         return b"insufficient matches".to_vec();
     };
+    if validation.len()>=20 {
+        let candidate=spatial_candidate(&result.good,width as f64,mask,result.key);
+        let (mean,mid,tail)=control_errors(&validation,width as f64,&result.key);
+        let (new_mean,new_mid,new_tail)=control_errors(&validation,width as f64,&candidate);
+        if new_mean<=mean && new_mid<=mid+0.05 && new_tail<=tail+0.05
+            && new_mean+0.2*new_tail<mean+0.2*tail {
+            result.key=candidate;
+        }
+    }
     let mut header=format!("{w},{h},{coarse},{},{}",result.generations,result.seed_error);
     for value in &result.key[1..] { header.push_str(&format!(",{value}")); }
     header.push('\n');
@@ -381,6 +474,27 @@ pub unsafe extern "C" fn ec_render(pixels:*mut f32,width:usize,height:usize,para
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn spatial_fit_recovers_height_and_rotation_without_touching_locked_channels() {
+        let mut key=[0.;13];
+        key[3]=1.;
+        key[6]=12.;
+        let mut points=Vec::new();
+        for i in -4..=4 {
+            for j in -2..=2 {
+                let x=i as f64/10.;
+                let y=j as f64/10.;
+                let angle=0.4_f64.to_radians();
+                let target=angle.sin()*x+angle.cos()*y+3./1920.;
+                points.push(Pair{x,y,target,left:[0.;4],right:[0.;4],grid:[0;4]});
+            }
+        }
+        let fitted=spatial_candidate(&points,1920.,3,key);
+        assert!((fitted[1]-0.4).abs()<0.001);
+        assert!((fitted[2]-3.).abs()<0.001);
+        assert_eq!(fitted[3..],key[3..]);
+    }
 
     #[test]
     fn source_refinement_separates_disparity_from_height() {

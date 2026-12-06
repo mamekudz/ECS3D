@@ -3,7 +3,7 @@
     "id": "de.dongleware.ecs3d.preview",
     "name": "ECS3D Preview",
     "category": "ECS3D",
-    "version": "0.2.0-beta",
+    "version": "0.3.0-beta",
     "author": "Meinolf Amekudzi",
     "params": [
         {
@@ -22,7 +22,8 @@
                 "Top and Bottom",
                 "Side by Side Half",
                 "Top and Bottom Half",
-                "Stereo crop"
+                "Stereo crop",
+                "Wide angle (single eye)"
             ],
             "default": 0
         },
@@ -43,6 +44,26 @@
             "max": 400,
             "default": 100,
             "decimals": 3
+        },
+        {
+            "id": "radial",
+            "name": "Wide angle correction (%)",
+            "type": "slider",
+            "min": 0, "max": 95, "default": 0, "decimals": 2
+        },
+        {
+            "id": "source_fraction",
+            "name": "Source width (%)",
+            "type": "slider",
+            "min": 1, "max": 100, "default": 100, "decimals": 5
+        },
+        {
+            "id": "crop_x", "name": "Shared crop center X (%)", "type": "slider",
+            "min": -50, "max": 50, "default": 0, "decimals": 6
+        },
+        {
+            "id": "crop_y", "name": "Shared crop center Y (%)", "type": "slider",
+            "min": -50, "max": 50, "default": 0, "decimals": 6
         }
     ]
 }

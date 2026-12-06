@@ -67,17 +67,24 @@ function MotionTrace(text,layer,first,last,fps) {
 function MotionOffset(a,b,minimum) {
     var best=-2, second=-2, offset=0;
     for (var shift=0;shift<=b.length-a.length;shift++) {
-        var aa=0,bb=0,ab=0;
-        for (var i=0;i<a.length;i++) {
-            for (var j=0;j<a[i].length;j++) {
-                var x=a[i][j], y=b[i+shift][j];
-                aa+=x*x;
-                bb+=y*y;
-                ab+=x*y;
+        // Similar motion may lie in different columns in the two views.
+        // Keep one score per time offset so spatial alternatives do not
+        // compete with the same frame in the ambiguity check.
+        var score=-2;
+        for (var dx=-2;dx<=2;dx++) {
+            var aa=0,bb=0,ab=0;
+            for (var i=0;i<a.length;i++) {
+                for (var j=0;j<a[i].length;j++) {
+                    var col=j%8+dx;
+                    if (col<0 || col>=8 || j+dx>=a[i].length) continue;
+                    var x=a[i][j], y=b[i+shift][j+dx];
+                    aa+=x*x;
+                    bb+=y*y;
+                    ab+=x*y;
+                }
             }
+            if (aa>0 && bb>0) score=Math.max(score,ab/Math.sqrt(aa*bb));
         }
-        if (!(aa>0 && bb>0)) continue;
-        var score=ab/Math.sqrt(aa*bb);
         if (score>best) {
             second=best;
             best=score;
@@ -88,14 +95,126 @@ function MotionOffset(a,b,minimum) {
     return offset;
 }
 
+// Use separate temporary compositions so muted tracks in the working pair
+// and any other audio layers cannot affect the comparison.
+function AudioEnvelope(source,first,count,fps) {
+    var comp=app.project.items.addComp("ECS3D Audio",128,72,1,count/fps,fps);
+    try {
+        var layer=comp.layers.add(source);
+        layer.startTime=-first/fps;
+        layer.audioEnabled=true;
+        comp.openInViewer();
+        layer.selected=true;
+        var result=app.run("keys.audioToKeyframes",{});
+        var amplitude=comp.layer(1);
+        if (!result || !amplitude || amplitude.id!==result.layer) throw Error("Keine eindeutige Tonspur");
+        var both=amplitude.property("ADBE Effect Parade").property(3).property(1);
+        var values=[];
+        for (var i=1;i<=Math.min(count,both.numKeys);i++)
+            values.push(Math.log(1+both.keyValue(i)));
+        return values;
+    } finally { comp.remove(); }
+}
+
+function EnvelopeOffset(a,b,minimum,maximum) {
+    var start=Math.max(1,1-minimum),end=Math.min(a.length,b.length-maximum);
+    if (end-start<30) throw Error("Keine eindeutige Tonspur");
+    var best=-2,second=-2,offset=0;
+    for (var shift=minimum;shift<=maximum;shift++) {
+        var aa=0,bb=0,ab=0;
+        for (var i=start;i<end;i++) {
+            var x=a[i]-a[i-1],y=b[i+shift]-b[i+shift-1];
+            aa+=x*x; bb+=y*y; ab+=x*y;
+        }
+        if (aa<0.001 || bb<0.001) continue;
+        var score=ab/Math.sqrt(aa*bb);
+        if (score>best) { second=best; best=score; offset=shift; }
+        else if (score>second) second=score;
+    }
+    if (best<0.25 || best-second<0.04) throw Error("Keine eindeutige Tonspur");
+    return offset;
+}
+
+function FindAudioOffset(pair,radius) {
+    if (!pair.left.hasAudio || !pair.right.hasAudio) throw Error("Keine eindeutige Tonspur");
+    var timing=StereoTiming(pair.left,pair.right,pair.offset),fps=timing.fps;
+    var count=Math.min(timing.frames,Math.round(12*fps)+2*radius);
+    var first=Clamp(pair.center-timing.left-Math.floor(count/2),0,timing.frames-count);
+    var active=app.project.activeItem;
+    try {
+        var a=AudioEnvelope(pair.left,timing.left+first,count,fps);
+        var b=AudioEnvelope(pair.right,timing.right+first,count,fps);
+        return pair.offset+EnvelopeOffset(a,b,-radius,radius);
+    } finally { if (active && active.layers) active.openInViewer(); }
+}
+
+// In upright outdoor footage the lower part often contains nearer objects.
+// Compare disparities within columns to cancel a constant convergence shift.
+// This is a suggestion only: overhead shots can reverse the depth gradient.
+function EyeOrderVote(points,aspect) {
+    var votes=[];
+    for (var column=0;column<4;column++) {
+        var upper=[],lower=[];
+        for (var i=0;i<points.length;i++) {
+            var p=points[i],x=(p.leftX+p.x)/2,y=(p.target+p.y)*aspect/2;
+            if (Math.floor((x+0.5)*4)!==column) continue;
+            if (y< -0.06) upper.push(p.leftX-p.x);
+            if (y>0.06) lower.push(p.leftX-p.x);
+        }
+        if (upper.length<3 || lower.length<3) continue;
+        var delta=Quantile(lower,0.5)-Quantile(upper,0.5);
+        if (Math.abs(delta)>=0.004) votes.push(delta>0 ? 1 : -1);
+    }
+    if (votes.length<2) return 0;
+    var sum=0;
+    for (var j=0;j<votes.length;j++) sum+=votes[j];
+    return Math.abs(sum)>=0.6*votes.length ? (sum>0 ? 1 : -1) : 0;
+}
+
+function StartEyeOrder(pair) {
+    var timing=StereoTiming(pair.left,pair.right,pair.offset);
+    var w=64,h=Math.max(16,Math.round(w*pair.left.height/pair.left.width));
+    var active=app.project.activeItem,frame=0,votes=0,agree=0;
+    var samples=Math.min(5,timing.frames);
+    function step() {
+        if (!app.project.activeItem || app.project.activeItem.id!==active.id) throw Error("Framebereich prüfen");
+        var index=Math.floor((frame+0.5)*timing.frames/samples);
+        var temp=app.project.items.addComp("ECS3D L/R",pair.left.width,pair.left.height,
+            pair.left.pixelAspect,Math.max(pair.left.duration,pair.right.duration),timing.fps);
+        var pixels=[[],[]];
+        try {
+            var layers=[temp.layers.add(pair.left),temp.layers.add(pair.right)];
+            var probe=temp.layers.addText("ECS3D");
+            var text=probe.property("ADBE Text Properties").property("ADBE Text Document");
+            for (var i=0;i<2;i++) {
+                var time=(index+(i ? timing.right : timing.left)+0.25)/timing.fps,batch=256;
+                while (pixels[i].length<w*h) {
+                    if (!SampleEye(text,layers[i],time,w,h,pixels[i],batch,false))
+                        batch=Math.max(10,Math.floor(batch/2));
+                }
+            }
+        } finally {
+            temp.remove();
+            if (!app.project.activeItem || app.project.activeItem.id!==active.id) active.openInViewer();
+        }
+        var vote=EyeOrderVote(StereoMatches(pixels[0],pixels[1],w,h,0.30),w/h);
+        votes+=Math.abs(vote);
+        agree+=vote;
+        frame++;
+        var order=votes>=3 && Math.abs(agree)>=0.6*votes ? (agree>0 ? 1 : -1) : 0;
+        return {done:frame===samples,order:order,percent:Math.round(100*frame/samples),label:"L/R "+frame+"/"+samples};
+    }
+    return {step:step};
+}
+
 function FindStereoOffset(left,right,center,guess,radius) {
     var timing=StereoTiming(left,right,guess), fps=timing.fps;
     var minimum=guess-radius, maximum=guess+radius;
     var low=Math.max(0,-minimum);
     var high=Math.min(Math.floor(left.duration*fps+0.0001),
                       Math.floor(right.duration*fps+0.0001)-maximum)-1;
-    var first=Math.max(low,Math.min(center-24,high-48));
-    var last=Math.min(high,first+48);
+    var first=Math.max(low,Math.min(center-48,high-96));
+    var last=Math.min(high,first+96);
     if (last-first<8) throw Error("Framebereich prüfen");
     var active=app.project.activeItem;
     var temp=app.project.items.addComp("ECS3D Sync",left.width,left.height,left.pixelAspect,
@@ -121,6 +240,13 @@ function AlignmentTarget(prepare) {
         if (!stereo || stereo.name !== "CHD Stereo") throw new Error("CHD Stereo öffnen.");
     }
     if (comp.comment === "ECS3D.preview.v1") stereo = comp.layer(1).source;
+    // Older anaglyph outputs have no preview marker. Resolve their nested pair.
+    if (stereo === comp && comp.numLayers) {
+        var displayLayer = comp.layer(1), nested = displayLayer.source;
+        if (nested && nested.layers && displayLayer.startTime === 0 &&
+            displayLayer.property("ADBE Effect Parade").property("ECS3D Preview") &&
+            nested.layer("Left") && nested.layer("Right")) stereo = nested;
+    }
     var isPair=(stereo.comment || "").split("\n").indexOf("ECS3D.pair.v1")>=0;
     var layer = stereo.name === "CHD Stereo" || isPair || stereo !== comp ? stereo.layer("Right") :
         (comp.selectedLayers.length === 1 ? comp.selectedLayers[0] : null);
@@ -215,9 +341,30 @@ function ShowStereoCurves() {
     var owner=control.containingComp;
     if (owner.id!==comp.id) owner.openInViewer();
     owner.time=time;
-    for (var j=1;j<=owner.numLayers;j++) owner.layer(j).selected=owner.layer(j).id===control.id;
-    app.run("anim.reveal",{kind:"keyframes"});
+    RevealStereoProperties(owner,control);
     return owner.name+" / ECS3D Controls / Effects";
+}
+
+function RevealStereoProperties(comp,layer) {
+    for (var j=1;j<=comp.numLayers;j++) comp.layer(j).selected=comp.layer(j).id===layer.id;
+    app.run("anim.reveal",{kind:"keyframes"});
+}
+
+function RestoreStereoProperties(comp) {
+    var target;
+    try { target=AlignmentTarget(false); }
+    catch (error) { return false; }
+    var owner=target.controller || target.layer;
+    if (target.needsSetup || owner.containingComp.id!==comp.id) return false;
+    if (!target.controller && comp.name!=="CHD Stereo" &&
+        (comp.comment || "").split("\n").indexOf("ECS3D.pair.v1")<0) return false;
+    for (var id=1;id<=12;id++) {
+        if (target.property(id).numKeys) {
+            RevealStereoProperties(comp,owner);
+            return true;
+        }
+    }
+    return false;
 }
 
 function SetupAlignment(layer) {
@@ -256,18 +403,64 @@ function SetupAlignment(layer) {
 
 // Find the largest centered rectangle inside every corrected eye quadrilateral.
 // One zoom for the whole interval avoids visible pumping between keyframes.
-function CropStereo(target,start,end) {
+// Clip possible crop centres against every transformed edge. Both views
+// sample the same rectangle, so their relative disparity stays unchanged.
+function SharedFrame(edges,cx,cy,preferredX) {
+    function feasible(size) {
+        var x=cx*(1-size), y=cy*(1-size);
+        var polygon=[[-x,-y],[x,-y],[x,y],[-x,y]];
+        for (var i=0;i<edges.length && polygon.length;i++) {
+            var edge=edges[i], limit=edge[2]-size*edge[3], next=[];
+            var a=polygon[polygon.length-1], da=limit-edge[0]*a[0]-edge[1]*a[1];
+            for (var j=0;j<polygon.length;j++) {
+                var b=polygon[j], db=limit-edge[0]*b[0]-edge[1]*b[1];
+                if ((da<0)!==(db<0)) {
+                    var t=da/(da-db);
+                    next.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);
+                }
+                if (db>=0) next.push(b);
+                a=b;
+                da=db;
+            }
+            polygon=next;
+        }
+        return polygon;
+    }
+    var low=0.25, high=1, best=feasible(low);
+    if (!best.length) throw Error("Insufficient stereo overlap at 400% zoom.");
+    if (feasible(1).length) return [100,0,0];
+    for (var i=0;i<26;i++) {
+        var mid=(low+high)/2, points=feasible(mid);
+        if (points.length) { low=mid; best=points; }
+        else high=mid;
+    }
+    // Among equally large crops prefer half the convergence and no vertical pan.
+    var inside=true, nearest=Infinity, x=0,y=0;
+    for (var j=0;j<best.length;j++) {
+        var a=best[j], b=best[(j+1)%best.length], dx=b[0]-a[0], dy=b[1]-a[1];
+        if (dx*(-a[1])-dy*(preferredX-a[0])<0) inside=false;
+        var t=Clamp(((preferredX-a[0])*dx-a[1]*dy)/(dx*dx+dy*dy || 1),0,1);
+        var px=a[0]+t*dx, py=a[1]+t*dy;
+        var distance=(px-preferredX)*(px-preferredX)+py*py;
+        if (distance<nearest) { nearest=distance; x=px; y=py; }
+    }
+    if (inside) { x=preferredX; y=0; }
+    return [Math.ceil(10000/low)/100,50*x/cx,50*y/cy];
+}
+
+function CropStereo(target,start,end,dynamic) {
     var right=target.layer, stereo=right.containingComp, step=stereo.frameDuration;
     var w=right.width, h=right.height, cx=w/2, cy=h/2;
     if (stereo.width!==2*w || stereo.height!==h) throw new Error("Beschnitt benötigt Side-by-Side Full.");
     var first=Math.round(Math.max(start,right.inPoint)/step);
     var limit=Math.round(Math.min(end,right.outPoint)/step);
     if (first>=limit) throw new Error("Leerer Beschnittbereich.");
-    var props=[], zoom=1;
+    var props=[], edges=[], convergence=[0];
     for (var id=1;id<=6;id++) props.push(target.property(id));
     for (var frame=first;frame<limit;frame++) {
         var p=[];
         for (var k=0;k<6;k++) p.push(props[k].valueAtTime(frame*step,true));
+        convergence.push(convergence[convergence.length-1]+p[5]);
         var angle=p[0]*Math.PI/180, c=p[2]*Math.cos(angle), s=p[2]*Math.sin(angle);
         var corners=[];
         for (var i=0;i<4;i++) {
@@ -281,14 +474,25 @@ function CropStereo(target,start,end) {
             var dx=b[0]-a[0], dy=b[1]-a[1];
             var distance=dy*a[0]-dx*a[1];
             var extent=Math.abs(dy)*cx+Math.abs(dx)*cy;
-            if (distance>=extent-0.000001) continue;
-            // Reserve two source pixels for edge filtering.
-            distance-=2*Math.sqrt(dx*dx+dy*dy);
-            if (distance<=0 || extent/distance>4) throw new Error("Zu wenig gemeinsame Bildfläche bei Frame "+frame);
-            zoom=Math.max(zoom,extent/distance);
+            var margin=distance<extent-0.000001 ? 2*Math.sqrt(dx*dx+dy*dy) : 0;
+            edges.push([dy,-dx,distance-margin,extent]);
         }
     }
-    var percent=Math.ceil(zoom*10000)/100;
+    var frames=[0], length=limit-first, framing=[], percent=100;
+    if (dynamic) {
+        var stride=Math.max(1,Math.round(1/step));
+        for (var f=stride;f<length-1;f+=stride) frames.push(f);
+    }
+    if (length>1) frames.push(length-1);
+    // Neighbouring rectangles both fit throughout their interpolation interval.
+    // Interpolating zoom linearly only shrinks the interpolated source rectangle.
+    for (var n=0;n<frames.length;n++) {
+        var lo=frames[Math.max(0,n-1)], hi=frames[Math.min(frames.length-1,n+1)]+1;
+        var preferred=(convergence[hi]-convergence[lo])/(2*(hi-lo));
+        var rect=!dynamic && n ? framing[0] : SharedFrame(dynamic?edges.slice(4*lo,4*hi):edges,cx,cy,preferred);
+        framing.push(rect);
+        percent=Math.max(percent,rect[0]);
+    }
     var name="ECS3D Stereo Crop", layer=stereo.layer(name), created=false;
     if (!layer && percent===100) return percent;
     app.beginUndoGroup("ECS3D Bildbeschnitt");
@@ -305,22 +509,51 @@ function CropStereo(target,start,end) {
         }
         if (layer.comment!=="ECS3D.crop.v1" || !layer.enabled)
             throw new Error("Ebene ECS3D Stereo Crop prüfen.");
-        var prop=layer.effect("ECS3D Preview").property(3);
-        var before=prop.valueAtTime((first-1)*step,true), after=prop.valueAtTime(limit*step,true);
-        var points=[];
-        if (first>0) points.push([first-1,before]);
-        points.push([first,percent]);
-        if (limit-first>1) points.push([limit-1,percent]);
-        if (limit*step<stereo.duration-step/2) points.push([limit,after]);
-        for (var n=prop.numKeys;n>=1;n--) {
-            var f=Math.round(prop.keyTime(n)/step);
-            if (f>=first && f<limit) prop.removeKey(n);
+        var crop=layer.effect("ECS3D Preview");
+        // EffectCraft stores the parameter list inside each saved instance.
+        if (crop.numProperties<7) {
+            var oldZoom=crop.property(3), values=[];
+            if (oldZoom.expressionEnabled || crop.property(1).numKeys || crop.property(1).value!==12)
+                throw Error("Custom crop settings require manual migration.");
+            var base=oldZoom.value;
+            for (var k=1;k<=oldZoom.numKeys;k++) {
+                if (oldZoom.keyInInterpolationType(k)!==KeyframeInterpolationType.LINEAR ||
+                    oldZoom.keyOutInterpolationType(k)!==KeyframeInterpolationType.LINEAR)
+                    throw Error("Only linear curves can be updated safely.");
+                values.push([oldZoom.keyTime(k),oldZoom.keyValue(k)]);
+            }
+            var replacement=layer.property("ADBE Effect Parade").addProperty("ECS3D Preview");
+            try {
+                if (replacement.numProperties<7) throw Error("Update ECS3D Preview via Setup.");
+                replacement.property(1).setValue(12);
+                if (!values.length) replacement.property(3).setValue(base);
+                for (var v=0;v<values.length;v++) {
+                    replacement.property(3).setValueAtTime(values[v][0],values[v][1]);
+                    replacement.property(3).setInterpolationTypeAtKey(v+1,KeyframeInterpolationType.LINEAR,KeyframeInterpolationType.LINEAR);
+                }
+                crop.remove();
+            } catch (error) { replacement.remove(); throw error; }
+            replacement.name="ECS3D Preview";
+            crop=replacement;
         }
-        for (var t=0;t<points.length;t++) {
-            var time=points[t][0]*step;
-            prop.setValueAtTime(time,points[t][1]);
-            prop.setInterpolationTypeAtKey(prop.nearestKeyIndex(time),KeyframeInterpolationType.LINEAR,KeyframeInterpolationType.LINEAR);
+        function writeRange(prop,axis) {
+            var points=[];
+            if (first>0) points.push([first-1,prop.valueAtTime((first-1)*step,true)]);
+            for (var i=0;i<frames.length;i++) points.push([first+frames[i],framing[i][axis]]);
+            if (limit*step<stereo.duration-step/2) points.push([limit,prop.valueAtTime(limit*step,true)]);
+            for (var n=prop.numKeys;n>=1;n--) {
+                var f=Math.round(prop.keyTime(n)/step);
+                if (f>=first && f<limit) prop.removeKey(n);
+            }
+            for (var t=0;t<points.length;t++) {
+                var time=points[t][0]*step;
+                prop.setValueAtTime(time,points[t][1]);
+                prop.setInterpolationTypeAtKey(prop.nearestKeyIndex(time),KeyframeInterpolationType.LINEAR,KeyframeInterpolationType.LINEAR);
+            }
         }
+        writeRange(crop.property(3),0);
+        writeRange(crop.property(6),1);
+        writeRange(crop.property(7),2);
         layer.moveToBeginning();
         return percent;
     } catch (error) {
@@ -362,11 +595,11 @@ function AddLocalMatch(right, start, end, created) {
     if (created.length && stereo.name !== "CHD Stereo") right.selected = true;
 }
 
-function ApplyAlignment(data, scope, customStart, customEnd, selection, mode, storeAnalysis, localMatch) {
+function ApplyAlignment(data, scope, customStart, customEnd, selection, mode, storeAnalysis, localMatch, protect) {
     var created = [];
     app.beginUndoGroup("ECS3D Align");
     try {
-        return WriteAlignment(data,scope,customStart,customEnd,selection,mode,storeAnalysis,localMatch,created);
+        return WriteAlignment(data,scope,customStart,customEnd,selection,mode,storeAnalysis,localMatch,created,protect);
     } catch (error) {
         while (created.length) created.pop().remove();
         throw error;
@@ -375,7 +608,7 @@ function ApplyAlignment(data, scope, customStart, customEnd, selection, mode, st
     }
 }
 
-function WriteAlignment(data, scope, customStart, customEnd, selection, mode, storeAnalysis, localMatch, created) {
+function WriteAlignment(data, scope, customStart, customEnd, selection, mode, storeAnalysis, localMatch, created, protect) {
     var keys = data.keys, region = data.region, fps = data.fps, color = data.color;
     if (!(keys instanceof Array) || !keys.length || !(fps > 0)) throw new Error("Invalid ECS3D data.");
     for (var i = 0; i < keys.length; i++) {
@@ -446,6 +679,8 @@ function WriteAlignment(data, scope, customStart, customEnd, selection, mode, st
         return value(keys.length-1);
     }
     // Capture both guards before changing any curve.
+    var protectedCurves=mode==="replace" && protect
+        ? AutomaticCurves(ProjectAnalysis(layer)) : null;
     for (var j = 0; j < ids.length; j++) {
         var id = Number(ids[j]);
         var windowEye = useWindow && (id === 13 || id === 14);
@@ -457,13 +692,27 @@ function WriteAlignment(data, scope, customStart, customEnd, selection, mode, st
         var prop = windowEye ? WindowProperty(owner,id===13) : effect.property(id);
         if (!prop || prop.expressionEnabled) throw new Error("Select editable controls without expressions.");
         var plan = { prop: prop, remove: [], add: [] };
+        var protectedTimes={}, reference=protectedCurves && id<=12 ? protectedCurves[id] || [] : null;
+        var referenceIndex=reference ? reference.length-1 : -1;
         for (var k = prop.numKeys; k >= 1; k--) {
             if (prop.keyInInterpolationType(k) !== linear || prop.keyOutInterpolationType(k) !== linear) {
                 throw new Error("Only linear curves can be updated safely.");
             }
-            if (mode === "replace" && _Inside(prop.keyTime(k))) plan.remove.push(k);
+            if (mode === "replace" && _Inside(prop.keyTime(k))) {
+                if (reference) {
+                    var sourceTime=prop.keyTime(k)-layer.startTime;
+                    while (referenceIndex>=0 && reference[referenceIndex][0]>sourceTime+epsilon) referenceIndex--;
+                    var original=reference[referenceIndex];
+                    if (!original || Math.abs(original[0]-sourceTime)>epsilon ||
+                        Math.abs(original[1]-prop.keyValue(k))>0.00001) {
+                        protectedTimes[k]=true;
+                        continue;
+                    }
+                }
+                plan.remove.push(k);
+            }
         }
-        if (limited) {
+        if (limited && mode !== "single") {
             var guards = [start - step, end];
             for (var g = 0; g < guards.length; g++) {
                 var guard = guards[g];
@@ -471,7 +720,24 @@ function WriteAlignment(data, scope, customStart, customEnd, selection, mode, st
             }
         }
         var guardCount = plan.add.length;
-        if (mode === "point") {
+        if (mode === "offset") {
+            var delta = keys[0][id];
+            var timesToShift = [start];
+            for (var keyIndex=1;keyIndex<=prop.numKeys;keyIndex++) {
+                var keyTime=prop.keyTime(keyIndex);
+                if (_Inside(keyTime) && keyTime>start+epsilon) timesToShift.push(keyTime);
+            }
+            if (end-step>start+epsilon && !_HasKey(prop,end-step)) timesToShift.push(end-step);
+            for (var index=0;index<timesToShift.length;index++) {
+                var at=timesToShift[index], shifted=prop.valueAtTime(at,true)+delta;
+                if (data.bounds && (shifted<data.bounds[0] || shifted>data.bounds[1]))
+                    throw Error("Offset exceeds slider limits.");
+                plan.add.push([at,shifted]);
+            }
+            plans.push(plan);
+            continue;
+        }
+        if (mode === "point" || mode === "single") {
             plan.add.push([point, keys[0][id]]);
             plans.push(plan);
             continue;
@@ -483,6 +749,7 @@ function WriteAlignment(data, scope, customStart, customEnd, selection, mode, st
         }
         if (end - start > step + epsilon) times.push(end - step);
         for (var t = 0; t < times.length; t++) {
+            if (reference && _HasKey(prop,times[t]) && protectedTimes[prop.nearestKeyIndex(times[t])]) continue;
             if (mode === "replace" || !_HasKey(prop, times[t])) {
                 plan.add.push([times[t], _Sample(times[t], id)]);
             }
@@ -527,7 +794,7 @@ function SampleEye(text, layer, time, width, height, pixels, batch, postEffects)
     return true;
 }
 
-function StereoMatches(left, right, w, h) {
+function StereoMatches(left, right, w, h, horizontalRange) {
     // Normalized patch correlation tolerates exposure differences.
     function score(a,b) {
         var x=0,y=0,xx=0,yy=0,xy=0;
@@ -542,7 +809,7 @@ function StereoMatches(left, right, w, h) {
     var pairs=[];
     for (var y=3;y<h-3;y+=3) for (var x=3;x<w-3;x+=3) {
         var a=y*w+x, best=-1, bx=0, by=0, candidates=[];
-        var rx=Math.ceil(w*0.15), ry=Math.ceil(w*0.05);
+        var rx=Math.ceil(w*(horizontalRange || 0.15)), ry=Math.ceil(w*0.05);
         for (var v=Math.max(3,y-ry);v<=Math.min(h-4,y+ry);v++) {
             for (var u=Math.max(2,x-rx);u<=Math.min(w-3,x+rx);u++) {
                 var s=score(a,v*w+u);
@@ -588,8 +855,13 @@ function EvolveStereo(seed, points, width, enabled, error) {
     }
     function evaluate(key) {
         var sum = 0;
-        for (var i = 0; i < points.length; i++) sum += Math.abs(error(points[i], key));
-        return {key:key, fitness:sum / points.length};
+        var weight=0;
+        for (var i=0;i<points.length;i++) {
+            var importance=points[i].manual ? 4 : 1;
+            sum+=importance*Math.abs(error(points[i],key));
+            weight+=importance;
+        }
+        return {key:key, fitness:sum/weight};
     }
     function rank(a, b) { return a.fitness - b.fitness; }
     var genes = [];
@@ -636,20 +908,35 @@ function MeanError(points,key,width) {
     return total/points.length;
 }
 
+function HeightStats(points,key,width) {
+    if (!points.length) return null;
+    var total=0;
+    var errors=points.map(function(p){
+        var error=Math.abs(VerticalError(p,key,width));
+        total+=error;
+        return error;
+    });
+    return {mean:total/errors.length,median:Quantile(errors,0.5),p95:Quantile(errors,0.95)};
+}
+
+function SafeSmoothing(points,current,candidate,width) {
+    if (!points.length) return true;
+    var before=HeightStats(points,current,width),after=HeightStats(points,candidate,width);
+    return after.mean<=before.mean+0.25 && after.median<=before.median+0.25 &&
+        (points.length<20 || after.p95<=before.p95+0.25);
+}
+
 // Compare nested models on points excluded from the fit. Prefer the simpler
 // correction when a more flexible transform buys less than 0.05 pixels.
 function ValidateGeometry(fit,initial,editable,validation,width) {
     if (validation.length<5) return "unchecked";
-    var best=initial.slice(), label="original", score=MeanError(validation,best,width);
-    var median=Quantile(validation.map(function(p){return Math.abs(VerticalError(p,best,width));}),0.5);
+    var best=initial.slice(), label="original", score=HeightStats(validation,best,width);
     function consider(candidate,name) {
-        var error=MeanError(validation,candidate,width);
-        if (error+0.05>=score) return;
-        var middle=Quantile(validation.map(function(p){return Math.abs(VerticalError(p,candidate,width));}),0.5);
-        if (middle>median+0.05) return;
+        var next=HeightStats(validation,candidate,width);
+        if (next.mean+0.05>=score.mean || next.median>score.median+0.05) return;
+        if (validation.length>=20 && next.p95>score.p95+0.25) return;
         best=candidate;
-        score=error;
-        median=middle;
+        score=next;
         label=name;
     }
     if (editable.indexOf(2)>=0) {
@@ -696,7 +983,7 @@ function FitStereo(pairs, width, selected, initial, seed) {
         var sum=0;
         for (var i=0;i<pairs.length;i++) {
             var e=error(pairs[i],k);
-            sum+=Math.log(1+e*e/9);
+            sum+=(pairs[i].manual ? 4 : 1)*Math.log(1+e*e/9);
         }
         return sum/pairs.length;
     }
@@ -720,7 +1007,7 @@ function FitStereo(pairs, width, selected, initial, seed) {
     var residual=median(errors);
     if (residual>width*0.005) throw new Error("Unsichere Justage: "+residual.toFixed(1)+" px");
     for (var i=0;i<pairs.length;i++) {
-        if (Math.abs(error(pairs[i],key))<=Math.max(3,residual*3)) good.push(pairs[i]);
+        if (pairs[i].manual || Math.abs(error(pairs[i],key))<=Math.max(3,residual*3)) good.push(pairs[i]);
     }
     if (good.length<8) throw new Error("Zu wenige zuverlässige Bildpaare.");
     var evolution=EvolveStereo(key,good,width,enabled,error);
@@ -735,7 +1022,7 @@ function FitStereo(pairs, width, selected, initial, seed) {
     residual=median(errors);
     if (good[0].left) MatchColor(good,key,enabled);
     return {key:key,good:good,pairs:good.length,medianPx:residual,generations:evolution.generations,
-        beforePx:before/good.length,seedPx:evolution.beforePx,afterPx:evolution.afterPx};
+        beforePx:before/good.length,seedPx:evolution.beforePx,afterPx:MeanError(good,key,width)};
 }
 
 function Clamp(value, low, high) {
@@ -854,17 +1141,20 @@ function WindowProperty(layer, left) {
 // ScriptUI has no WebAssembly object. Read the frame-local Rust result through
 // the host's post-effect sampler. Never use partially decoded measurements.
 function ReadAnalysisPacket(text,time,columns) {
-    var bytes=[], total=12, batch=1024;
+    var bytes=[], total=12, batch=1024,headerRetries=0;
     function uint32(i) {
         return (bytes[i] | bytes[i+1]<<8 | bytes[i+2]<<16 | bytes[i+3]<<24)>>>0;
     }
     while (bytes.length<total) {
         var first=bytes.length/3, end=Math.min(first+batch,Math.ceil(total/3));
-        text.expression='var a=[],l=thisComp.layer(2);for(var i='+first+';i<'+end+';i++){'+
+        // A cold render can exceed the expression budget. Change the expression
+        // on retry so the host evaluates the header again instead of reusing an error.
+        text.expression='/* ECS3D '+headerRetries+' */var a=[],l=thisComp.layer(2);for(var i='+first+';i<'+end+';i++){'+
             'var p=l.sampleImage([2*(i%'+columns+')+1,2*Math.floor(i/'+columns+')+1],[0.5,0.5],true,time);'+
             'for(var k=0;k<3;k++)a.push(Math.round(p[k]*255));}a.join(",")';
         var part=text.valueAtTime(time,false).text.split(",");
         if (part.length!==(end-first)*3) {
+            if (!first && headerRetries<1) { headerRetries++; continue; }
             if (batch<=10 || !first) throw new Error(text.expressionError || "WASM-Daten fehlen.");
             batch=Math.floor(batch/2);
             continue;
@@ -899,17 +1189,34 @@ function ReadAnalysisPacket(text,time,columns) {
         coarsePairs:fields[2],generations:fields[3],seedPx:fields[4]};
 }
 
-function AnalyzeWasm(left,right,time,initial,editable,fine) {
-    var stereo=right.containingComp, w=right.width, h=right.height, input=null, reader=null;
+function CopyAnalysisLens(lens,layer,time) {
+    if (!lens || !lens.enabled) return;
+    // Evaluate each eye at the requested time, including animated optical centres.
+    // Unknown third-party effects must use the original layer via the JSX sampler.
+    if (lens.matchName!=="ADBE Optics Compensation" && lens.matchName!=="ec.distort.cclens")
+        throw new Error("ECS3D Lens: JSX");
+    var effectName=lens.matchName==="ec.distort.cclens" ? "Lens Distortion" : "Optics Compensation";
+    var copy=layer.property("ADBE Effect Parade").addProperty(effectName);
+    if (!copy || copy.matchName!==lens.matchName || copy.numProperties!==lens.numProperties)
+        throw new Error("ECS3D Lens: JSX");
+    for (var i=1;i<=lens.numProperties;i++)
+        copy.property(i).setValue(lens.property(i).valueAtTime(time,false));
+}
+
+function AnalyzeWasm(left,right,time,initial,editable,fine,scale) {
+    scale=scale || 1;
+    var stereo=right.containingComp, w=right.width*scale, h=right.height*scale, input=null, reader=null;
     var active=app.project.activeItem, eyes=[left,right];
     try {
         input=app.project.items.addComp("ECS3D Analysis Input",2*w,h,1,stereo.duration,1/stereo.frameDuration);
         for (var i=0;i<2;i++) {
             var eye=eyes[i], lens=eye.property("ADBE Effect Parade").property("ECS3D Lens");
-            if (!eye.source || eye.timeRemapEnabled || Math.abs(eye.stretch-100)>0.0001 || (lens && lens.enabled))
-                throw new Error("Zeitabbildung oder Objektivkorrektur benötigt JSX.");
+            if (!eye.source || eye.timeRemapEnabled || Math.abs(eye.stretch-100)>0.0001)
+                throw new Error("Zeitabbildung benötigt JSX.");
             var layer=input.layers.add(eye.source);
             layer.startTime=eye.startTime;
+            CopyAnalysisLens(lens,layer,time);
+            if (scale!==1) layer.transform.scale.setValue([100*scale,100*scale]);
             layer.property("ADBE Transform Group").property("ADBE Position").setValue([(i+0.5)*w,h/2]);
         }
         reader=app.project.items.addComp("ECS3D Analysis Readback",2*w,h,1,stereo.duration,1/stereo.frameDuration);
@@ -920,13 +1227,24 @@ function AnalyzeWasm(left,right,time,initial,editable,fine) {
         for (var j=0;j<editable.length;j++) mask|=1<<(editable[j]-1);
         effect.property(1).setValue(fine ? 1 : 0);
         effect.property(2).setValue(mask);
-        for (var id=1;id<=12;id++) effect.property(id+2).setValue(initial[id]);
+        for (var id=1;id<=12;id++) effect.property(id+2).setValue(initial[id]*(id===2 || id===6 ? scale : 1));
         var probe=reader.layers.addText("ECS3D");
         var text=probe.property("ADBE Text Properties").property("ADBE Text Document");
-        var fit=ReadAnalysisPacket(text,time,w);
+        var fit;
+        try { fit=ReadAnalysisPacket(text,time,w); }
+        catch (error) {
+            // A bad frame should not disable WASM for the rest of the shot.
+            var failure=new Error(String(error.message || error));
+            failure.retryNextFrame=true;
+            throw failure;
+        }
+        fit.key[2]/=scale;
+        fit.key[6]/=scale;
+        fit.seedPx/=scale;
+        fit.scale=scale;
         for (var k=1;k<=12;k++) if (editable.indexOf(k)<0) fit.key[k]=initial[k];
-        fit.beforePx=MeanError(fit.good,initial,w);
-        fit.afterPx=MeanError(fit.good,fit.key,w);
+        fit.beforePx=MeanError(fit.good,initial,right.width);
+        fit.afterPx=MeanError(fit.good,fit.key,right.width);
         return fit;
     } finally {
         if (reader) reader.remove();
@@ -935,7 +1253,7 @@ function AnalyzeWasm(left,right,time,initial,editable,fine) {
     }
 }
 
-function StartStereoAnalysis(interval, selection, replaceExisting, options, localMatch, cache) {
+function StartStereoAnalysis(interval, selection, replaceExisting, options, localMatch, cache, singleFrame) {
     var target = AlignmentTarget(), comp = target.comp, right = target.layer;
     var stereo = right.containingComp, left = stereo.layer("Left");
     if (!left || left.width !== right.width || left.height !== right.height)
@@ -944,6 +1262,14 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
     var start = comp.workAreaStart, duration = comp.workAreaDuration;
     var first = Math.round(Math.max(start, left.inPoint, right.inPoint) * fps);
     var end = Math.round(Math.min(start + duration, left.outPoint, right.outPoint) * fps);
+    if (singleFrame) {
+        first = Math.round(comp.time * fps);
+        end = first + 1;
+        if (first < Math.round(Math.max(left.inPoint,right.inPoint,0)*fps) ||
+            end > Math.round(Math.min(left.outPoint,right.outPoint,comp.duration)*fps))
+            throw new Error("No overlapping stereo frame at playhead.");
+        options.adaptive = false;
+    }
     if (!(interval > 0) || first >= end) throw new Error("Intervall und Arbeitsbereich prüfen.");
     target = AlignmentTarget(true);
     for (var id = 1; id <= 12; id++) target.property(id);
@@ -1005,9 +1331,11 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
             for (var j=1;j<=5;j++) predicted[j]=prev[j]+fraction*(next[j]-prev[j]);
             var quality=result.quality[i];
             var points=quality.references.map(function(r){return {x:r[2],y:r[3],target:r[1]};});
-            var residual=MeanError(points,predicted,right.width);
-            var keep=residual>options.tolerance && residual>quality.afterPx+0.1;
-            result.interpolationChecks.push({frame:frame,error:residual,kept:keep});
+            var interpolated=HeightStats(points,predicted,right.width);
+            var measured=HeightStats(points,key,right.width);
+            var keep=(interpolated.mean>options.tolerance && interpolated.mean>measured.mean+0.1) ||
+                (interpolated.p95>options.tolerance && interpolated.p95>measured.p95+0.25);
+            result.interpolationChecks.push({frame:frame,error:interpolated.mean,p95:interpolated.p95,kept:keep});
             if (!keep) {
                 result.keys.splice(i,1);
                 result.quality.splice(i,1);
@@ -1029,7 +1357,7 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
         return current;
     }
 
-    var useWasm=options.wasm!==false;
+    var useWasm=options.wasm!==false,retryWasm=false,wasmScale=1;
     function fitSamples(initial,editable) {
         var seed=null, coarsePairs=0;
         if (options.fine) {
@@ -1064,11 +1392,17 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
         var fit,validation,coarsePairs;
         if (useWasm) {
             try {
-                fit=AnalyzeWasm(left,right,time,initial,editable,options.fine);
+                fit=AnalyzeWasm(left,right,time,initial,editable,options.fine,wasmScale);
                 validation=fit.validation;
                 coarsePairs=fit.coarsePairs;
             } catch (error) {
+                if (error.retryNextFrame && wasmScale===1 && right.width>=1280 &&
+                    right.width%2===0 && right.height%2===0) {
+                    wasmScale=0.5;
+                    return;
+                }
                 useWasm=false;
+                retryWasm=!!error.retryNextFrame;
                 result.fallback=String(error);
                 return;
             }
@@ -1088,18 +1422,28 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
         var last=result.keys.length-1;
         if (cuts[Math.round(time*fps)]) last=-1;
         var elapsed=last<0 ? 0 : time-right.startTime-result.keys[last][0];
-        if (last>=0 && options.geometrySmooth>0) {
-            var candidate=fit.key.slice(), alpha=1-Math.exp(-elapsed/options.geometrySmooth);
-            for (var g=1;g<=5;g++) {
-                if (editable.indexOf(g)<0) continue;
-                var old=result.keys[last][g];
-                candidate[g]=old+alpha*(candidate[g]-old);
-            }
-            if (MeanError(fit.good,candidate,right.width)<=fit.afterPx+0.25) fit.key=candidate;
-        }
         var model=options.validateGeometry ? ValidateGeometry(fit,initial,editable,validation,right.width) : "projective";
-        fit.afterPx=MeanError(fit.good,fit.key,right.width);
-        fit.medianPx=Quantile(fit.good.map(function(p){return Math.abs(VerticalError(p,fit.key,right.width));}),0.5);
+        var smoothing=0;
+        if (last>=0 && options.geometrySmooth>0 && model!=="original") {
+            var candidate=fit.key.slice(), alpha=1-Math.exp(-elapsed/options.geometrySmooth);
+            // Reduce the temporal contribution when a shot changes rapidly.
+            for (var weight=1-alpha;weight>=0.01;weight*=0.5) {
+                for (var g=1;g<=5;g++) {
+                    if (editable.indexOf(g)<0) continue;
+                    candidate[g]=fit.key[g]+weight*(result.keys[last][g]-fit.key[g]);
+                }
+                if (SafeSmoothing(fit.good,fit.key,candidate,right.width) &&
+                    SafeSmoothing(validation,fit.key,candidate,right.width)) {
+                    fit.key=candidate;
+                    smoothing=weight;
+                    break;
+                }
+            }
+        }
+        var stats=HeightStats(fit.good,fit.key,right.width);
+        var checked=HeightStats(validation,fit.key,right.width);
+        fit.afterPx=stats.mean;
+        fit.medianPx=stats.median;
         if (last>=0 && options.colorSmooth>0) {
             var blend=1-Math.exp(-elapsed/options.colorSmooth);
             for (var i=0;i<editable.length;i++) {
@@ -1115,13 +1459,15 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
         fit.key[0] = time-right.startTime;
         result.keys.push(fit.key);
         result.automaticIds.push(editable);
-        result.quality.push({engine:useWasm ? "WASM" : "JSX",depth:depth,pairs:fit.pairs, medianPx:fit.medianPx, generations:fit.generations,
+        result.quality.push({engine:useWasm ? (fit.scale===0.5 ? "WASM 50%" : "WASM") : "JSX",depth:depth,pairs:fit.pairs, medianPx:fit.medianPx, generations:fit.generations,
             beforePx:fit.beforePx, seedPx:fit.seedPx, afterPx:fit.afterPx,coarsePairs:coarsePairs,
-            model:model,validation:{count:validation.length,before:MeanError(validation,initial,right.width),
-                after:MeanError(validation,fit.key,right.width)},
+            model:model,smoothing:smoothing,p95Px:stats.p95,
+            validation:{count:validation.length,before:MeanError(validation,initial,right.width),
+                after:checked && checked.mean,p95:checked && checked.p95},
             cut:!!cuts[Math.round(time*fps)], references:fit.good.map(function(p) {
                 return [p.leftX,p.target,p.x,p.y,VerticalError(p,fit.key,right.width)];
             })});
+        if (retryWasm) { useWasm=true; retryWasm=false; }
         a = [];
         b = [];
     }
@@ -1172,10 +1518,56 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
         if (result.keys.length === frames.length) {
             if (options.adaptive) checkInterpolation();
             var previous=ProjectAnalysis(right);
+            // Retain edited pairs even when a partial analysis uses other times.
+            result.editedFrames=previous && previous.editedFrames || [];
+            if (previous && previous.quality) {
+                for (var i=0;i<previous.keys.length;i++) {
+                    var old=previous.quality[i];
+                    if (!old || !old.manualReferences) continue;
+                    var timeKey=previous.keys[i][0];
+                    result.editedFrames=result.editedFrames.filter(function(frame){
+                        return Math.abs(frame.time-timeKey)>0.0001/result.fps;
+                    });
+                    result.editedFrames.push({time:timeKey,quality:old});
+                }
+            }
             var hasEditable=result.automaticIds.some(function(ids){return ids.length>0;});
             RememberAutomaticValues(result,previous,replaceExisting);
+            if (singleFrame || (selection==="6" && replaceExisting && !localMatch)) {
+                var count = ApplyAlignment(result,"source",0,0,selection,singleFrame?"single":"replace",false,false,options.protectManual);
+                var saved = previous || result;
+                if (previous) {
+                    var index=0, epsilon=0.0001/fps;
+                    if (!saved.quality) saved.quality=saved.keys.map(function(){return null;});
+                    for (var n=0;n<result.keys.length;n++) {
+                        var key=result.keys[n];
+                        while (index<saved.keys.length && saved.keys[index][0]<key[0]-epsilon) index++;
+                        if (index<saved.keys.length && Math.abs(saved.keys[index][0]-key[0])<epsilon) {
+                            selection.split(",").forEach(function(id){saved.keys[index][id]=key[id];});
+                            saved.quality[index]=result.quality[n];
+                        } else {
+                            saved.keys.splice(index,0,key);
+                            saved.quality.splice(index,0,result.quality[n]);
+                        }
+                    }
+                    saved.automaticCurves=result.automaticCurves;
+                    saved.editedFrames=result.editedFrames;
+                    if (!singleFrame) {
+                        saved.depthOptions=result.depthOptions;
+                        if (saved.selection && (","+saved.selection+",").indexOf(",6,")<0) saved.selection+=",6";
+                        for (var m=0;m<saved.keys.length;m++) {
+                            var time=saved.keys[m][0];
+                            if (time>=result.region[0]-epsilon && time<result.region[1]-epsilon)
+                                saved.keys[m][6]=current.property(6).valueAtTime(time+right.startTime,true);
+                        }
+                    }
+                    if (saved.region) saved.region=[Math.min(saved.region[0],result.region[0]),Math.max(saved.region[1],result.region[1])];
+                }
+                ProjectAnalysis(right,saved);
+                return {done:true,result:result,count:count,single:singleFrame};
+            }
             return {done:true, result:result, count:ApplyAlignment(result,"work",0,0,selection,
-                replaceExisting ? "replace" : "keep",hasEditable || !previous,localMatch)};
+                replaceExisting ? "replace" : "keep",hasEditable || !previous,localMatch,options.protectManual)};
         }
         var time = frames[result.keys.length]/fps;
         if (useWasm) measure(current,time);
@@ -1257,6 +1649,50 @@ function ProjectAnalysis(layer, data) {
     // BEGIN generated i18x
     var locales=["en-US","de-DE","es-ES","fr-FR","ja-JP","ko-KR","ru-RU","zh-CN"];
     var catalog={
+        "Protect manual keyframes when replacing<context=\"ECS3D panel\"/>": ["Protect manual keyframes when replacing","Manuelle Keyframes beim Ersetzen schützen","Proteger fotogramas clave manuales al reemplazar","Protéger les images clés manuelles lors du remplacement","置換時に手動キーフレームを保護","교체 시 수동 키프레임 보호","Сохранять ручные ключи при замене","替换时保护手动关键帧"],
+        "Measure output vertical error at playhead<context=\"ECS3D panel\"/>": ["Measure output vertical error at playhead","Höhenfehler der Ausgabe am Abspielkopf messen","Medir error vertical de salida en el cabezal","Mesurer l’écart vertical de sortie à la tête de lecture","再生位置で出力の垂直誤差を測定","재생 위치에서 출력 수직 오차 측정","Измерить вертикальную ошибку на текущем кадре","测量播放头处输出的垂直误差"],
+        "Dynamic crop<context=\"ECS3D panel\"/>": ["Dynamic crop","Dynamischer Bildbeschnitt","Recorte dinámico","Recadrage dynamique","動的クロップ","동적 자르기","Динамическое кадрирование","动态裁剪"],
+        "Track and stabilize both eyes<context=\"ECS3D panel\"/>": ["Track and stabilize both eyes","Bewegung analysieren und beide Augen stabilisieren","Seguir movimiento y estabilizar ambos ojos","Suivre et stabiliser les deux vues","動きを追跡し左右を安定化","추적 및 양쪽 안정화","Отследить движение и стабилизировать стереопару","跟踪并稳定双眼"],
+        "Apply strength<context=\"ECS3D panel\"/>": ["Apply strength","Stärke anwenden","Aplicar intensidad","Appliquer l’intensité","強度を適用","강도 적용","Применить силу","应用强度"],
+        "Stabilization (%)<context=\"ECS3D panel\"/>": ["Stabilization (%)","Stabilisierung (%)","Estabilización (%)","Stabilisation (%)","安定化 (%)","안정화 (%)","Стабилизация (%)","防抖 (%)"],
+        "Suggest two tracking points<context=\"ECS3D panel\"/>": ["Suggest two tracking points","Zwei Trackingpunkte vorschlagen","Sugerir dos puntos de seguimiento","Proposer deux points de suivi","追跡点を2つ提案","추적점 두 개 제안","Предложить две точки трекинга","推荐两个跟踪点"],
+        "Load profile<context=\"ECS3D panel\"/>": ["Load profile","Profil laden","Cargar perfil","Charger le profil","プロファイルを読み込む","프로필 불러오기","Загрузить профиль","加载配置"],
+        "Save profile<context=\"ECS3D panel\"/>": ["Save profile","Profil speichern","Guardar perfil","Enregistrer le profil","プロファイルを保存","프로필 저장","Сохранить профиль","保存配置"],
+        "Profile<context=\"ECS3D panel\"/>": ["Profile","Profil","Perfil","Profil","プロファイル","프로필","Профиль","配置"],
+        "Right (%) · blank = left<context=\"ECS3D panel\"/>": ["Right (%) · blank = left","Rechts (%) · leer = links","Derecha (%) · vacío = izquierda","Droite (%) · vide = gauche","右 (%) · 空欄は左と同じ","오른쪽 (%) · 비우면 왼쪽과 동일","Справа (%) · пусто = как слева","右眼 (%) · 留空同左眼"],
+        "Check sync at start, middle and end<context=\"ECS3D panel\"/>": ["Check sync at start, middle and end","Zeitversatz am Anfang, in der Mitte und am Ende prüfen","Comprobar sincronización al inicio, en medio y al final","Vérifier la synchro au début, au milieu et à la fin","開始・中間・終了時の同期を確認","시작, 중간, 끝 동기화 확인","Проверить синхронизацию в начале, середине и конце","检查开头、中间和结尾的同步"],
+        "Apply offset in range<context=\"ECS3D panel\"/>": ["Apply offset in range","Bereich verschieben","Aplicar desplazamiento al intervalo","Décaler sur la plage","範囲にオフセットを適用","구간 오프셋 적용","Сместить в диапазоне","应用范围偏移"],
+        "Restore automatic convergence in range<context=\"ECS3D panel\"/>": ["Restore automatic convergence in range","Automatische Konvergenz im Bereich wiederherstellen","Restaurar convergencia automática en el intervalo","Rétablir la convergence automatique sur la plage","範囲内の自動輻輳を復元","구간 자동 수렴 복원","Восстановить автосведение в диапазоне","恢复范围内的自动会聚"],
+        "Auto convergence – Work area<context=\"ECS3D panel\"/>": ["Auto convergence – Work area","Konvergenz im Arbeitsbereich neu berechnen","Convergencia automática en el área de trabajo","Convergence automatique sur la zone de travail","作業範囲の輻輳を自動計算","작업 영역 자동 수렴","Автосведение в рабочей области","工作区自动会聚"],
+        "Alt-drag to offset the curve in range. Ctrl+Alt for fine adjustment.<context=\"ECS3D panel\"/>": ["Alt-drag to offset the curve in range. Ctrl+Alt for fine adjustment.","Alt ziehen: Kurve im Bereich verschieben. Strg+Alt für Feinjustage.","Alt y arrastrar para desplazar la curva en el intervalo. Ctrl+Alt para ajuste fino.","Alt + glisser pour décaler la courbe sur la plage. Ctrl+Alt pour affiner.","Alt＋ドラッグで範囲内の曲線を移動。Ctrl＋Altで微調整。","Alt 드래그로 구간 곡선 이동. Ctrl+Alt로 미세 조정.","Alt и перетаскивание смещают кривую в диапазоне. Ctrl+Alt для точной настройки.","按住 Alt 拖动以偏移范围内的曲线。Ctrl+Alt 微调。"],
+        "Restore saved convergence at the playhead. Values between measurements are interpolated.<context=\"ECS3D panel\"/>": ["Restore saved convergence at the playhead. Values between measurements are interpolated.","Gespeicherte Konvergenz am Abspielkopf wiederherstellen. Zwischen Messpunkten wird interpoliert.","Restaurar la convergencia en el cabezal e interpolar entre mediciones.","Rétablir la convergence à la tête de lecture par interpolation entre les mesures.","再生位置の輻輳を復元します。測定点間は補間されます。","재생 위치의 수렴을 복원합니다. 측정점 사이는 보간합니다.","Восстановить сведение на текущем кадре с интерполяцией между измерениями.","恢复播放头处的会聚值，测量点之间采用插值。"],
+        "Restore automatic convergence<context=\"ECS3D panel\"/>": ["Restore automatic convergence","Automatische Konvergenz wiederherstellen","Restaurar convergencia automática","Rétablir la convergence automatique","自動輻輳を復元","자동 수렴 복원","Восстановить автоматическое сведение","恢复自动会聚"],
+        "Hold Ctrl while dragging for fine adjustment<context=\"ECS3D panel\"/>": ["Hold Ctrl while dragging for fine adjustment","Strg beim Ziehen für Feinjustage halten","Mantén Ctrl al arrastrar para ajustar con precisión","Maintenez Ctrl en faisant glisser pour un réglage fin","Ctrl を押しながらドラッグして微調整","Ctrl을 누른 채 드래그하면 미세 조정됩니다","Удерживайте Ctrl при перетаскивании для точной настройки","拖动时按住 Ctrl 进行微调"],
+        "Fine adjustment (Ctrl)<context=\"ECS3D panel\"/>": ["Fine adjustment (Ctrl)","Feinjustage (Strg)","Ajuste fino (Ctrl)","Réglage fin (Ctrl)","微調整 (Ctrl)","미세 조정 (Ctrl)","Точная настройка (Ctrl)","微调 (Ctrl)"],
+        "Rectify and reanalyze<context=\"ECS3D panel\"/>": ["Rectify and reanalyze","Entzerren und neu analysieren","Rectificar y volver a analizar","Corriger et réanalyser","歪みを補正して再解析","왜곡 보정 후 재분석","Исправить дисторсию и повторить анализ","校正并重新分析"],
+        "Select two points in Tracker, analyze and apply.<context=\"ECS3D panel\"/>": ["Select two points in Tracker, analyze and apply.","Im Tracker zwei Punkte wählen, analysieren und anwenden.","Selecciona dos puntos, analiza y aplica el seguimiento.","Choisissez deux points dans le suivi, analysez et appliquez.","トラッカーで2点を選び、解析して適用します。","트래커에서 두 점을 선택하고 분석 후 적용하세요.","Выберите две точки в трекере, выполните анализ и примените.","在跟踪器中选择两点，分析并应用。"],
+        "Auto-fit both eyes after tracking<context=\"ECS3D panel\"/>": ["Auto-fit both eyes after tracking","Nach Tracking gemeinsam einpassen","Ajustar ambas vistas tras el seguimiento","Ajuster les deux vues après suivi","追跡後に左右を自動調整","추적 후 양쪽 자동 맞춤","Подогнать обе стороны после трекинга","跟踪后自动适配双眼"],
+        "Prepare stereo output<context=\"ECS3D panel\"/>": ["Prepare stereo output","Stereo-Ausgabe vorbereiten","Preparar salida estéreo","Préparer la sortie stéréo","ステレオ出力を準備","스테레오 출력 준비","Подготовить стереовывод","准备立体输出"],
+        "Shared zoom (%)<context=\"ECS3D panel\"/>": ["Shared zoom (%)","Gemeinsamer Zoom (%)","Zoom común (%)","Zoom commun (%)","共通ズーム (%)","공통 확대 (%)","Общий масштаб (%)","共同缩放 (%)"],
+        "Wide-angle correction (%)<context=\"ECS3D panel\"/>": ["Wide-angle correction (%)","Weitwinkel (%)","Corrección angular (%)","Correction grand-angle (%)","広角補正 (%)","광각 보정 (%)","Коррекция широкого угла (%)","广角校正 (%)"],
+        "Stabilize both eyes together<context=\"ECS3D panel\"/>": ["Stabilize both eyes together","Beide Augen gemeinsam stabilisieren","Estabilizar ambos ojos juntos","Stabiliser les deux vues ensemble","左右を同時に安定化","양쪽 영상 함께 안정화","Общая стабилизация стереопары","双眼同步防抖"],
+        "Camera<context=\"ECS3D panel\"/>": ["Camera","Kamera","Cámara","Caméra","カメラ","카메라","Камера","相机"],
+        "Auto-align geometry and set keyframe here<context=\"ECS3D panel\"/>": ["Auto-align geometry and set keyframe here","Geometrie am Abspielkopf automatisch justieren","Ajustar geometría y crear fotograma clave aquí","Aligner la géométrie et créer une image clé ici","現在位置で自動整列してキーフレームを設定","현재 위치에서 자동 정렬 및 키프레임 설정","Выровнять геометрию и задать ключ здесь","自动对齐并在当前位置设置关键帧"],
+        "No reliable audio match<context=\"ECS3D panel\"/>": ["No reliable audio match","Keine eindeutige Tonspur","Sin coincidencia de audio fiable","Aucune correspondance audio fiable","音声の一致を確認できません","오디오 일치 불확실","Нет надёжного совпадения звука","音频匹配不可靠"],
+        "Eye order inconclusive<context=\"ECS3D panel\"/>": ["Eye order inconclusive","Augenfolge unklar","Orden incierto","Ordre indéterminé","左右を判定できません","좌우 순서 불명","Порядок неясен","无法确定左右顺序"],
+        "Eyes likely swapped<context=\"ECS3D panel\"/>": ["Eyes likely swapped","Vermutlich vertauscht","Ojos probablemente invertidos","Yeux probablement inversés","左右が逆の可能性があります","좌우가 바뀐 것으로 보입니다","Ракурсы, вероятно, перепутаны","左右可能颠倒"],
+        "Eye order likely correct<context=\"ECS3D panel\"/>": ["Eye order likely correct","Vermutlich richtig","Orden probablemente correcto","Ordre probablement correct","左右の順序は正しいと思われます","좌우 순서가 맞는 것으로 보입니다","Порядок, вероятно, верный","左右顺序可能正确"],
+        "Create copy with eyes swapped<context=\"ECS3D panel\"/>": ["Create copy with eyes swapped","Kopie mit vertauschten Augen erstellen","Crear copia intercambiando los ojos","Créer une copie en inversant les yeux","左右を入れ替えたコピーを作成","좌우를 바꾼 복사본 만들기","Создать копию с переставленными ракурсами","创建左右互换的副本"],
+        "Estimate eye order<context=\"ECS3D panel\"/>": ["Estimate eye order","Augenfolge abschätzen","Estimar el orden de los ojos","Estimer l’ordre des yeux","左右の順序を推定","좌우 순서 추정","Определить порядок ракурсов","估计左右顺序"],
+        "Compare audio only<context=\"ECS3D panel\"/>": ["Compare audio only","Nur Tonspuren vergleichen","Comparar solo audio","Comparer uniquement le son","音声のみ比較","오디오만 비교","Сравнить только звук","仅比较音频"],
+        "Adjust ECS3D Lens separately on Left and Right, then analyse again. Leave corrected footage at zero FOV.<context=\"ECS3D panel\"/>": ["Adjust ECS3D Lens separately on Left and Right, then analyse again. Leave corrected footage at zero FOV.","ECS3D Lens auf Left und Right getrennt einstellen und neu analysieren. Bei bereits entzerrtem Material den Bildwinkel auf 0 lassen.","Ajusta ECS3D Lens en Left y Right y repite el análisis. Para material corregido, deja el campo de visión en 0.","Réglez ECS3D Lens sur Left et Right puis relancez l’analyse. Pour les images déjà corrigées, laissez le champ de vision à 0.","Left と Right の ECS3D Lens を個別に設定し、再解析します。補正済み映像の画角は 0 のままにします。","Left와 Right의 ECS3D Lens를 각각 설정하고 다시 분석하세요. 보정된 영상은 화각을 0으로 유지하세요.","Настройте ECS3D Lens отдельно для Left и Right и повторите анализ. Для исправленного материала оставьте угол обзора 0.","分别设置 Left 和 Right 的 ECS3D Lens，然后重新分析。已校正的素材请保持视场角为 0。"],
+        "Validation at analysis time<context=\"ECS3D panel\"/>": ["Validation at analysis time","Kontrolle bei Analyse","Control durante el análisis","Contrôle lors de l’analyse","解析時の検証","분석 시 검증","Контроль при анализе","分析时验证"],
+        "No measurements above tolerance<context=\"ECS3D panel\"/>": ["No measurements above tolerance","Keine auffälligen Messpunkte","No hay mediciones fuera de tolerancia","Aucune mesure hors tolérance","許容値を超えた測定点はありません","허용치를 초과한 측정점이 없습니다","Нет точек за пределами допуска","没有超出容差的测量点"],
+        "Next measurement above tolerance<context=\"ECS3D panel\"/>": ["Next measurement above tolerance","Nächsten auffälligen Messpunkt anzeigen","Siguiente medición fuera de tolerancia","Mesure suivante hors tolérance","許容値を超えた次の測定点","허용치를 초과한 다음 측정점","Следующая точка за пределами допуска","下一个超出容差的测量点"],
+        "Remove automatic pairs inside a dragged rectangle<context=\"ECS3D panel\"/>": ["Remove automatic pairs inside a dragged rectangle","Automatische Paare im Rechteck entfernen","Eliminar pares automáticos dentro del rectángulo","Retirer les paires automatiques du rectangle","矩形内の自動ペアを削除","사각형 안의 자동 쌍 삭제","Удалить автоматические пары в прямоугольнике","移除矩形内的自动点对"],
+        "Add pair<context=\"ECS3D panel\"/>": ["Add pair","Paar hinzufügen","Añadir par","Ajouter une paire","ペアを追加","쌍 추가","Добавить пару","添加点对"],
+        "Delete pair<context=\"ECS3D panel\"/>": ["Delete pair","Paar löschen","Eliminar par","Supprimer la paire","ペアを削除","쌍 삭제","Удалить пару","删除点对"],
+        "Keep at least ten pairs<context=\"ECS3D panel\"/>": ["Keep at least ten pairs","Mindestens zehn Paare behalten","Conservar al menos diez pares","Conserver au moins dix paires","10 組以上残してください","최소 10쌍 유지","Оставьте минимум десять пар","至少保留十对"],
         "Use Rust/WASM analysis<context=\"ECS3D panel\"/>": ["Use Rust/WASM analysis","Rust/WASM-Analyse verwenden","Usar análisis Rust/WASM","Analyse Rust/WASM","Rust/WASM 解析を使用","Rust/WASM 분석 사용","Анализ Rust/WASM","使用 Rust/WASM 分析"],
         "Edit in image<context=\"ECS3D panel\"/>": ["Edit in image","Im Bild bearbeiten","Editar en la imagen","Modifier dans l’image","画像上で編集","영상에서 편집","Править на изображении","在图像中编辑"],
         "Read image points<context=\"ECS3D panel\"/>": ["Read image points","Bildpunkte in die Felder übernehmen","Leer puntos de la imagen","Lire les points de l’image","画像上の点を読み込む","영상 좌표 읽기","Считать координаты точек","读取图像坐标"],
@@ -1361,7 +1797,7 @@ function ProjectAnalysis(layer, data) {
         "Left frame<context=\"ECS3D panel\"/>": ["Left frame","Frame links","Fotograma izquierdo","Image gauche","左フレーム","왼쪽 프레임","Левый кадр","左帧"],
         "Right frame<context=\"ECS3D panel\"/>": ["Right frame","Frame rechts","Fotograma derecho","Image droite","右フレーム","오른쪽 프레임","Правый кадр","右帧"],
         "Search radius in frames<context=\"ECS3D panel\"/>": ["Search radius in frames","Suchradius in Frames","Radio en fotogramas","Rayon en images","探索半径（フレーム）","검색 반경 (프레임)","Радиус поиска в кадрах","搜索半径（帧）"],
-        "Compare motion at playhead<context=\"ECS3D panel\"/>": ["Compare motion at playhead","Bewegung am Abspielkopf vergleichen","Comparar movimiento en el cursor","Comparer le mouvement au curseur","再生ヘッド付近の動きを比較","재생 위치의 움직임 비교","Сравнить движение у курсора","比较播放头附近的运动"],
+        "Compare motion and available audio<context=\"ECS3D panel\"/>": ["Compare motion and available audio","Bewegung und vorhandenen Ton vergleichen","Comparar movimiento y audio disponible","Comparer le mouvement et le son disponible","動きと利用可能な音声を比較","움직임과 사용 가능한 오디오 비교","Сравнить движение и доступный звук","比较运动和可用音频"],
         "Create synced copy from sources<context=\"ECS3D panel\"/>": ["Create synced copy from sources","Synchronisierte Kopie aus Quellen erstellen","Crear copia sincronizada de las fuentes","Créer une copie synchronisée des sources","素材から同期コピーを作成","원본에서 동기화 사본 만들기","Создать синхронную копию исходников","从源视频创建同步副本"],
         "Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>": ["Match video size, pixel aspect and frame rate","Passende Videoformate erforderlich","Iguala tamaño, aspecto de píxel y frecuencia","Vérifier taille, pixels et cadence","サイズ、ピクセル比、フレームレートを揃えてください","크기, 픽셀 비율, 프레임률을 맞추세요","Проверьте размер, формат пикселя и частоту кадров","请匹配尺寸、像素比例和帧率"],
         "Check frame range<context=\"ECS3D panel\"/>": ["Check frame range","Framebereich prüfen","Revisa el intervalo","Vérifier la plage","範囲を確認してください","범위를 확인하세요","Проверьте диапазон кадров","检查帧范围"],
@@ -1377,6 +1813,21 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Keine eindeutige Tonspur": "No reliable audio match<context=\"ECS3D panel\"/>",
+        "Augenfolge unklar": "Eye order inconclusive<context=\"ECS3D panel\"/>",
+        "Vermutlich vertauscht": "Eyes likely swapped<context=\"ECS3D panel\"/>",
+        "Vermutlich richtig": "Eye order likely correct<context=\"ECS3D panel\"/>",
+        "Kopie mit vertauschten Augen erstellen": "Create copy with eyes swapped<context=\"ECS3D panel\"/>",
+        "Augenfolge abschätzen": "Estimate eye order<context=\"ECS3D panel\"/>",
+        "Nur Tonspuren vergleichen": "Compare audio only<context=\"ECS3D panel\"/>",
+        "ECS3D Lens auf Left und Right getrennt einstellen und neu analysieren. Bei bereits entzerrtem Material den Bildwinkel auf 0 lassen.": "Adjust ECS3D Lens separately on Left and Right, then analyse again. Leave corrected footage at zero FOV.<context=\"ECS3D panel\"/>",
+        "Kontrolle bei Analyse": "Validation at analysis time<context=\"ECS3D panel\"/>",
+        "Keine auffälligen Messpunkte": "No measurements above tolerance<context=\"ECS3D panel\"/>",
+        "Nächsten auffälligen Messpunkt anzeigen": "Next measurement above tolerance<context=\"ECS3D panel\"/>",
+        "Automatische Paare im Rechteck entfernen": "Remove automatic pairs inside a dragged rectangle<context=\"ECS3D panel\"/>",
+        "Mindestens zehn Paare behalten": "Keep at least ten pairs<context=\"ECS3D panel\"/>",
+        "Paar löschen": "Delete pair<context=\"ECS3D panel\"/>",
+        "Paar hinzufügen": "Add pair<context=\"ECS3D panel\"/>",
         "Zwei Videos öffnen": "Open two videos<context=\"ECS3D panel\"/>",
         "Videos": "Videos<context=\"ECS3D panel\"/>",
         "Video links": "Left video<context=\"ECS3D panel\"/>",
@@ -1385,7 +1836,7 @@ function ProjectAnalysis(layer, data) {
         "Frame links": "Left frame<context=\"ECS3D panel\"/>",
         "Frame rechts": "Right frame<context=\"ECS3D panel\"/>",
         "Suchradius in Frames": "Search radius in frames<context=\"ECS3D panel\"/>",
-        "Bewegung am Abspielkopf vergleichen": "Compare motion at playhead<context=\"ECS3D panel\"/>",
+        "Bewegung und vorhandenen Ton vergleichen": "Compare motion and available audio<context=\"ECS3D panel\"/>",
         "Synchronisierte Kopie aus Quellen erstellen": "Create synced copy from sources<context=\"ECS3D panel\"/>",
         "Passende Videoformate erforderlich": "Match video size, pixel aspect and frame rate<context=\"ECS3D panel\"/>",
         "Framebereich prüfen": "Check frame range<context=\"ECS3D panel\"/>",
@@ -1450,6 +1901,35 @@ function ProjectAnalysis(layer, data) {
         "Geometrie glätten (Sekunden)": "Geometry smoothing (s)<context=\"ECS3D panel\"/>",
         "Lokalen Stereoabgleich anwenden": "Apply local stereo matching<context=\"ECS3D panel\"/>",
         "Arbeitsbereich analysieren und Keyframes setzen": "Analyze work area and set keyframes<context=\"ECS3D panel\"/>",
+        "Entzerren und neu analysieren": "Rectify and reanalyze<context=\"ECS3D panel\"/>",
+        "Feinjustage (Strg)": "Fine adjustment (Ctrl)<context=\"ECS3D panel\"/>",
+        "Strg beim Ziehen für Feinjustage halten": "Hold Ctrl while dragging for fine adjustment<context=\"ECS3D panel\"/>",
+        "Automatische Konvergenz wiederherstellen": "Restore automatic convergence<context=\"ECS3D panel\"/>",
+        "Gespeicherte Konvergenz am Abspielkopf wiederherstellen. Zwischen Messpunkten wird interpoliert.": "Restore saved convergence at the playhead. Values between measurements are interpolated.<context=\"ECS3D panel\"/>",
+        "Alt ziehen: Kurve im Bereich verschieben. Strg+Alt für Feinjustage.": "Alt-drag to offset the curve in range. Ctrl+Alt for fine adjustment.<context=\"ECS3D panel\"/>",
+        "Konvergenz im Arbeitsbereich neu berechnen": "Auto convergence – Work area<context=\"ECS3D panel\"/>",
+        "Automatische Konvergenz im Bereich wiederherstellen": "Restore automatic convergence in range<context=\"ECS3D panel\"/>",
+        "Bereich verschieben": "Apply offset in range<context=\"ECS3D panel\"/>",
+        "Zeitversatz am Anfang, in der Mitte und am Ende prüfen": "Check sync at start, middle and end<context=\"ECS3D panel\"/>",
+        "Rechts (%) · leer = links": "Right (%) · blank = left<context=\"ECS3D panel\"/>",
+        "Profil": "Profile<context=\"ECS3D panel\"/>",
+        "Profil speichern": "Save profile<context=\"ECS3D panel\"/>",
+        "Profil laden": "Load profile<context=\"ECS3D panel\"/>",
+        "Zwei Trackingpunkte vorschlagen": "Suggest two tracking points<context=\"ECS3D panel\"/>",
+        "Stabilisierung (%)": "Stabilization (%)<context=\"ECS3D panel\"/>",
+        "Stärke anwenden": "Apply strength<context=\"ECS3D panel\"/>",
+        "Bewegung analysieren und beide Augen stabilisieren": "Track and stabilize both eyes<context=\"ECS3D panel\"/>",
+        "Dynamischer Bildbeschnitt": "Dynamic crop<context=\"ECS3D panel\"/>",
+        "Höhenfehler der Ausgabe am Abspielkopf messen": "Measure output vertical error at playhead<context=\"ECS3D panel\"/>",
+        "Manuelle Keyframes beim Ersetzen schützen": "Protect manual keyframes when replacing<context=\"ECS3D panel\"/>",
+        "Kamera": "Camera<context=\"ECS3D panel\"/>",
+        "Beide Augen gemeinsam stabilisieren": "Stabilize both eyes together<context=\"ECS3D panel\"/>",
+        "Weitwinkel (%)": "Wide-angle correction (%)<context=\"ECS3D panel\"/>",
+        "Gemeinsamer Zoom (%)": "Shared zoom (%)<context=\"ECS3D panel\"/>",
+        "Stereo-Ausgabe vorbereiten": "Prepare stereo output<context=\"ECS3D panel\"/>",
+        "Nach Tracking gemeinsam einpassen": "Auto-fit both eyes after tracking<context=\"ECS3D panel\"/>",
+        "Im Tracker zwei Punkte wählen, analysieren und anwenden.": "Select two points in Tracker, analyze and apply.<context=\"ECS3D panel\"/>",
+        "Geometrie am Abspielkopf automatisch justieren": "Auto-align geometry and set keyframe here<context=\"ECS3D panel\"/>",
         "Automatische Geometrie wiederherstellen": "Restore automatic geometry<context=\"ECS3D panel\"/>",
         "Objektivkorrektur für beide Augen einrichten": "Set up lens correction for both eyes<context=\"ECS3D panel\"/>",
         "Bildränder nach Analyse und Wiederherstellung beschneiden": "Crop after analysis and restore<context=\"ECS3D panel\"/>",
@@ -1505,6 +1985,10 @@ function ProjectAnalysis(layer, data) {
     }
     function _Language() {
         for (var i=0;i<bindings.length;i++) bindings[i].widget.text=_Translate(bindings[i].text);
+        var hint=_Translate("Strg beim Ziehen für Feinjustage halten");
+        fineControl.helpTip=hint;
+        restoreConvergence.helpTip=_Translate("Gespeicherte Konvergenz am Abspielkopf wiederherstellen. Zwischen Messpunkten wird interpoliert.");
+        for (var j=0;j<sliders.length;j++) sliders[j].helpTip=hint+"\n"+_Translate("Alt ziehen: Kurve im Bereich verschieben. Strg+Alt für Feinjustage.");
         compare.text=_Translate(compareOriginal ? "Original aktiv · Korrektur einschalten" : "Original / Korrektur umschalten");
         panel.layout.layout(true);
     }
@@ -1712,6 +2196,7 @@ function ProjectAnalysis(layer, data) {
     position.preferredSize.width = 130;
     var follow = panel.add("checkbox",undefined,"Regler beim Verschieben des Abspielkopfs aktualisieren");
     var followName = "ecs3dFollow"+Date.now(), followTask = null;
+    var lastActiveComp=null;
     function _StopFollowing() {
         if (followTask !== null) app.cancelTask(followTask);
         followTask = null;
@@ -1719,20 +2204,26 @@ function ProjectAnalysis(layer, data) {
     }
     function _FollowFrame() {
         followTask = null;
-        if (!follow.value) return;
-        var comp = app.project.activeItem;
-        if (!job && comp && comp.layers && (comp.id !== displayedComp ||
-            Math.round(comp.time/comp.frameDuration) !== displayedFrame)) {
-            read.onClick();
+        try {
+            var comp=app.project && app.project.activeItem;
+            if (!comp || !comp.layers) lastActiveComp=null;
+            else if (!job) {
+                // Reopening the same file reuses numeric IDs but replaces the comp object.
+                var entered=comp!==lastActiveComp;
+                lastActiveComp=comp;
+                var restored=entered && RestoreStereoProperties(comp);
+                if (restored || (follow.value && (entered || comp.id!==displayedComp))) read.onClick();
+                else if (follow.value && Math.round(comp.time/comp.frameDuration)!==displayedFrame)
+                    status.text=_ReadControls(true);
+            }
+        } catch (error) {
+            status.text=String(error.message || error);
+        } finally {
+            if ($.global[followName]) followTask=app.scheduleTask("$.global."+followName+"()",250,false);
         }
-        followTask = app.scheduleTask("$.global."+followName+"()",250,false);
     }
     follow.onClick = function () {
-        _StopFollowing();
-        if (follow.value) {
-            $.global[followName] = _FollowFrame;
-            _FollowFrame();
-        }
+        if (follow.value) read.onClick();
     };
     var tabs = panel.add("tabbedpanel");
     tabs.alignChildren = ["fill", "top"];
@@ -1753,7 +2244,34 @@ function ProjectAnalysis(layer, data) {
     var rightFrame=_FrameField("Frame rechts",0);
     var radiusField=_FrameField("Suchradius in Frames",24);
     radiusField.helpTip="1–240";
-    var findOffset=syncTab.add("button",undefined,"Bewegung am Abspielkopf vergleichen");
+    var findOffset=syncTab.add("button",undefined,"Bewegung und vorhandenen Ton vergleichen");
+    var driftButton=syncTab.add("button",undefined,"Zeitversatz am Anfang, in der Mitte und am Ende prüfen");
+    driftButton.onClick=_Run(function(){
+        var pair=_SyncSources(), radius=_SourceFrame(radiusField);
+        if (radius<1 || radius>240) throw Error("Framebereich prüfen");
+        var timing=StereoTiming(pair.left,pair.right,pair.offset);
+        var samples=[], valid=true;
+        for (var i=0;i<3;i++) {
+            var center=timing.left+Math.round(i*(timing.frames-1)/2);
+            try { samples.push(FindStereoOffset(pair.left,pair.right,center,pair.offset,radius)); }
+            catch(error) {
+                // A wider search also shortens the usable footage at either end.
+                try {
+                    if (radius<=12) throw error;
+                    samples.push(FindStereoOffset(pair.left,pair.right,center,pair.offset,12));
+                } catch(uncertain) { samples.push("?"); valid=false; }
+            }
+        }
+        var message="R − L (fr)   "+samples.join("  →  ");
+        if (valid && timing.frames>2*(97+2*radius))
+            message+="   Δ "+(samples[2]-samples[0])+" fr";
+        else message+="   Δ ?";
+        syncInfo.text=message;
+        return message;
+    });
+    var audioOffset=syncTab.add("button",undefined,"Nur Tonspuren vergleichen");
+    var detectOrder=syncTab.add("button",undefined,"Augenfolge abschätzen");
+    var swapEyes=syncTab.add("button",undefined,"Kopie mit vertauschten Augen erstellen");
     var applyOffset=syncTab.add("button",undefined,"Synchronisierte Kopie aus Quellen erstellen");
     var syncInfo=syncTab.add("statictext",undefined,"");
     var syncOwner=null;
@@ -1802,15 +2320,65 @@ function ProjectAnalysis(layer, data) {
         return {left:left.source,right:right.source,offset:b-a,
             center:Math.round((target.comp.time-left.startTime)*timing.fps)};
     }
-    findOffset.onClick=_Run(function () {
+    function _CompareSources(audioOnly) {
         syncInfo.text="";
         var pair=_SyncSources(), radius=_SourceFrame(radiusField);
         if (radius<1 || radius>240) throw Error("Framebereich prüfen");
-        var offset=FindStereoOffset(pair.left,pair.right,pair.center,pair.offset,radius);
+        var audio=null,motion=null;
+        if (audioOnly || (pair.left.hasAudio && pair.right.hasAudio)) {
+            try { audio=FindAudioOffset(pair,radius); }
+            catch (error) { if (audioOnly) throw error; }
+        }
+        if (!audioOnly) {
+            try { motion=FindStereoOffset(pair.left,pair.right,pair.center,pair.offset,radius); }
+            catch (error) { if (audio===null) throw error; }
+            // A peak at the search boundary can be a truncated match. Check a
+            // second time window before preferring it over a clear audio peak.
+            if (motion===null || Math.abs(motion-pair.offset)===radius ||
+                (audio!==null && Math.abs(motion-audio)>1)) {
+                var timing=StereoTiming(pair.left,pair.right,pair.offset);
+                var windows=[timing.left+Math.floor(timing.frames/2),timing.left+timing.frames-1,timing.left];
+                var previous=motion;
+                motion=null;
+                for (var i=0;i<windows.length;i++) {
+                    if (Math.abs(windows[i]-pair.center)<=96) continue;
+                    try {
+                        var other=FindStereoOffset(pair.left,pair.right,windows[i],pair.offset,radius);
+                        if (other===previous || (audio!==null && Math.abs(other-audio)<=1)) {
+                            motion=other;
+                            break;
+                        }
+                        previous=other;
+                    } catch (error) { /* A static section cannot confirm the offset. */ }
+                }
+            }
+        }
+        var offset=motion===null ? audio : motion;
+        if (offset===null) throw Error("Keine eindeutige Bewegung");
         leftFrame.text=String(Math.max(0,-offset));
         rightFrame.text=String(Math.max(0,offset));
-        syncInfo.text="R − L = "+offset+" fr  ("+(1000*offset/pair.left.frameRate).toFixed(2)+" ms)";
+        var conflict=motion!==null && audio!==null && motion!==audio;
+        syncInfo.text=(conflict?"! ":"")+"Video "+(motion===null?"—":motion)+" · Audio "+
+            (audio===null?"—":audio)+" · R − L = "+offset+" fr ("+(1000*offset/pair.left.frameRate).toFixed(2)+" ms)";
         return syncInfo.text;
+    }
+    findOffset.onClick=_Run(function(){return _CompareSources(false);});
+    audioOffset.onClick=_Run(function(){return _CompareSources(true);});
+    detectOrder.onClick=_Run(function(){
+        if (job) return status.text;
+        job=StartEyeOrder(_SyncSources());
+        callback="ecs3dOrder"+Date.now();
+        $.global[callback]=_Tick;
+        _Busy(true);
+        _Schedule();
+        return "L/R …";
+    });
+    swapEyes.onClick=_Run(function(){
+        var pair=_SyncSources(),comp;
+        app.beginUndoGroup("ECS3D L/R");
+        try { comp=CreateStereoPair(pair.right,pair.left,-pair.offset); }
+        finally { app.endUndoGroup(); }
+        return _ShowPair(comp,-pair.offset);
     });
     applyOffset.onClick=_Run(function () {
         var pair=_SyncSources();
@@ -1846,6 +2414,345 @@ function ProjectAnalysis(layer, data) {
         field.characters=5;
         return field;
     }
+    var cinema = tabs.add("tab",undefined,"Kamera");
+    cinema.margins=[10,40,10,10];
+    cinema.orientation="column";
+    cinema.alignChildren=["fill","top"];
+    var stabilize=cinema.add("checkbox",undefined,"Beide Augen gemeinsam stabilisieren");
+    stabilize.value=true;
+    var lensStrength=_Input(cinema.add("group"),"Weitwinkel (%)",0);
+    var rightStrength=_Input(cinema.add("group"),"Rechts (%) · leer = links","");
+    function _LensValues() {
+        var left=_Bound(lensStrength,95);
+        return [left,/\S/.test(rightStrength.text) ? _Bound(rightStrength,95) : left];
+    }
+    var format=cinema.add("dropdownlist",undefined,["Original","1.85:1","2.35:1","2.39:1"]);
+    format.selection=0;
+    var profileRow=cinema.add("group");
+    var profileName=_Input(profileRow,"Profil","GoPro");
+    profileName.characters=12;
+    var saveProfile=profileRow.add("button",undefined,"Profil speichern");
+    var loadProfile=profileRow.add("button",undefined,"Profil laden");
+    function _ProfileKey() {
+        var name=profileName.text.replace(/^\s+|\s+$/g,"");
+        if (!name) throw Error("Enter a camera profile name.");
+        return "lens."+encodeURIComponent(name);
+    }
+    saveProfile.onClick=_Run(function(){
+        var values=_LensValues();
+        app.settings.saveSetting("ECS3D",_ProfileKey(),JSON.stringify({
+            left:values[0],right:rightStrength.text,format:format.selection.index
+        }));
+        return saveProfile.text+" · "+profileName.text;
+    });
+    loadProfile.onClick=_Run(function(){
+        var key=_ProfileKey();
+        if (!app.settings.haveSetting("ECS3D",key)) throw Error("Unknown camera profile.");
+        var saved=JSON.parse(app.settings.getSetting("ECS3D",key));
+        lensStrength.text=String(saved.left);
+        rightStrength.text=saved.right;
+        format.selection=saved.format;
+        return loadProfile.text+" · "+profileName.text;
+    });
+    function _CinemaWidth(w,h) {
+        var ratio=[0,1.85,2.35,2.39][format.selection.index];
+        return ratio ? 2*Math.round(h*ratio/2) : w;
+    }
+    var rectifyButton=cinema.add("button",undefined,"Entzerren und neu analysieren");
+    function _RectifiedPair() {
+        var target=AlignmentTarget(), active=target.comp, source=target.layer.containingComp;
+        var strengths=_LensValues(), h=source.height,w=target.layer.width;
+        var width=_CinemaWidth(w,h), canvas=Math.max(w,width);
+        if (!(strengths[0] || strengths[1]) || source.pixelAspect!==1 || source.width!==2*w)
+            throw Error("Select a positive correction and a square-pixel stereo pair.");
+        if ((source.comment || "").indexOf("ECS3D.rectified")>=0)
+            throw Error("Open the original stereo pair to change lens correction.");
+        var created=[], inputs=[], prefix="ECS3D "+Date.now()+" ";
+        function make(label,size) {
+            var comp=app.project.items.addComp(prefix+label,size,h,1,source.duration,1/source.frameDuration);
+            created.push(comp);
+            return comp;
+        }
+        app.beginUndoGroup("ECS3D Rectify");
+        try {
+            for (var i=0;i<2;i++) {
+                var side=i ? "Right" : "Left", eye=source.layer(side);
+                if (!eye || !eye.source || eye.width!==w || eye.height!==h ||
+                    eye.timeRemapEnabled || Math.abs(eye.stretch-100)>0.0001)
+                    throw Error("Requires matching Left and Right sources at normal speed.");
+                var optics=make(side+" optics",canvas);
+                var raw=optics.layers.add(eye.source);
+                raw.startTime=eye.startTime;
+                raw.inPoint=eye.inPoint;
+                raw.outPoint=eye.outPoint;
+                if (raw.hasAudio) raw.audioEnabled=eye.audioEnabled;
+                var filter=optics.layers.addSolid([0,0,0],"ECS3D Lens",canvas,h,1,source.duration);
+                created.push(filter.source);
+                filter.adjustmentLayer=true;
+                var lens=filter.property("ADBE Effect Parade").addProperty("ECS3D Preview");
+                lens.property(1).setValue(13);
+                lens.property(4).setValue(strengths[i]);
+                lens.property(5).setValue(100*w/canvas);
+                var input=make(side+" rectified",width);
+                input.layers.add(optics);
+                inputs.push(input);
+            }
+            var pair=CreateStereoPair(inputs[0],inputs[1],0);
+            created.push(pair);
+            pair.name=prefix+"Rectified "+strengths.join("-")+"%";
+            pair.comment+="\nECS3D.rectified";
+            for (var j=0;j<2;j++) {
+                var name=j ? "Right" : "Left";
+                pair.layer(name).inPoint=source.layer(name).inPoint;
+                pair.layer(name).outPoint=source.layer(name).outPoint;
+            }
+            pair.workAreaDuration=active.workAreaDuration;
+            pair.workAreaStart=active.workAreaStart;
+            pair.time=active.time;
+        } catch(error) {
+            for (var k=created.length-1;k>=0;k--) created[k].remove();
+            throw error;
+        } finally {app.endUndoGroup();}
+        lensStrength.text="0";
+        rightStrength.text="";
+        format.selection=0;
+        _Preview();
+    }
+    rectifyButton.onClick=_Run(function(){
+        if (job) return status.text;
+        _AnalysisSelection();
+        _RectifiedPair();
+        _StartAnalysis(false);
+        return status.text;
+    });
+    var marginZoom=_Input(cinema.add("group"),"Gemeinsamer Zoom (%)",100);
+    var cinemaButton=cinema.add("button",undefined,"Stereo-Ausgabe vorbereiten");
+    var chooseTracks=cinema.add("button",undefined,"Zwei Trackingpunkte vorschlagen");
+    chooseTracks.onClick=_Run(function(){
+        var comp=app.project.activeItem, state=app.run("track.status",{});
+        if (!comp || !/^ECS3D [0-9]+ L motion$/.test(comp.name) || !state.tracker ||
+            state.layer!==comp.layer("Camera").id || state.tracker.points.length!==2)
+            throw Error("Select the Camera stabilization tracker.");
+        if (state.tracker.points.some(function(point){return point.keys>0;}))
+            throw Error("Tracker already contains measurements.");
+        var image=comp.layer("Camera"), w=80, h=Math.max(16,Math.round(w*image.height/image.width));
+        var pixels=[], probe=comp.layers.addText("ECS3D"), batch=400;
+        try {
+            probe.enabled=false;
+            var text=probe.property("ADBE Text Properties").property("ADBE Text Document");
+            while (pixels.length<w*h)
+                if (!SampleEye(text,image,0,w,h,pixels,batch,false)) batch=Math.max(10,Math.floor(batch/2));
+        } finally { probe.remove(); image.selected=true; }
+        // Two separated corners constrain rotation and scale better than nearby edges.
+        var best=[null,null], scores=[0,0];
+        for (var y=3;y<h-3;y++) for (var x=3;x<w-3;x++) {
+            if (Math.abs(x-w/2)<w/8) continue;
+            var xx=0,yy=0,xy=0,side=x<w/2?0:1;
+            for (var dy=-1;dy<=1;dy++) for (var dx=-1;dx<=1;dx++) {
+                var k=(y+dy)*w+x+dx;
+                var gx=pixels[k+1][3]-pixels[k-1][3], gy=pixels[k+w][3]-pixels[k-w][3];
+                xx+=gx*gx; yy+=gy*gy; xy+=gx*gy;
+            }
+            var score=(xx*yy-xy*xy)/(xx+yy+1e-9);
+            if (score>scores[side]) {
+                scores[side]=score;
+                best[side]=[(x+0.5)*image.width/w,(y+0.5)*image.height/h];
+            }
+        }
+        if (!best[0] || !best[1]) throw Error("Insufficient tracking detail.");
+        comp.time=0;
+        var size=Math.max(24,Math.round(image.width/30));
+        for (var i=0;i<2;i++) app.run("track.setPoint",{point:i+1,center:best[i],
+            featureSize:[size,size],searchSize:[size*3,size*3]});
+        return best.join(" / ");
+    });
+    var strengthRow=cinema.add("group");
+    var stability=_Input(strengthRow,"Stabilisierung (%)",100);
+    var applyStrength=strengthRow.add("button",undefined,"Stärke anwenden");
+    function _SetStability(comp,percent) {
+        if (!comp || !/^ECS3D [0-9]+ L motion$/.test(comp.name)) throw Error("Open ECS3D L motion.");
+        var image=comp.layer("Camera"), transform=image.transform;
+        var baseScale=Math.max(100,100*comp.width/image.width);
+        var controls=[transform.anchorPoint,transform.position,transform.rotation,transform.scale];
+        var neutral=[[image.width/2,image.height/2,0],[comp.width/2,comp.height/2,0],0,[baseScale,baseScale,100]];
+        var marker="/* ECS3D stability */";
+        var previous=controls.map(function(p){return p.expression || "";});
+        if (previous.some(function(code){return code && code.indexOf(marker)!==0;}))
+            throw Error("Camera has custom expressions.");
+        app.beginUndoGroup("ECS3D Camera");
+        try {
+            for (var i=0;i<controls.length;i++) {
+                var prop=controls[i];
+                prop.expression=percent===100 ? "" : marker+"linear("+percent+",0,100,"+JSON.stringify(neutral[i])+",value)";
+                prop.valueAtTime(comp.time,false);
+                if (prop.expressionError) throw Error(prop.expressionError);
+            }
+        } catch(error) {
+            for (var j=0;j<controls.length;j++) controls[j].expression=previous[j];
+            throw error;
+        } finally {app.endUndoGroup();}
+    }
+    applyStrength.onClick=_Run(function(){
+        _SetStability(app.project.activeItem,_Bound(stability,100));
+        fitCamera.onClick();
+        return status.text;
+    });
+    var trackCamera=cinema.add("button",undefined,"Bewegung analysieren und beide Augen stabilisieren");
+    trackCamera.onClick=_Run(function(){
+        var comp=app.project.activeItem;
+        if (!comp || !/^ECS3D [0-9]+ L motion$/.test(comp.name))
+            throw Error("Open ECS3D L motion.");
+        var state=app.run("track.status",{});
+        if (!state.tracker || state.layer!==comp.layer("Camera").id || state.tracker.settings.kind!=="stabilize")
+            throw Error("Select the Camera stabilization tracker.");
+        var percent=_Bound(stability,100);
+        app.run("track.analyze",{start:0,end:comp.duration-comp.frameDuration,wait:true});
+        app.run("track.apply",{dimensions:"xy"});
+        _SetStability(comp,percent);
+        fitCamera.onClick();
+        return status.text;
+    });
+    var fitCamera=cinema.add("button",undefined,"Nach Tracking gemeinsam einpassen");
+    var inspectOutput=cinema.add("button",undefined,"Höhenfehler der Ausgabe am Abspielkopf messen");
+    inspectOutput.onClick=_Run(function(){
+        var target=AlignmentTarget(), pair=target.layer.containingComp;
+        var time=target.comp.time, width=pair.width/2;
+        if (width!==target.layer.width) throw Error("Open the stereo pair or anaglyph preview.");
+        // Nest the finished SBS composite so crop, stabilization and all eye
+        // effects are baked into the pixels sampled by both validation grids.
+        var probe=app.project.items.addComp("ECS3D Output Check",width,pair.height,
+            pair.pixelAspect,pair.duration,1/pair.frameDuration);
+        var eyes=[];
+        try {
+            for (var i=0;i<2;i++) {
+                var eye=app.project.items.addComp("ECS3D Check "+i,width,pair.height,
+                    pair.pixelAspect,pair.duration,1/pair.frameDuration);
+                eyes.push(eye);
+                eye.layers.add(pair).transform.position.setValue([i?0:width,pair.height/2]);
+            }
+            var left=probe.layers.add(eyes[0]), right=probe.layers.add(eyes[1]);
+            var identity=[0,0,0,1,0,0,0,1,1,1,0,0,0];
+            var scale=width>=1280 && width%2===0 && pair.height%2===0 ? 0.5 : 1;
+            var fit=AnalyzeWasm(left,right,time,identity,[1,2,3,4,5],true,scale);
+            var stats=HeightStats(fit.validation,identity,width);
+            if (!stats) throw Error("No independent matches.");
+            return "n="+fit.validation.length+" · |Δy| "+stats.mean.toFixed(2)+" px · P95 "+
+                stats.p95.toFixed(2)+" px · "+(scale*100)+" %";
+        } finally {
+            probe.remove();
+            for (var n=0;n<eyes.length;n++) eyes[n].remove();
+            target.comp.openInViewer();
+        }
+    });
+    fitCamera.onClick=_Run(function(){
+        var active=app.project.activeItem;
+        var prefix=active.name.match(/^ECS3D [0-9]+ /);
+        if (!prefix) throw Error("Open an ECS3D Cinema composition.");
+        function find(label) {
+            for (var i=1;i<=app.project.numItems;i++) {
+                var item=app.project.item(i);
+                if (item.name===prefix[0]+label) return item;
+            }
+            throw Error("Missing "+label);
+        }
+        var motion=find("L motion"), image=motion.layer("Camera");
+        var transform=image.property("ADBE Transform Group"), zoom=1;
+        var cx=motion.width/2, cy=motion.height/2;
+        function sample(name,time) {return transform.property(name).valueAtTime(time,false);}
+        for (var frame=0;frame<Math.round(motion.duration/motion.frameDuration);frame++) {
+            var time=frame*motion.frameDuration;
+            var anchor=sample("ADBE Anchor Point",time), pos=sample("ADBE Position",time);
+            var scale=sample("ADBE Scale",time), angle=sample("ADBE Rotate Z",time)*Math.PI/180;
+            var c=Math.cos(angle), s=Math.sin(angle), dx=cx-pos[0], dy=cy-pos[1];
+            var sx=scale[0]/100, sy=scale[1]/100;
+            var x=anchor[0]+(c*dx+s*dy)/sx, y=anchor[1]+(c*dy-s*dx)/sy;
+            var mx=Math.min(x,image.width-x), my=Math.min(y,image.height-y);
+            if (!(mx>0 && my>0 && sx>0 && sy>0)) throw Error("Check tracker at frame "+frame);
+            zoom=Math.max(zoom,(Math.abs(c)*cx+Math.abs(s)*cy)/(mx*sx),
+                (Math.abs(s)*cx+Math.abs(c)*cy)/(my*sy));
+        }
+        var percent=Math.ceil(zoom*10000)/100;
+        if (percent>400) throw Error("Check tracker: zoom > 400%");
+        var left=find("L framing").layer(1), right=find("R framing").layer(1);
+        app.beginUndoGroup("ECS3D Cinema Zoom");
+        try {
+            left.transform.scale.setValue([percent,percent]);
+            right.transform.scale.setValue([percent,percent]);
+            find("Cinema Anaglyph").openInViewer();
+        } finally {app.endUndoGroup();}
+        return percent+" %";
+    });
+    cinemaButton.onClick=_Run(function(){
+        var source=AlignmentTarget().layer.containingComp;
+        var strengths=_LensValues();
+        if (strengths[0] || strengths[1]) return _Translate("Entzerren und neu analysieren");
+        var w=source.width/2,h=source.height,width=_CinemaWidth(w,h),height=h;
+        var zoom=_Bound(marginZoom,400);
+        if (zoom<100 || source.pixelAspect!==1 || w%1) throw Error("Requires square pixels, full SBS and zoom >= 100%.");
+        var created=[], eyes=[], master, trackerComp;
+        var prefix="ECS3D "+Date.now()+" ";
+        function make(label,x,y) {
+            var item=app.project.items.addComp(prefix+label,x,y,1,source.duration,1/source.frameDuration);
+            created.push(item);
+            return item;
+        }
+        function position(layer,x,y) {
+            layer.property("ADBE Transform Group").property("ADBE Position").setValue([x,y]);
+        }
+        app.beginUndoGroup("ECS3D Cinema");
+        try {
+            for (var i=0;i<2;i++) {
+                var side=i ? "R" : "L";
+                var isolated=make(side+" input",w,h);
+                var input=isolated.layers.add(source);
+                position(input,i ? 0 : w,h/2);
+                if (i && input.hasAudio) input.audioEnabled=false;
+                var motion=make(side+" motion",width,height);
+                var image=motion.layers.add(isolated);
+                if (width>w) image.transform.scale.setValue([100*width/w,100*width/w]);
+                image.name="Camera";
+                if (!i) {
+                    master=image;
+                    trackerComp=motion;
+                } else if (stabilize.value) {
+                    var transform=image.property("ADBE Transform Group");
+                    var names=["anchorPoint","position","rotation","scale"];
+                    var ids=["ADBE Anchor Point","ADBE Position","ADBE Rotate Z","ADBE Scale"];
+                    for (var j=0;j<ids.length;j++) {
+                        var prop=transform.property(ids[j]);
+                        prop.expression='comp('+JSON.stringify(trackerComp.name)+').layer("Camera").transform.'+names[j];
+                        prop.valueAtTime(0,false);
+                        if (prop.expressionError) throw Error(prop.expressionError);
+                    }
+                }
+                var eye=make(side+" framing",width,height);
+                eye.layers.add(motion).property("ADBE Transform Group").property("ADBE Scale").setValue([zoom,zoom]);
+                eyes.push(eye);
+            }
+            var pair=make("Cinema SBS",2*width,height);
+            for (var n=0;n<2;n++) {
+                var layer=pair.layers.add(eyes[n]);
+                layer.name=n ? "Right" : "Left";
+                position(layer,(n+0.5)*width,height/2);
+            }
+            var preview=make("Cinema Anaglyph",width,height);
+            var display=preview.layers.add(pair);
+            position(display,width,height/2);
+            display.property("ADBE Effect Parade").addProperty("ECS3D Preview").property(1).setValue(1);
+            if (stabilize.value) {
+                trackerComp.openInViewer();
+                trackerComp.time=0;
+                master.selected=true;
+                app.run("track.new",{layer:"Camera",kind:"stabilize",rotation:true,scale:true});
+                return _Translate("Im Tracker zwei Punkte wählen, analysieren und anwenden.");
+            }
+            preview.openInViewer();
+            return pair.name;
+        } catch(error) {
+            for (var k=created.length-1;k>=0;k--) created[k].remove();
+            throw error;
+        } finally {app.endUndoGroup();}
+    });
     var budget=depthTab.add("group");
     var front=_Input(budget,"Vor der Leinwand (%)",1);
     var back=_Input(budget,"Dahinter (%)",2);
@@ -1873,7 +2780,8 @@ function ProjectAnalysis(layer, data) {
         return {mode:depthMode.selection.index,front:_Bound(front,100),back:_Bound(back,100),
             weight:_Bound(weight,100),smooth:_Bound(smooth,3600),x:_Bound(focusX,100),y:_Bound(focusY,100),
             geometrySmooth:_Bound(geometrySmooth,3600),tolerance:_Bound(tolerance,100),validateGeometry:validateGeometry.value,
-            wasm:wasmAnalysis.value,fine:fine.value,adaptive:adaptive.value,window:floating.value,colorSmooth:_Bound(colorSmooth,3600)};
+            wasm:wasmAnalysis.value,fine:fine.value,adaptive:adaptive.value,window:floating.value,
+            protectManual:protectManual.value,colorSmooth:_Bound(colorSmooth,3600)};
     }
     mark.onClick=_Run(function () {
         var left=AlignmentTarget().layer.containingComp.layer("Left");
@@ -1904,6 +2812,9 @@ function ProjectAnalysis(layer, data) {
             (d.edge ? "Mögliche Fensterverletzung. " : "")+
             (saved.depthOptions.window ? "Maske "+d.mask.toFixed(2)+" %" : "");
     }
+    var measurementTimes=diagnostics.add("dropdownlist",undefined,[]);
+    var nextProblem=diagnostics.add("button",undefined,"Nächsten auffälligen Messpunkt anzeigen");
+    var measurementFrames=[],changingMeasurement=false;
     var diagnosticLabel=diagnostics.add("statictext",undefined,"Messpunkt auswählen");
     var map=diagnostics.add("panel");
     map.preferredSize=[380,144];
@@ -1916,25 +2827,134 @@ function ProjectAnalysis(layer, data) {
     var overlayPoint=pointRow.add("button",undefined,"Im Bild bearbeiten");
     var coordinates=diagnostics.add("group");
     var coordinatesFields=["L x","L y","R x","R y"].map(function(label){return _Input(coordinates,label,0);});
+    var pairActions=diagnostics.add("group");
+    var addPair=pairActions.add("button",undefined,"Paar hinzufügen");
+    var deletePair=pairActions.add("button",undefined,"Paar löschen");
+    var worstPair=pairActions.add("button",undefined,"Max |Δy|");
+    var excludeArea=diagnostics.add("checkbox",undefined,"Automatische Paare im Rechteck entfernen");
+    var corner=null;
     var updatePoint=diagnostics.add("button",undefined,"Paar übernehmen");
     var readOverlay=diagnostics.add("button",undefined,"Bildpunkte in die Felder übernehmen");
     var refit=diagnostics.add("button",undefined,"Geometrie an diesem Justagepunkt neu optimieren");
     var graph=null;
+    function _ReviewFrames(target,saved) {
+        var frames={},duration=target.comp.frameDuration;
+        var limit=saved && saved.depthOptions && saved.depthOptions.tolerance;
+        if (typeof limit!=="number") limit=2;
+        if (settingsLayer===target.layer.id && tolerance) limit=_Bound(tolerance,100);
+        function collect(time,q) {
+            if (!q || !q.references || !q.references.length) return;
+            var frame=Math.round((target.layer.startTime+time)/duration);
+            frames[frame]=q;
+        }
+        if (saved && saved.quality) {
+            for (var i=0;i<saved.keys.length;i++) collect(saved.keys[i][0],saved.quality[i]);
+        }
+        if (saved && saved.editedFrames) {
+            for (var j=0;j<saved.editedFrames.length;j++) collect(saved.editedFrames[j].time,saved.editedFrames[j].quality);
+        }
+        var controls=[],width=target.layer.width;
+        for (var f in frames) if (frames.hasOwnProperty(f)) {
+            if (!controls.length) for (var id=1;id<=5;id++) controls.push(target.property(id));
+            var q=frames[f],key=[Number(f)*duration];
+            for (var k=0;k<controls.length;k++) key.push(controls[k].valueAtTime(key[0],true));
+            var errors=q.references.map(function(r){
+                return Math.abs(VerticalError({x:r[2],y:r[3],target:r[1]},key,width));
+            });
+            var p95=Quantile(errors,0.95);
+            frames[f]={count:errors.length,p95:p95,warning:p95>limit,limit:limit};
+        }
+        return frames;
+    }
+    nextProblem.onClick=_Run(function(){
+        var target=AlignmentTarget(),comp=target.comp;
+        var frames=_ReviewFrames(target,ProjectAnalysis(target.layer));
+        var current=Math.round(comp.time/comp.frameDuration),next=Infinity,first=Infinity;
+        for (var f in frames) if (frames.hasOwnProperty(f) && frames[f].warning) {
+            first=Math.min(first,Number(f));
+            if (Number(f)>current) next=Math.min(next,Number(f));
+        }
+        if (!isFinite(first)) return _Translate("Keine auffälligen Messpunkte");
+        comp.time=(isFinite(next)?next:first)*comp.frameDuration;
+        pointIndex.text="1";
+        read.onClick();
+        worstPair.onClick();
+        return diagnosticLabel.text;
+    });
+    function _LoadMeasurements(jumpToNearest) {
+        changingMeasurement=true;
+        try {
+            measurementTimes.removeAll();
+            measurementFrames=[];
+            var target=AlignmentTarget(),frames=_ReviewFrames(target,ProjectAnalysis(target.layer));
+            var duration=target.comp.frameDuration;
+            for (var id in frames) if (frames.hasOwnProperty(id)) measurementFrames.push(Number(id));
+            measurementFrames.sort(function(a,b){return a-b;});
+            var nearest=-1,distance=Infinity;
+            for (var n=0;n<measurementFrames.length;n++) {
+                var frame=measurementFrames[n],seconds=frame*duration;
+                var review=frames[frame];
+                measurementTimes.add("item",(review.warning?"! ":"")+seconds.toFixed(3)+" s · #"+frame+
+                    " · "+review.count+" × L/R · P95 "+review.p95.toFixed(2)+" px");
+                measurementTimes.helpTip="! P95 > "+review.limit+" px";
+                if (Math.abs(seconds-target.comp.time)<distance) {
+                    distance=Math.abs(seconds-target.comp.time);
+                    nearest=n;
+                }
+            }
+            if (nearest>=0 && (jumpToNearest || distance<duration/3)) {
+                measurementTimes.selection=nearest;
+                if (distance>=duration/3) target.comp.time=measurementFrames[nearest]*duration;
+                if (!graph || graph.target.layer.id!==target.layer.id || graph.key[0]!==target.comp.time-target.layer.startTime)
+                    pointIndex.text="1";
+            }
+            _ShowPoint();
+        } catch (error) {
+            graph=null;
+            diagnosticLabel.text=_Translate(String(error.message || error));
+            diagnosticLabel.helpTip=diagnosticLabel.text;
+            validationLabel.text="";
+            _RefreshGraph();
+        } finally { changingMeasurement=false; }
+    }
+    measurementTimes.onChange=_Run(function(){
+        if (changingMeasurement || !measurementTimes.selection) return status.text;
+        var target=AlignmentTarget();
+        target.comp.time=measurementFrames[measurementTimes.selection.index]*target.comp.frameDuration;
+        pointIndex.text="1";
+        read.onClick();
+        return _ShowPoint();
+    });
+    tabs.onChange=function(){
+        if (tabs.selection===diagnostics) {
+            _LoadMeasurements(true);
+            if (graph) status.text=_ReadControls(true);
+        }
+    };
     function _Measurement() {
         var target=AlignmentTarget(), saved=ProjectAnalysis(target.layer);
         var time=target.comp.time-target.layer.startTime;
+        var index=-1,q=null,tolerance=target.comp.frameDuration/3;
         if (saved && saved.quality) for (var i=0;i<saved.keys.length;i++) {
-            if (Math.abs(saved.keys[i][0]-time)>target.comp.frameDuration/3) continue;
-            var q=saved.quality[i];
-            if (!q.references || !q.references.length) break;
+            if (Math.abs(saved.keys[i][0]-time)>tolerance) continue;
+            index=i;
+            q=saved.quality[i];
+            break;
+        }
+        if (saved && saved.editedFrames) for (var n=0;n<saved.editedFrames.length;n++) {
+            if (Math.abs(saved.editedFrames[n].time-time)>tolerance) continue;
+            q=saved.editedFrames[n].quality;
+            break;
+        }
+        if (q && q.references && q.references.length) {
             var key=[time];
             for (var j=1;j<=12;j++) key.push(target.property(j).valueAtTime(target.comp.time,true));
-            return {target:target,saved:saved,index:i,q:q,key:key,w:target.layer.width,h:target.layer.height};
+            return {target:target,saved:saved,index:index,q:q,key:key,w:target.layer.width,h:target.layer.height};
         }
         throw new Error("Einen analysierten Justagepunkt mit gespeicherten Referenzen wählen.");
     }
     function _ReferencePoints(g) {
-        return g.q.references.map(function(r){return {leftX:r[0],target:r[1],x:r[2],y:r[3]};});
+        return g.q.references.map(function(r){return {leftX:r[0],target:r[1],x:r[2],y:r[3],manual:!!r[6]};});
     }
     function _RefreshGraph() {
         if (graph && graph.saved.depthOptions) {
@@ -1958,12 +2978,26 @@ function ProjectAnalysis(layer, data) {
             var p=points[i], x=(p.leftX+0.5)*w,y=(p.target*graph.w/graph.h+0.5)*h;
             var error=Math.abs(VerticalError(p,graph.key,graph.w));
             var intensity=Clamp(error/3,0,1);
-            if (i+1===Number(pointIndex.text)) _Rectangle(g,x-6,y-6,12,12,[1,1,1,1]);
+            if (p.manual) _Rectangle(g,x-7,y-7,14,14,[0,0.8,1,1]);
+            if (i+1===Number(pointIndex.text)) {
+                var rx=(p.x+0.5)*w,ry=(p.y*graph.w/graph.h+0.5)*h;
+                g.newPath();
+                g.moveTo(x,y);
+                g.lineTo(rx,ry);
+                g.strokePath(g.newPen(g.PenType.SOLID_COLOR,[0,0.9,1,1],1));
+                _Rectangle(g,rx-3,ry-3,6,6,[0,0.9,1,1]);
+                _Rectangle(g,x-6,y-6,12,12,[1,1,1,1]);
+            }
             _Rectangle(g,x-4,y-4,8,8,[intensity,1-intensity,0.1,1]);
         }
     };
     map.addEventListener("mousedown",function(event) {
         if (!graph) return;
+        corner=null;
+        if (excludeArea.value) {
+            corner=[event.clientX,event.clientY];
+            return;
+        }
         var best=Infinity, index=0;
         for (var i=0;i<graph.q.references.length;i++) {
             var r=graph.q.references[i];
@@ -1973,6 +3007,15 @@ function ProjectAnalysis(layer, data) {
         }
         pointIndex.text=String(index+1);
         loadPoint.onClick();
+    });
+    map.addEventListener("mouseup",function(event) {
+        if (!corner || !excludeArea.value) return;
+        var start=corner;
+        corner=null;
+        if (Math.abs(event.clientX-start[0])<3 || Math.abs(event.clientY-start[1])<3) return;
+        var bounds=[Math.min(start[0],event.clientX),Math.max(start[0],event.clientX),
+            Math.min(start[1],event.clientY),Math.max(start[1],event.clientY)];
+        _Run(function(){return _EditPair("area",bounds);})();
     });
     chart.onDraw=function () {
         if (!graph || !graph.q.depth) return;
@@ -1996,19 +3039,30 @@ function ProjectAnalysis(layer, data) {
         graph=g;
         var r=g.q.references[index], values=[r[0]*g.w+g.w/2,r[1]*g.w+g.h/2,r[2]*g.w+g.w/2,r[3]*g.w+g.h/2];
         for (var i=0;i<4;i++) coordinatesFields[i].text=values[i].toFixed(3);
-        diagnosticLabel.text=g.q.references.length+" Paare · Höhenfehler grün 0 bis rot ≥ 3 px · Tiefe darunter";
+        diagnosticLabel.text=g.q.references.length+" × L/R";
+        var errors=_ReferencePoints(g).map(function(p){return Math.abs(VerticalError(p,g.key,g.w));});
+        diagnosticLabel.text+=" | P95 "+Quantile(errors,0.95).toFixed(2)+" px";
         var v=g.q.validation;
-        validationLabel.text=v && v.count ? v.count+" Kontrollpaare bei Analyse: "+v.before.toFixed(2)+" → "+v.after.toFixed(2)+" px" : "Keine separate Kontrollmessung";
+        validationLabel.text=v && v.count ? _Translate("Kontrolle bei Analyse")+" · n = "+v.count+"   Ø "+v.before.toFixed(2)+" → "+v.after.toFixed(2)+" px"+
+            (typeof v.p95==="number" ? "   P95 "+v.p95.toFixed(2)+" px" : "") : "—";
         _RefreshGraph();
         return "Koordinaten in Pixeln der Originalaugen.";
     }
     loadPoint.onClick=pointIndex.onChange=_Run(_ShowPoint);
+    worstPair.onClick=_Run(function(){
+        var g=_Measurement(),points=_ReferencePoints(g),worst=-1;
+        for (var i=0;i<points.length;i++) {
+            var error=Math.abs(VerticalError(points[i],g.key,g.w));
+            if (error>worst) { worst=error; pointIndex.text=String(i+1); }
+        }
+        return _ShowPoint();
+    });
     function _EyePoints(write) {
         var g=_Measurement(), stereo=g.target.layer.containingComp, time=g.target.comp.time;
         var index=Number(pointIndex.text)-1, r=g.q.references[index];
         if (!r) throw new Error("Gültiges Paar wählen.");
         var eyes=[stereo.layer("Left"),g.target.layer];
-        var name="ECS3D Pair "+(index+1);
+        var name="ECS3D Pair "+(r[5] || index+1);
         if (write) app.beginUndoGroup("ECS3D Referenzpaar");
         try {
             for (var i=0;i<2;i++) {
@@ -2041,39 +3095,88 @@ function ProjectAnalysis(layer, data) {
     }
     overlayPoint.onClick=_Run(function () { return _EyePoints(true); });
     readOverlay.onClick=_Run(function () { return _EyePoints(false); });
-    updatePoint.onClick=_Run(function () {
+    function _EditPair(action,bounds) {
         var g=_Measurement(), index=Number(pointIndex.text)-1;
-        if (!graph || g.target.layer.id!==graph.target.layer.id || g.key[0]!==graph.key[0] || !g.q.references[index])
+        var refs=g.q.references;
+        if (!graph || g.target.layer.id!==graph.target.layer.id || g.key[0]!==graph.key[0] || !refs[index])
             throw new Error("Paar erneut anzeigen.");
-        var r=g.q.references[index];
-        for (var i=0;i<4;i++) {
-            var limit=i%2 ? g.h : g.w;
-            r[i]=(_Bound(coordinatesFields[i],limit)-limit/2)/g.w;
+        // Preserve existing Point Control names when a row is removed.
+        if (!g.q.nextPairId) g.q.nextPairId=refs.length+1;
+        for (var n=0;n<refs.length;n++) if (!refs[n][5]) refs[n][5]=n+1;
+        if (action==="area") {
+            var kept=refs.filter(function(r){
+                var x=(r[0]+0.5)*map.size.width,y=(r[1]*g.w/g.h+0.5)*map.size.height;
+                return r[6] || x<bounds[0] || x>bounds[1] || y<bounds[2] || y>bounds[3];
+            });
+            if (kept.length===refs.length) return _ShowPoint();
+            if (kept.length<10) throw new Error(_Translate("Mindestens zehn Paare behalten"));
+            g.q.references=refs=kept;
+            index=0;
+        } else if (action==="delete") {
+            if (refs.length<=10) throw new Error(_Translate("Mindestens zehn Paare behalten"));
+            refs.splice(index,1);
+            index=Math.min(index,refs.length-1);
+        } else {
+            var r=[];
+            for (var i=0;i<4;i++) {
+                var limit=i%2 ? g.h : g.w;
+                r[i]=(_Bound(coordinatesFields[i],limit)-limit/2)/g.w;
+            }
+            for (var k=0;k<refs.length;k++) {
+                if (action==="update" && k===index) continue;
+                if (r.slice(0,4).every(function(value,j){return Math.abs(value-refs[k][j])*g.w<0.001;})) {
+                    pointIndex.text=String(k+1);
+                    return _ShowPoint();
+                }
+            }
+            if (action==="add") index=refs.length;
+            r[5]=refs[index] ? refs[index][5] : g.q.nextPairId++;
+            r[6]=true;
+            refs[index]=r;
         }
-        r[4]=VerticalError({x:r[2],y:r[3],target:r[1]},g.key,g.w);
+        var total=0;
+        for (var j=0;j<refs.length;j++) {
+            var p=refs[j];
+            p[4]=VerticalError({x:p[2],y:p[3],target:p[1]},g.key,g.w);
+            total+=Math.abs(p[4]);
+        }
+        g.q.afterPx=total/refs.length;
+        g.q.p95Px=Quantile(refs.map(function(p){return Math.abs(p[4]);}),0.95);
+        g.q.pairs=refs.length;
         g.q.manualReferences=true;
         g.q.depth=DepthAt(_ReferencePoints(g),g.key,g.w,g.saved.depthOptions,false,null,0,[0.5,0]);
         ProjectAnalysis(g.target.layer,g.saved);
-        _ShowPoint();
-        return "Paar gespeichert. Geometrie bei Bedarf neu optimieren.";
-    });
+        _ShowAnalysis(g.saved);
+        pointIndex.text=String(index+1);
+        _LoadMeasurements(false);
+        return diagnosticLabel.text;
+    }
+    updatePoint.onClick=_Run(function(){return _EditPair("update");});
+    addPair.onClick=_Run(function(){return _EditPair("add");});
+    deletePair.onClick=_Run(function(){return _EditPair("delete");});
     refit.onClick=_Run(function () {
         var g=_Measurement(),ids=[];
         for (var i=1;i<=5;i++) if (checks[i-1].value) ids.push(i);
         if (!ids.length) throw new Error("Geometrieparameter markieren.");
         var fit=FitStereo(_ReferencePoints(g),g.w,ids.join(","),g.key);
         _WritePoint(ids.join(","),fit.key);
-        var update={keys:[fit.key],automaticIds:[ids]};
+        var update={keys:[fit.key],automaticIds:[ids],fps:g.saved.fps};
         RememberAutomaticValues(update,g.saved,false);
         g.saved.automaticCurves=update.automaticCurves;
-        for (var j=0;j<ids.length;j++) g.saved.keys[g.index][ids[j]]=fit.key[ids[j]];
+        if (g.index>=0) {
+            for (var j=0;j<ids.length;j++) g.saved.keys[g.index][ids[j]]=fit.key[ids[j]];
+        }
         g.q.depth=DepthAt(_ReferencePoints(g),fit.key,g.w,g.saved.depthOptions,false,null,0,[0.5,0]);
         g.q.refit={before:fit.beforePx,after:fit.afterPx};
+        g.q.afterPx=MeanError(_ReferencePoints(g),fit.key,g.w);
+        g.q.p95Px=HeightStats(_ReferencePoints(g),fit.key,g.w).p95;
         for (var n=0;n<g.q.references.length;n++) {
             var ref=g.q.references[n];
             ref[4]=VerticalError({x:ref[2],y:ref[3],target:ref[1]},fit.key,g.w);
         }
         ProjectAnalysis(g.target.layer,g.saved);
+        _ShowAnalysis(g.saved);
+        _ShowPoint();
         read.onClick();
         return "Neu optimiert: "+fit.beforePx.toFixed(2)+" → "+fit.afterPx.toFixed(2)+" px";
     });
@@ -2107,9 +3210,62 @@ function ProjectAnalysis(layer, data) {
         "Rot Faktor", "Grün Faktor", "Blau Faktor", "Rot Offset", "Grün Offset", "Blau Offset"];
     var checks = [], fields = [], sliders = [], centers = [];
     var spans = [2, 25, 0.05, 0.05, 0.05, 100, 0.2, 0.2, 0.2, 0.1, 0.1, 0.1];
+    // Match ECS3D Align. Keep the original sensitivity near the centre.
+    var geometryLimits = [[-180,180],[-8192,8192],[0.1,4],[-0.5,0.5],[-0.5,0.5],[-8192,8192]];
+    function _SliderValue(index, position) {
+        var center = centers[index], limits = geometryLimits[index];
+        if (!limits) return center + position * spans[index];
+        var edge = position < 0 ? limits[0] : limits[1];
+        var distance = Math.abs(edge - center);
+        var fine = Math.min(distance, spans[index]);
+        var travel = Math.abs(position);
+        // The outer travel reaches the effect limit in either direction.
+        var delta = fine * travel + (distance - fine) * Math.pow(travel, 5);
+        return center + (position < 0 ? -delta : delta);
+    }
     var displayedFrame = null, displayedComp = null;
+    // Use a nonnegative widget range and map its midpoint to zero displacement.
+    var sliderCenter = 1000;
+    var lastPositions = [], fineDrag = [];
+    function _SelectedRange(comp) {
+        var index=scope.selection.index;
+        if (index===1) return [_Number(from.text),_Number(to.text)];
+        if (index===2) return [0,comp.duration];
+        return [comp.workAreaStart,comp.workAreaStart+comp.workAreaDuration];
+    }
+    function _RangeEdit(id,delta) {
+        if (job) throw Error("Analysis running.");
+        var target=AlignmentTarget(), comp=target.comp, range=_SelectedRange(comp);
+        var record={fps:1/comp.frameDuration,color:true,keys:[],bounds:geometryLimits[id-1]};
+        function add(time,value) {
+            var key=[time,0,0,0,0,0,0,0,0,0,0,0,0];
+            key[id]=value;
+            record.keys.push(key);
+        }
+        var restore=delta===null;
+        if (restore) {
+            var curve=AutomaticCurves(ProjectAnalysis(target.layer))[id];
+            if (!curve || !curve.length) throw Error("No saved automatic convergence.");
+            for (var i=0;i<curve.length;i++) add(curve[i][0],curve[i][1]);
+            record.region=[curve[0][0],curve[curve.length-1][0]+comp.frameDuration];
+        } else {
+            if (!delta) return "Δ 0";
+            add(0,delta);
+        }
+        ApplyAlignment(record,"custom",range[0],range[1],String(id),restore?"replace":"offset");
+        read.onClick();
+        _RevealKeys();
+        var message=restore ? restoreRange.text : "Δ "+delta;
+        if (id<=6 && autoCrop.value) {
+            try { message+=" · "+_CropSelection(false); }
+            catch(error) { message+=" · "+error; }
+        }
+        return message;
+    }
     function _Bind(_index) {
         var slider = sliders[_index], field = fields[_index];
+        var drag=null;
+        lastPositions[_index] = 0;
         function _UpdateSlider() {
             var active = app.project.activeItem;
             if (active.id !== displayedComp || Math.round(active.time/active.frameDuration) !== displayedFrame) {
@@ -2117,7 +3273,24 @@ function ProjectAnalysis(layer, data) {
                 read.onClick();
                 slider.value = offset;
             }
-            field.text = String(Number((centers[_index] + slider.value * spans[_index] / 1000).toFixed(6)));
+            if (!drag) drag={range:ScriptUI.environment.keyboardState.altKey,
+                start:_Number(field.text),comp:active.id,time:active.time};
+            var position = (slider.value-sliderCenter)/sliderCenter;
+            var previous = lastPositions[_index];
+            var fine = fineControl.value || ScriptUI.environment.keyboardState.ctrlKey;
+            var value = _SliderValue(_index,position);
+            if (fine) {
+                // Use a constant fine step even near the steep ends of the slider.
+                value = _Number(field.text)+(position-previous)*spans[_index]/10;
+                fineDrag[_index] = true;
+            } else if (fineDrag[_index]) {
+                value = _Number(field.text)+(value-_SliderValue(_index,previous));
+            }
+            var limits = geometryLimits[_index];
+            if (limits) value = Clamp(value,limits[0],limits[1]);
+            lastPositions[_index] = position;
+            field.text = String(Number(value.toFixed(6)));
+            if (drag.range) return "Δ "+Number((value-drag.start).toFixed(6));
             checks[_index].value = true;
             return _ApplyControl();
         }
@@ -2126,11 +3299,31 @@ function ProjectAnalysis(layer, data) {
             return _WritePoint(String(_index + 1));
         }
         slider.onChanging = _Run(_UpdateSlider);
-        slider.onChange = _Run(_UpdateSlider);
+        slider.onChange = _Run(function () {
+            var message = _UpdateSlider();
+            var finished=drag;
+            drag=null;
+            if (finished.range) {
+                try {
+                    var active=app.project.activeItem;
+                    if (active.id!==finished.comp || active.time!==finished.time) throw Error("Playhead changed.");
+                    return _RangeEdit(_index+1,Number((_Number(field.text)-finished.start).toFixed(6)));
+                } finally { read.onClick(); }
+            }
+            if (fineDrag[_index]) {
+                centers[_index] = _Number(field.text);
+                lastPositions[_index] = 0;
+                fineDrag[_index] = false;
+                slider.value = sliderCenter;
+            }
+            return message;
+        });
         field.onChange = _Run(function () {
             var value = _Number(field.text);
             centers[_index] = value;
-            slider.value = 0;
+            lastPositions[_index] = 0;
+            fineDrag[_index] = false;
+            slider.value = sliderCenter;
             checks[_index].value = true;
             return _ApplyControl();
         });
@@ -2141,7 +3334,7 @@ function ProjectAnalysis(layer, data) {
         check.preferredSize.width = 155;
         check.value = true;
         checks.push(check);
-        var slider = row.add("slider", undefined, 0, -1000, 1000, {name:"adjust"+i});
+        var slider = row.add("slider", undefined, sliderCenter, 0, 2 * sliderCenter, {name:"adjust"+i});
         slider.preferredSize.width = 150;
         slider.enabled = true;
         sliders.push(slider);
@@ -2153,6 +3346,26 @@ function ProjectAnalysis(layer, data) {
         fields.push(field);
         _Bind(i);
     }
+    var geometryKey = geometry.add("button", undefined, "Geometrie am Abspielkopf automatisch justieren");
+    geometryKey.onClick = function () { _StartAnalysis(true); };
+    var restoreConvergence = depthTab.add("button", undefined, "Automatische Konvergenz wiederherstellen");
+    var autoRange=depthTab.add("button",undefined,"Konvergenz im Arbeitsbereich neu berechnen");
+    autoRange.onClick=function () {
+        if (job) return;
+        if (depthMode.selection.index===0) depthMode.selection=1;
+        checks[5].value=true;
+        _StartAnalysis(false,true);
+    };
+    var restoreRange=depthTab.add("button",undefined,"Automatische Konvergenz im Bereich wiederherstellen");
+    restoreRange.onClick=_Run(function(){return _RangeEdit(6,null);});
+    var offsetRow=depthTab.add("group");
+    var convergenceOffset=_Input(offsetRow,"Δ px",0);
+    var shiftRange=offsetRow.add("button",undefined,"Bereich verschieben");
+    shiftRange.onClick=_Run(function(){return _RangeEdit(6,_Number(convergenceOffset.text));});
+    restoreConvergence.onClick = _Run(function () {
+        checks[5].value = true;
+        return _RestoreAutomatic(6,6);
+    });
     var restoreGeometry = geometry.add("button", undefined, "Automatische Geometrie wiederherstellen");
     var lensButton=geometry.add("button",undefined,"Objektivkorrektur für beide Augen einrichten");
     lensButton.onClick=_Run(function () {
@@ -2163,30 +3376,33 @@ function ProjectAnalysis(layer, data) {
             for (var i=0;i<eyes.length;i++) {
                 var effects=eyes[i].property("ADBE Effect Parade");
                 if (effects.property("ECS3D Lens")) continue;
-                var lens=effects.addProperty("Lens Distortion");
+                var lens=effects.addProperty("Optics Compensation");
                 added.push(lens);
                 lens.name="ECS3D Lens";
+                // Start neutral. The camera FOV and optical centre are eye-specific.
+                lens.property(1).setValue(0);
+                lens.property(2).setValue(1);
                 lens.moveTo(1);
             }
         } catch (error) {
             while (added.length) added.pop().remove();
             throw error;
         } finally { app.endUndoGroup(); }
-        return "In "+stereo.name+" unter Left und Right jeweils ECS3D Lens einstellen, dann neu analysieren.";
+        return stereo.name+" · "+_Translate("ECS3D Lens auf Left und Right getrennt einstellen und neu analysieren. Bei bereits entzerrtem Material den Bildwinkel auf 0 lassen.");
     });
     var autoCrop = geometry.add("checkbox",undefined,"Bildränder nach Analyse und Wiederherstellung beschneiden");
     autoCrop.value=true;
+    var dynamicCrop=geometry.add("checkbox",undefined,"Dynamischer Bildbeschnitt");
     var cropButton = geometry.add("button",undefined,"Gemeinsamen Bildbeschnitt berechnen");
     cropButton.onClick=_Run(function () { return _CropSelection(false); });
     function _CropSelection(oneFrame) {
-        var target=AlignmentTarget(), comp=target.comp, index=scope.selection.index;
-        var start=index===1 ? _Number(from.text) : index===2 ? 0 : comp.workAreaStart;
-        var end=index===1 ? _Number(to.text) : index===2 ? comp.duration : start+comp.workAreaDuration;
+        var target=AlignmentTarget(), comp=target.comp, range=_SelectedRange(comp);
+        var start=range[0], end=range[1];
         if (oneFrame) {
             start=comp.time;
             end=start+comp.frameDuration;
         }
-        return "Gemeinsamer Zoom: "+CropStereo(target,start,end).toFixed(2)+" %";
+        return "Zoom max. "+CropStereo(target,start,end,dynamicCrop.value).toFixed(2)+" %";
     }
     var restoreColor = color.add("button", undefined, "Automatische Farbe wiederherstellen");
     var editMask=color.add("button",undefined,"Freie Maske für lokalen Abgleich bearbeiten");
@@ -2227,6 +3443,7 @@ function ProjectAnalysis(layer, data) {
         "Markierte Parameter am Abspielkopf aus der gespeicherten Analyse übernehmen. Zwischen Justagepunkten wird interpoliert.";
     restoreGeometry.onClick = _Run(function () { return _RestoreAutomatic(1,5); });
     restoreColor.onClick = _Run(function () { return _RestoreAutomatic(7,12); });
+    var fineControl = panel.add("checkbox", undefined, "Feinjustage (Strg)");
     var direct = panel.add("checkbox", undefined, "Live-Justage (Keyframe beim Ändern setzen)");
     direct.value = true;
     var single = panel.add("checkbox", undefined, "Nur dieses Einzelbild korrigieren");
@@ -2242,13 +3459,14 @@ function ProjectAnalysis(layer, data) {
     };
     var replace = analysis.add("checkbox", undefined, "Vorhandene Schlüssel im Bereich ersetzen");
     replace.value = false;
+    var protectManual=analysis.add("checkbox",undefined,"Manuelle Keyframes beim Ersetzen schützen");
     var apply = analysis.add("button", undefined, "Gespeicherte Analyse im Bereich anwenden");
     var load = analysis.add("button", undefined, "Externe Analyse importieren …");
     apply.enabled = false;
     var showKeys = analysis.add("button", undefined, "Keyframes in Vorschau markieren");
     var keyInfo = analysis.add("statictext", undefined, "", {multiline:true});
     keyInfo.preferredSize = [410, 38];
-    function _KeyInfo(target) {
+    function _KeyInfo(target,saved) {
         var frames = [], seen = {}, count = 0, step = target.comp.frameDuration;
         for (var i = 1; i <= 12; i++) {
             var prop = target.property(i);
@@ -2266,7 +3484,7 @@ function ProjectAnalysis(layer, data) {
         var current = Math.round(target.comp.time / step);
         position.text = (seen[current] ? (frames.indexOf(current)+1)+"/"+frames.length+" · " : "") + "Frame " + current;
         if (seen[current]) {
-            var curves=AutomaticCurves(ProjectAnalysis(target.layer)), changed=false, known=false;
+            var curves=AutomaticCurves(saved===undefined ? ProjectAnalysis(target.layer) : saved), changed=false, known=false;
             var localTime=current*step-target.layer.startTime;
             for (var id=1;id<=12;id++) {
                 var curve=curves[id] || [], matched=false;
@@ -2302,6 +3520,10 @@ function ProjectAnalysis(layer, data) {
     lastKey.onClick = _Run(function () { return _Jump(-1,true); });
     function _RevealKeys() {
         var target = AlignmentTarget(), comp = target.comp, frames = _KeyInfo(target);
+        var review=_ReviewFrames(target,ProjectAnalysis(target.layer));
+        function label(frame) {
+            return "ECS3D ◆ "+frame+(review[frame] && review[frame].warning ? " ! P95" : "");
+        }
         var markers = comp.markerProperty, step = comp.frameDuration, occupied = {};
         var first = Math.round(comp.workAreaStart/step);
         var end = Math.round((comp.workAreaStart+comp.workAreaDuration)/step);
@@ -2312,14 +3534,15 @@ function ProjectAnalysis(layer, data) {
             for (i=markers.numKeys;i>=1;i--) {
                 frame = Math.round(markers.keyTime(i)/step);
                 if (frame<first || frame>=end) continue;
-                if (!wanted[frame] && markers.keyValue(i).comment==="ECS3D ◆ "+frame)
+                var comment=markers.keyValue(i).comment,plain="ECS3D ◆ "+frame;
+                if ((comment===plain || comment===plain+" ! P95") && (!wanted[frame] || comment!==label(frame)))
                     markers.removeKey(i);
                 else occupied[frame]=true;
             }
             for (i=0;i<frames.length;i++) {
                 frame = frames[i];
                 if (frame>=first && frame<end && !occupied[frame])
-                    markers.setValueAtTime(frame*step,new MarkerValue("ECS3D ◆ "+frame));
+                    markers.setValueAtTime(frame*step,new MarkerValue(label(frame)));
             }
         } finally { app.endUndoGroup(); }
         return "Keyframe-Positionen im Arbeitsbereich von "+comp.name+" aktualisiert.";
@@ -2378,8 +3601,8 @@ function ProjectAnalysis(layer, data) {
         bar.value = success ? 100 : 0;
         status.text = message;
     }
-    function _Summary(result, count) {
-        _ShowAnalysis(result);
+    function _Summary(result, count, single) {
+        _ShowAnalysis(single ? ProjectAnalysis(AlignmentTarget().layer) : result);
         read.onClick();
         var before = 0, after = 0, generations = 0;
         for (var i=0;i<result.quality.length;i++) {
@@ -2391,13 +3614,14 @@ function ProjectAnalysis(layer, data) {
         try {
             var current=AlignmentTarget();
             if (!current.controller && current.comp.id!==current.layer.containingComp.id) ShowStereoCurves();
-            if (autoCrop.value) CropStereo(current,current.layer.startTime+result.region[0],current.layer.startTime+result.region[1]);
+            if (!single && autoCrop.value) CropStereo(current,current.layer.startTime+result.region[0],current.layer.startTime+result.region[1],dynamicCrop.value);
             _RevealKeys();
         }
         catch (error) { return count+" Kurven geändert. Anzeige fehlgeschlagen: "+error; }
         if (!count && !replace.value)
             return "Keine Kurve geändert. Vorhandene Keyframes sind geschützt.\nZum Neuberechnen „Vorhandene Schlüssel im Bereich ersetzen“ aktivieren.";
         var engine=result.quality[n-1].engine || "JSX";
+        if (result.quality.some(function(q){return q.engine && q.engine!==engine;})) engine="WASM / JSX";
         status.helpTip=result.fallback || engine;
         return engine+(result.fallback ? " (Fallback)" : "")+" · "+n+" Messungen, "+count+" Kurven geändert.\nEvolution: "+
             generations+" Generationen, Ø Höhenfehler "+(before/n).toFixed(2)+" → "+(after/n).toFixed(2)+" px";
@@ -2411,7 +3635,13 @@ function ProjectAnalysis(layer, data) {
         try {
             var state = job.step();
             if (state.done) {
-                _Finish(_Summary(state.result,state.count),true);
+                if (state.order!==undefined) {
+                    var message=state.order>0 ? "Vermutlich richtig" :
+                        state.order<0 ? "Vermutlich vertauscht" : "Augenfolge unklar";
+                    _Finish(_Translate(message),true);
+                    return;
+                }
+                _Finish(_Summary(state.result,state.count,state.single),true);
                 return;
             }
             bar.value = state.percent;
@@ -2425,10 +3655,17 @@ function ProjectAnalysis(layer, data) {
         if (job) cancel.onClick();
         return true;
     };
-    analyze.onClick = function () {
+    analyze.onClick = function () { _StartAnalysis(false); };
+    function _StartAnalysis(single,convergenceOnly) {
         if (job) return;
         try {
-            job = StartStereoAnalysis(_Number(interval.text),_AnalysisSelection(),replace.value,_DepthOptions(),localMatch.value,reuse.value ? imageCache : null);
+            var selection = convergenceOnly ? "6" : _AnalysisSelection();
+            if (single) {
+                selection = selection.split(",").filter(function(id){return Number(id)<=5;}).join(",");
+                if (!selection) throw new Error("Select a geometry parameter.");
+            }
+            job = StartStereoAnalysis(single ? 1 : _Number(interval.text),selection,single || convergenceOnly || replace.value,
+                _DepthOptions(),!single && !convergenceOnly && localMatch.value,reuse.value ? imageCache : null,single);
             callback = "ecs3dAnalysis" + Date.now();
             $.global[callback] = _Tick;
             _Busy(true);
@@ -2455,7 +3692,7 @@ function ProjectAnalysis(layer, data) {
             read.onClick();
         } catch (error) { status.text = _Translate(String(error.message || error)); }
     };
-    read.onClick = _Run(function () {
+    function _ReadControls(reuseMeasurementList) {
         var effect = AlignmentTarget();
         var pairComp=effect.layer.containingComp;
         if (syncOwner!==pairComp.id && effect.layer.name==="Right") {
@@ -2506,18 +3743,41 @@ function ProjectAnalysis(layer, data) {
         settingsLayer=effect.layer.id;
         _DisplayDepth(data,comp.time-effect.layer.startTime);
         if (effect.needsSetup) return "Die Regler werden bei der ersten Justage automatisch eingerichtet.";
-        try { _ShowPoint(); } catch (error) { graph=null; _RefreshGraph(); }
-        _KeyInfo(effect);
+        if (tabs.selection===diagnostics) {
+            if (!reuseMeasurementList) _LoadMeasurements(false);
+            else {
+                // Scrubbing only changes the selected measurement. Rebuilding the
+                // entire list would sample every animated property on every tick.
+                var index=measurementFrames.indexOf(Math.round(comp.time/comp.frameDuration));
+                changingMeasurement=true;
+                try {
+                    measurementTimes.selection=index<0 ? null : index;
+                    if (index>=0) {
+                        if (!graph || graph.key[0]!==comp.time-effect.layer.startTime) pointIndex.text="1";
+                        _ShowPoint();
+                    } else {
+                        graph=null;
+                        diagnosticLabel.text="—";
+                        validationLabel.text="";
+                        _RefreshGraph();
+                    }
+                } finally { changingMeasurement=false; }
+            }
+        }
+        _KeyInfo(effect,data);
         displayedComp = comp.id;
         displayedFrame = Math.round(comp.time/comp.frameDuration);
         for (var i = 0; i < fields.length; i++) {
             centers[i] = effect.property(i+1).valueAtTime(comp.time, true);
             fields[i].text = String(centers[i]);
-            sliders[i].value = 0;
+            sliders[i].value = sliderCenter;
+            lastPositions[i] = 0;
+            fineDrag[i] = false;
             sliders[i].enabled = true;
         }
         return effect.layer.name + " · 12 Regler bereit · " + comp.time + " s";
-    });
+    }
+    read.onClick=_Run(function(){return _ReadControls(false);});
     function _RestoreAutomatic(first,last) {
         var target=AlignmentTarget(), comp=target.comp;
         var time=Math.round(comp.time/comp.frameDuration)*comp.frameDuration-target.layer.startTime;
@@ -2540,7 +3800,7 @@ function ProjectAnalysis(layer, data) {
         _WritePoint(ids.join(","),values);
         read.onClick();
         return ids.length+" Automatikwerte am Abspielkopf wiederhergestellt."+
-            (first===1 && autoCrop.value ? "\n"+_CropSelection(single.value) : "");
+            (first<=6 && autoCrop.value ? "\n"+_CropSelection(single.value) : "");
     }
     function _WritePoint(selection, automatic) {
         var target = AlignmentTarget();
@@ -2591,13 +3851,76 @@ function ProjectAnalysis(layer, data) {
         AlignmentTarget(true);
         var count = ApplyAlignment(data, ["work","custom","source"][index],
             index === 1 ? _Number(from.text) : 0, index === 1 ? _Number(to.text) : 0,
-            selection, replace.value ? "replace" : "keep",false,localMatch.value);
+            selection, replace.value ? "replace" : "keep",false,localMatch.value,protectManual.value);
         _RevealKeys();
         return count + " Parameter aktualisiert.";
     });
+    // The local Gulp queue runs each pair in a fresh EffectCraft process.
+    if (typeof ecs3dBatchJob!=="undefined") {
+        var request=ecs3dBatchJob;
+        request.plugins.forEach(function(path){app.run("effect.plugins.load",{path:path});});
+        var batchLeft=app.project.importFile(new ImportOptions(new File(request.left)));
+        var batchRight=app.project.importFile(new ImportOptions(new File(request.right)));
+        var offset=request.offset,syncReport=null;
+        if (offset==="auto") {
+            var temporary=CreateStereoPair(batchLeft,batchRight,0);
+            temporary.time=temporary.duration/2;
+            read.onClick();
+            syncReport=_CompareSources(false);
+            $.writeln(syncReport);
+            offset=_SyncSources().offset;
+            temporary.remove();
+        }
+        var batchPair=CreateStereoPair(batchLeft,batchRight,offset);
+        if (request.lens[0] || request.lens[1]) {
+            lensStrength.text=String(request.lens[0]);
+            rightStrength.text=String(request.lens[1]);
+            format.selection=request.format;
+            _RectifiedPair();
+            batchPair=AlignmentTarget().layer.containingComp;
+        } else _Preview();
+        var batchOptions=_DepthOptions();
+        batchOptions.mode=1;
+        batchOptions.validateGeometry=true;
+        batchOptions.adaptive=request.adaptive;
+        var batchAnalysis=StartStereoAnalysis(request.interval,
+            request.color?"1,2,3,4,5,6,7,8,9,10,11,12":"1,2,3,4,5,6",true,batchOptions,false,null);
+        var state,progress=-10;
+        do {
+            state=batchAnalysis.step();
+            if (state.percent>=progress+10) {
+                progress=state.percent;
+                $.writeln(progress+"% "+state.label);
+            }
+        } while (!state.done);
+        ShowStereoCurves();
+        var batchZoom=CropStereo(AlignmentTarget(),0,batchPair.duration,request.dynamicCrop);
+        var batchPreview=app.project.activeItem;
+        request.outputs.forEach(function(output){
+            var comp=output.view==="sbs"?batchPair:batchPreview;
+            app.run("renderQueue.add",{comp:comp.name,format:"h264",output:output.path,
+                timeSpan:"comp",audio:"auto",bitrate:request.bitrate});
+        });
+        if (request.outputs.length) {
+            app.run("renderQueue.render",{wait:true});
+            var queue=app.run("renderQueue.list",{});
+            if (queue.items.length!==request.outputs.length || queue.items.some(function(item){
+                return !item.last_timing || item.last_timing.frames!==item.frames;
+            })) throw Error("Incomplete stereo render.");
+            request.outputs.forEach(function(){app.run("renderQueue.remove",{index:1});});
+        }
+        $.writeln("ECS3D_RESULT "+JSON.stringify({offset:offset,sync:syncReport,zoom:batchZoom,
+            measurements:state.result.quality.map(function(q,i){
+                return {time:state.result.keys[i][0],pairs:q.pairs,p95:q.p95Px,engine:q.engine,
+                    validation:q.validation,depthExceeded:q.depth.exceeded,edgeConflict:q.depth.edge};
+            })}));
+        return;
+    }
     read.onClick();
     panel.onResizing = panel.onResize = function () { this.layout.resize(); };
     _BindLabels(panel);
     _Language();
+    $.global[followName]=_FollowFrame;
+    _FollowFrame();
     if (panel instanceof Window) panel.show();
 }(this));

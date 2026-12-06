@@ -1,0 +1,92 @@
+import path from "node:path";
+import {spawn} from "node:child_process";
+import {createHash} from "node:crypto";
+import {access, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from "node:fs/promises";
+
+function run(cli,args) {
+    return new Promise((resolve,reject)=>{
+        const child=spawn(cli,args,{windowsHide:true,stdio:["ignore","pipe","inherit"]});
+        let log="";
+        child.stdout.setEncoding("utf8");
+        child.stdout.on("data",chunk=>{
+            log+=chunk;
+            process.stdout.write(chunk);
+        });
+        child.on("error",reject);
+        child.on("close",code=>{
+            if (code!==0) return reject(Error("EffectCraft exit "+code));
+            try {
+                const match=log.match(/ECS3D_RESULT (\{[^\r\n]+\})/);
+                if (!match) throw Error("Missing analysis report");
+                resolve(JSON.parse(match[1]));
+            } catch(error) {reject(error);}
+        });
+    });
+}
+
+async function exists(file) {
+    try {await access(file);return true;}
+    catch(error) {if (error.code==="ENOENT") return false;throw error;}
+}
+
+export async function processQueue(file,cli,panel,plugins) {
+    const config=JSON.parse((await readFile(file,"utf8")).replace(/^\uFEFF/,""));
+    const base=path.dirname(path.resolve(file));
+    if (!config.jobs?.length || !config.output) throw Error("Specify output and jobs in "+file);
+    const destination=path.resolve(base,config.output);
+    await mkdir(destination,{recursive:true});
+    const source=await readFile(panel,"utf8");
+    const failures=[];
+    for (const [index,item] of config.jobs.entries()) {
+        let staging;
+        try {
+            const {name,offset="auto",interval=5,lens=[0,0],format="original",color=false,
+                adaptive=false,dynamicCrop=false,views=["sbs"],bitrate=16000}=item;
+            const aspect=["original","1.85","2.35","2.39"].indexOf(format);
+            if (typeof name!=="string" || !/^[\p{L}\p{N}_-][\p{L}\p{N} _.-]*$/u.test(name) ||
+                /[. ]$/.test(name) || !(offset==="auto" || Number.isInteger(offset)) ||
+                !Number.isFinite(interval) || interval<=0 || !Number.isInteger(bitrate) || bitrate<=0 ||
+                !Array.isArray(lens) || lens.length!==2 || lens.some(n=>!Number.isFinite(n)||n<0||n>95) ||
+                aspect<0 || (aspect && !lens.some(Boolean)) || typeof color!=="boolean" || typeof adaptive!=="boolean" ||
+                typeof dynamicCrop!=="boolean" || !Array.isArray(views) || new Set(views).size!==views.length ||
+                views.some(v=>!["sbs","anaglyph"].includes(v))) throw Error("Invalid job settings");
+            const left=path.resolve(base,item.left),right=path.resolve(base,item.right);
+            if (left.toLowerCase()===right.toLowerCase()) throw Error("Choose two different videos");
+            const inputs=await Promise.all([left,right].map(async input=>{
+                const info=await stat(input);
+                return [input,info.size,info.mtimeMs];
+            }));
+            const signature=createHash("sha256").update(JSON.stringify([item,inputs])).digest("hex");
+            const target=path.join(destination,name);
+            console.log((index+1)+"/"+config.jobs.length,name);
+            if (await exists(target)) {
+                const report=JSON.parse(await readFile(path.join(target,"report.json"),"utf8"));
+                if (report.signature!==signature) throw Error("Changed job. Choose another output name.");
+                for (const output of [name+".ecproj",...views.map(v=>v+".mp4")])
+                    if (!(await stat(path.join(target,output))).size) throw Error("Empty output "+output);
+                console.log("Already complete");
+                continue;
+            }
+            staging=await mkdtemp(path.join(destination,".ecs3d-"));
+            const outputs=views.map(view=>({view,path:path.join(staging,view+".mp4")}));
+            const request={left,right,offset,interval,lens,format:aspect,color,adaptive,dynamicCrop,bitrate,plugins,outputs};
+            const script=path.join(staging,"job.jsx"),project=path.join(staging,name+".ecproj");
+            await writeFile(script,"var ecs3dBatchJob="+JSON.stringify(request)+";\n"+source);
+            const result=await run(cli,["--empty","--save-as",project,"script",script]);
+            for (const output of [project,...outputs.map(o=>o.path)])
+                if (!(await stat(output)).size) throw Error("Empty output "+output);
+            await rm(script);
+            await writeFile(path.join(staging,"report.json"),JSON.stringify({
+                signature,inputs,settings:item,project:name+".ecproj",videos:views.map(v=>v+".mp4"),...result
+            },null,2));
+            await rename(staging,target);
+            staging=null;
+        } catch(error) {
+            failures.push((item?.name ?? index+1)+": "+error.message);
+            console.error(failures.at(-1));
+        } finally {
+            if (staging) await rm(staging,{recursive:true,force:true});
+        }
+    }
+    if (failures.length) throw Error(failures.join("\n"));
+}

@@ -1,10 +1,10 @@
 # ECS3D
 
-Aktuelle Prioritäten siehe [Offene Aufgaben](#offene-aufgaben) am Ende. Die fachlichen Details und Messverfahren stehen im Arbeitsplan vom 04.12.2026.
+Aktueller Stand und nächste Schritte siehe [Weiterentwicklung](#weiterentwicklung). Die fachlichen Details und Messverfahren stehen im Arbeitsplan vom 04.12.2026.
 
 examples/CHD/CHD.ecproj mit EffectCraft 0.24.1 erstellt. CHD Stereo enthält Left und Right als getrennte Ebenen. CHD Overlay 50% verwendet dieselbe Komposition zweimal versetzt. Korrekturen an Right in CHD Stereo durchführen. Beide Ansichten funktionieren ohne Zusatzplugin. Nach erneutem Speichern die Medienpfade auf left.mp4 und right.mp4 relativ zur Projektdatei prüfen, da der Host absolute Pfade schreibt. Beide Kompositionen aus verschobenem Ordner bei Frame 0, 240 und 481 per CLI getestet.
 
-Einziges Git-Beispiel ist das CHD-Stereopaar unter examples/CHD (left.mp4, right.mp4). Quelle: AES3D S3D Resources/templates/{{template}}_CHD_l.mov und _r.mov. Beide Augen mit Lanczos auf 1448 × 540 verkleinert, H.264 CRF 24, preset slow, 482 Bilder bei 24 fps. Für Messungen in Originalauflösung die externen MOV-Dateien verwenden.
+Neben dem asynchronen SANY-Beispiel gibt es das CHD-Stereopaar unter examples/CHD (left.mp4, right.mp4). Quelle: AES3D S3D Resources/templates/{{template}}_CHD_l.mov und _r.mov. Beide Augen mit Lanczos auf 1448 × 540 verkleinert, H.264 CRF 24, preset slow, 482 Bilder bei 24 fps. Für Messungen in Originalauflösung die externen MOV-Dateien verwenden.
 
 µGulp verwendet project.title und project.logo aus microgulp.config.json. README und µGulp verwenden docs/s3d_logo.png, einen transparenten Export (902 × 1021 Pixel) aus der Illustrator-Vorlage. Das historische 19 × 21 Pixel große Panel-Icon eignet sich nur für kleine Schaltflächen. Tasknamen über µDisplayName und i18xRegister pflegen.
 
@@ -148,6 +148,20 @@ Software-Render auf diesem Rechner, 3 CHD-Bilder ab Sekunde 5, hochskaliert mit 
 Kompaktansicht, Originalvergleich, gemeinsame Vorschau, sieben Ausgabeformate, gemeinsamer zentrierter Beschnitt und zusätzliche Ansichten CHD Original SBS und CHD Top-and-Bottom Full in derselben Demo. Full-Layouts wurden pixelgenau geprüft. Beschnitt gilt für das projektive Standardmodell. Freie Masken, Objektivverzeichnung und lokale Verschiebungen können zusätzlichen Rand erfordern. Ein frei verschiebbarer optimaler Ausschnitt steht noch aus.
 Die eingebettete Sprachwahl unterstützt Auto und acht Sprachen für die zentralen statischen Bedienelemente. Englische Schlüssel mit Kontext, deutsche Zuordnung und lokaler ScriptUI-Adapter. Die vollständige Integration in die i18x-Quellverwaltung, dynamische Meldungen, Tooltips, WASM-Parameter und Übersetzungen des Handbuchs sind offen. Ebenso einzeln aufklappbare Gruppen, Desktop-Layoutprüfung und vollständige Abnahme aller Sprachvarianten.
 
+### 8. Stapelverarbeitung mehrerer Stereopaare (geplant, 06.12.2026)
+
+Ziel: Mehrere Aufnahmen in einem Durchlauf automatisch justieren und als fertige Videos ausgeben. Ein Auftrag entspricht einem Stereopaar. Bestehende Einzelanalyse, Vorschau, Korrekturen und EffectCraft-Renderfunktionen wiederverwenden.
+
+- [ ] Dateien oder Ordner hinzufügen, auch getrennte Kameraverzeichnisse. Paare anhand von Namen, Zeit, Dauer, Ton und Bildinhalt vorschlagen. Abweichende Dateinummern zulassen. Fehlende, doppelte und mehrdeutige Zuordnungen anzeigen. Manuelle Zuordnung und Augentausch ermöglichen.
+- [ ] Warteschlange mit Reihenfolge, Status, Vorschau und gemeinsamen Vorgaben. Pro Paar abweichende Einstellungen und gespeicherte Kameraprofile zulassen. Bereits entzerrte Aufnahmen kennzeichnen.
+- [ ] Vorprüfung von Decoder, Halbbildfolge, Bildrate, Auflösung, Ton und verfügbarem Speicherplatz. Bei Bedarf progressive Arbeitskopien erzeugen.
+- [ ] Synchronversatz am Anfang, in der Mitte und am Ende prüfen. Drift, widersprüchliche Ton-/Bildmessungen und unsichere Augenfolge zur Prüfung vorlegen. Eindeutige Aufträge unbeaufsichtigt fortsetzen.
+- [ ] Szenenweise Geometrie, Farbe, Konvergenz und Beschnitt berechnen. Manuelle Sperren berücksichtigen. Analyse, editierbare Keyframes und Projekt je Auftrag speichern.
+- [ ] Zielordner, Namensschema, Ausgabeformat, Auflösung, Codec, Qualität und Tonspur wählen. Mehrere Ausgaben je Paar ermöglichen, z. B. SBS-Master und Anaglyphenvorschau. Quellen schützen und Namenskollisionen vorab prüfen.
+- [ ] Fortschritt je Datei und insgesamt, Restzeit, Pause, Abbruch, Wiederaufnahme und gezielte Wiederholung fehlgeschlagener Aufträge. Erst nach erfolgreicher Renderprüfung als fertig markieren.
+- [ ] Abschlussbericht mit Ausgabepfaden, Synchronwerten, Restfehlern, Warnungen und anklickbaren Problemstellen. Lokale Warteschlangen, private Medien und Protokolle von Git und Veröffentlichung ausschließen.
+- [ ] Bedienung in allen acht Sprachen, Handbuch und Tests. Abnahme mit mehreren unterschiedlichen Paaren, einem unklaren Paar, einem Renderfehler und einem unterbrochenen Lauf.
+
 ## Stand 0.2.0-beta · 04.12.2026
 
 Bei jeder funktionalen Änderung RELEASES.json mitpflegen. Aktuellen Eintrag mit Datum, Version und Änderungen aktualisieren, veröffentlichte Historie erhalten. Paket und Modulversionen abgleichen. Alle acht i18x/gulp-Sprachdateien mit Kontext release info ergänzen. gulp check prüft Paketversion und Übersetzungen. Handbuch und diese Dokumentation fortschreiben.
@@ -170,6 +184,8 @@ Die acht UTF-8-Kataloge unter i18x/panel enthalten englische Schlüssel mit Kont
 Die öffentliche README in allen Sprachen frei von internen Git-, Backup- und Netzwerkdetails halten. Social Preview mit beiden Original-Logos unter docs/social-preview.jpg. Das deutsche Word-Handbuch wird zunächst vom Autor überarbeitet. Übersetzungen erst nach Freigabe dieser Fassung.
 
 ## Offene Aufgaben
+
+- [ ] Batch-Verarbeitung und automatische Videoausgabe gemäß Entwicklungsplan, Abschnitt 8, umsetzen.
 
 Stand 05.12.2026, 0.2.0-beta. Diese Liste bei weiteren Änderungen fortschreiben. Bei Widersprüchen zu älteren Zwischenständen gelten die jüngsten Messungen und der aktuelle Quellcode.
 
@@ -312,3 +328,117 @@ Dieser Abschnitt aktualisiert die frühere Planung unter „GitHub und nächste 
 Dieser Stand ersetzt die früheren offenen Punkte zu Pages und Release. Website und acht Sprachen sind live, About ist verlinkt. Google-Inhaberschaft bestätigt, Startseite zur Indexierung eingereicht, Sitemap im Live-Test erreichbar, Verarbeitung noch prüfen. Bing hat acht URLs erkannt und die Einreichungen angenommen.
 
 GitHub-Prerelease v0.2.0-beta ist öffentlich. Alle sechs GitHub-Digests stimmen mit dem lokalen Build überein. ZIP heruntergeladen und SHA-256 geprüft. Assets und Katalogversion 0.2.0 ab jetzt unveränderlich behandeln. Website und README lokal auf den Download umgestellt. Nach Push websitePublish ausführen und öffentliche Links prüfen. Bei künftigen Releases PUBLISHED_VERSION und README erst nach Veröffentlichung umstellen. Vollständiger Netztest libraryPublished und tatsächliche Katalogeinreichung bleiben offen.
+
+## 06.12.2026 – Lokaler Entwicklungsstand nach der veröffentlichten Beta
+
+- Private Stereoaufnahmen ausschließlich lokal prüfen. Keine Dateien, Pfade, Vorschaubilder oder daraus erzeugten Projekte in Git, Website, Releases oder Katalog übernehmen.
+- Feine WASM-Analyse sucht bei weniger als 100 verfeinerten Treffern zusätzlich im dichteren Raster. Räumlich gewichtete robuste gemeinsame Optimierung der freigegebenen Geometrieparameter. Ab 20 Kontrollpaaren entscheidet der Vergleich von Mittel, Median und P95 über die zusätzliche Korrektur. Kontrollpaare dienen damit der Modellauswahl.
+- Separater lokaler Vergleich der WASM-Geometrie vor nachgelagerter Panel-Modellauswahl und Glättung. 14 private SBS-Frames, 709 unabhängig gesuchte Korrespondenzen mit Rückprüfung. Absolute vertikale Fehler in Quellpixeln, alt / neu: Mittel 2,127 / 2,110, Median 0,742 / 0,742, P95 7,049 / 6,513. CHD-Stichprobe (0,120,240,360,450), 425 Paare: Mittel 1,906 / 1,902, Median 0,723 / 0,728, P95 8,929 / 8,929. Andere Stichprobe als die historische CHD-Referenz. Weitere unabhängige Sequenzen prüfen.
+- Diagnose: Koordinaten eingeben und Paar hinzufügen, ändern oder löschen. Max |Δy| wählt den größten vertikalen Fehler. Cyan markiert manuelle Paare und das rechte Gegenstück. Rechteckmodus entfernt automatische Paare am aktuellen Zeitpunkt, mindestens zehn bleiben erhalten. Kein dauerhafter Ausschlussbereich für die automatische Bildsuche. Danach Geometrie neu optimieren. Manuelle Paare zählen beim lokalen Refit vierfach und überstehen dessen Ausreißerfilter. Stabile Point-Control-Nummern, bearbeitete Referenzsätze bleiben bei erneuter Analyse zur manuellen Nacharbeit verfügbar.
+- Acht Panel- und Release-Kataloge aktualisiert. Entwicklungseintrag unter aktueller Beta, veröffentlichtes Paket separat versioniert lassen. Gulp check, zwei Rust-Tests, Editorlogik mit simulierten Hostobjekten und Setup in isoliertem Profil bestanden.
+- [ ] Reguläres µGulp setup durch Benutzer ausführen (Profilzugriff EPERM), EffectCraft neu starten. Zeichnung, Rechteckauswahl, Point Controls, erneute Teilanalyse und Projekt-Neuladen interaktiv prüfen.
+- [ ] Große CHD-Restfehler, Verdeckungen, Tiefensprünge und radiale Verzerrung untersuchen. Zeitliche Stabilität und Laufzeit dichter Suche messen. Qualitätswarnungen in Timeline, dauerhafte Masken und explizite Sperren bei automatischer Neuanalyse ergänzen.
+06.12.2026: µGulp preview öffnet ohne Argumente über openDemo das interaktive CHD-Auto-Projekt (aktive Komposition CHD Anaglyph). Nur explizite ECS3D_ARGS verwenden weiterhin das Python-Werkzeug. Vorschau und Plugin-Installation (setup) sind getrennte Tasks.
+Points lädt beim Öffnen die gespeicherten Messzeiten und springt zum nächsten vorhandenen Messpunkt nach zeitlichem Abstand. Auswahl zeigt Sekunden, Frame und Paarzahl. CHD-Auto enthält sechs Messzeiten. Auswahl mit Projektdaten getestet, interaktive Prüfung nach setup offen.
+06.12.2026: Bei geöffnetem Panel prüft der bestehende Timer unabhängig von Follow playhead die aktive Komposition. Bei Wechsel der Objektidentität (auch gleiche Datei und ID nach erneutem Öffnen) vorhandene animierte ECS3D-Steuerung in der aktiven Komposition auswählen und anim.reveal ausführen. Keine Migration von Keyframes oder Umschaltung in andere Kompositionen. CLI-Test mit CHD-Auto: einmaliges Aufklappen, Scrubbing, erneutes Öffnen, 72 Schlüssel erhalten. Sichtprüfung im Desktop nach Panel-Update offen.
+
+## 06.12.2026 – Weitwinkel, Fehlerkontrolle und zeitliche Stabilität
+
+- Das Bunker-/CHD-Beispiel wurde mit Weitwinkel aufgenommen und bereits entzerrt. Als Referenz ohne zusätzliche Entzerrung verwenden. Das zweite, ausschließlich lokale Testpaar stammt aus einer extremen Weitwinkelaufnahme. Aufnahmebildwinkel, Projektion und bereits angewandte Korrektur getrennt betrachten.
+- Explorative Prüfung an 425 bzw. 709 unabhängigen Korrespondenzen mit jeweils ausgelassenem Bild: Ein einfacher radialer Zusatzterm rechts verschlechterte beim CHD-Material den mittleren Fehler von 1,902 auf 1,941 px. Beim privaten Material sank er von 2,110 auf 2,084 px. Ein einzelner Disparitätsterm verbesserte P95 bei keiner Sequenz. Diese Messung ersetzt keine Kalibrierung beider Objektive.
+- Geometrie richtet bei Bedarf pro Auge Optics Compensation als ECS3D Lens ein (FOV 0, Reverse Lens Distortion aktiv). Vorhandene Effekte behalten ihre Werte. Die temporäre WASM-Eingabe übernimmt die zum Messzeitpunkt ausgewerteten individuellen Einstellungen einschließlich Bildzentrum. Auch bisherige Lens-Distortion-Effekte bleiben unterstützt. Nach optischen Änderungen erneut analysieren.
+- P95 in der Messzeitliste wird mit der aktuellen Geometrie an den gespeicherten Referenzen ermittelt. Die separate Kontrollzeile bezieht sich auf den Analysezeitpunkt. Ausrufezeichen kennzeichnen Überschreitungen der Fehlertoleranz. Navigation springt zyklisch zur nächsten Überschreitung und selektiert deren schlechtestes Paar. Timeline-Markierungen über „Keyframes in Vorschau markieren“ aktualisieren. Fremde Markierungen haben Vorrang.
+- Modellwahl und zeitliche Glättung berücksichtigen große Restfehler ab 20 Kontrollpaaren. Glättung nach der Modellwahl schrittweise reduzieren, wenn Mittel, Median oder P95 zu stark steigen. Adaptive Zwischenmessungen bei relevanten P95-Verbesserungen behalten. Keine Glättung über erkannte Schnitte. Beim Scrubbing die Messzeitliste weiterverwenden.
+- CLI 0.26.0 benötigt in den isolierten Tests explizites effect.plugins.load je WASM-Datei. Ohne Registrierung läuft die JSX-Alternative. Panel-Test am CHD-Projekt: sechs Messungen, bei 3 px Sprung von 0 auf 15 s und Paar 26, Warnmarken aktualisiert, eigene Benutzermarke erhalten. Desktop-Sichtprüfung und längere Laufzeitmessung offen.
+- Offen: echte Kalibrierung je Kamera mit Bildzentrum und mehreren radialen Koeffizienten, systematische Randprüfung, gespeicherte Objektivprofile, unabhängige Testaufnahmen und dauerhafte Ausschlussmasken.
+
+## 06.12.2026 – Augenfolge, Synchronisation und weiterer privater Test
+
+- Ohne Hardware-Synchronisation den Versatz für jede Aufnahme ermitteln. Audio über temporäre EffectCraft-Kompositionen und keys.audioToKeyframes getrennt je Quelle auswerten. Korrelation der Pegeländerungen auf Framebasis. Bildbewegung mit horizontal verschobenen Vergleichsrastern prüfen, bei widersprüchlichen oder grenzwertigen Treffern weitere Zeitfenster vergleichen. Panel zeigt beide Ergebnisse an. Separater Audio-Task im Videos-Reiter. Automatische kontinuierliche Driftkorrektur bleibt offen.
+- Augenfolge auf Anforderung anhand des Tiefenverlaufs in mehreren Spalten und fünf Zeitpunkten schätzen. Heuristik für aufrechte Szenen mit näherem Vordergrund unten. Bei unklarer Perspektive manuell prüfen. Augentausch erzeugt ein neues Paar mit umgekehrtem Zeitversatz.
+- Drittes privates Testpaar ohne Weitwinkel. Interlaced-H.264 im eingebauten Decoder problematisch. Lokale progressive Arbeitskopien mit 59,94 Bildern/s und übernommener Tonspur getestet. Bewegung über drei Abschnitte konstant um vier Frames verschoben, Audio um drei. Keine privaten Pfade oder Medien veröffentlichen.
+- WASM-Feinabgleich verwendet pro Suchbereich einen lokalen Helligkeitspuffer. Fünf CHD-Frames mit identischer Ausgabe im Node-Test, durchschnittlich 45,7 auf 36,6 ms im zweiten Durchlauf. Bei Zeitüberschreitung der Host-Expression Header einmal erneut lesen und nach JSX-Ersatz beim nächsten Zeitpunkt WASM wieder versuchen.
+- Offen: EffectCraft-Zeitlimit bei großen Bildern weiter untersuchen. Langlauf mit adaptiver Analyse, Desktop-Bedienung, Kalibrierung, Drift und Batch gemäß Abschnitt 8 prüfen. Neue Funktionen vor nächster Veröffentlichung in das Handbuch übernehmen.
+
+### 2026-12-06 – Geometrie am Abspielkopf (in Entwicklung)
+
+Im Reiter Geometry berechnet ein Klick die aktivierten Geometrieparameter am aktuellen Frame, auch außerhalb des Arbeitsbereichs innerhalb der gemeinsamen Clipdauer. Vorhandene Werte dieser Kanäle am selben Zeitpunkt werden ersetzt. Andere Keyframes bleiben erhalten, die Kurven interpolieren zwischen den Nachbarn. Die Einzelanalyse überspringt automatischen Beschnitt und lokale Farbanpassung. Messungen und automatische Referenzwerte werden ins Projekt übernommen.
+
+Auch ältere Anaglyph-Ausgaben mit ECS3D Preview führen zur verschachtelten Left/Right-Komposition. CLI-Test mit CHD über die Ausgabe, zweimal am selben Zeitpunkt, fünf Kurven und sieben Messzeiten. Desktop nach µGulp setup und Neustart prüfen.
+
+Geometrie und Konvergenz nutzen den gesamten Bereich aus manifest.json. Die Regler arbeiten um den eingelesenen oder eingegebenen Wert fein und werden zum Rand hin progressiv. Bei Änderungen der Effektgrenzen geometryLimits in ECS3D.jsx abgleichen.
+
+Panelregler intern 0 bis 2000 mit neutraler Mitte 1000. Die Konvergenz in Pixeln ist vorzeichenbehaftet. Negative Eingabe und Keyframes am Abspielkopf per CLI prüfen.
+
+### 2026-12-06 – Kamera, Stabilisierung und Breitbild (Entwicklung)
+
+Camera erzeugt aus der justierten Full-SBS-Komposition getrennte Augen, Cinema SBS und Cinema Anaglyph. Quadratische Pixel. Original, 1.85, 2.35 oder 2.39 bei gleicher Höhe und gerader Breite. ECS3D Preview WASM neu bauen und installieren. Modus 12 (Popup 13) entzerrt jedes isolierte Auge mit derselben inversen radialen Projektion auf erweiterter Fläche. Stärke 0 für bereits entzerrtes Material, etwa CHD. Vorheriger Beschnitt begrenzt das verfügbare Bildfeld. Kein kalibriertes Kameraprofil.
+
+Optional erstellt ECS3D einen nativen Zweipunkt-Stabilisierungstracker auf Camera in L motion. Zwei feste Hintergrunddetails wählen, analysieren und anwenden. R motion übernimmt Anker, Position, Rotation und Skalierung per Expression. Generierte Namen beibehalten. Nach Tracking gemeinsam einpassen berechnet über alle Frames einen konstanten Zoom für beide Augen und öffnet Cinema Anaglyph. Nach Änderungen erneut einpassen. Vorhandene Quellränder separat prüfen.
+
+CLI: kurzer CHD-Track, beide Transformationen identisch, gemeinsamer Zoom, Projekt gespeichert. 16:9-Test auf 2582 × 1080 je Auge mit Bildprobe. Offen: Desktop-Langtest, GoPro-Kalibrierung, Entzerrung vor Stereoanalyse und erneute Messung der vertikalen Restdisparität. Die radiale Abbildung nach der Justage und gemeinsame Rotation können Höhenversatz erzeugen. Handbuch nachführen.
+
+### 2026-12-06 – Entzerrung vor Analyse, Synchronbeispiel, Feinjustage
+
+Camera → Rectify and reanalyze erzeugt aus den synchronisierten Quellen ein neues Paar und analysiert es mit den gewählten Parametern. Die bisherigen Korrekturen gehören zum alten Koordinatensystem und bleiben im Ausgangsprojekt. Die optischen Kompositionen enthalten den Zeitversatz. Erst synchronisieren, dann entzerren. Für andere Stärken beim Original beginnen. Nach der Analyse wie gewohnt Cinema-Ausgabe vorbereiten. Bei bereits entzerrtem CHD diesen Schritt überspringen.
+
+Privater Weitwinkeltest bei 3, 18 und 33 s, identische Startframes angenommen. Direkte WASM-Messung unabhängiger Kontrollpunkte, 1080 Zeilen, Mittel der drei bildweisen mittleren absoluten Höhenfehler. Original 1,50 px, 2,39:1 mit 25 % 3,72 px, 45 % 4,76 px, 65 % 8,16 px. Unterschiedliche Bildausschnitte und Punktmengen. Keine dieser Stärken als GoPro-Vorgabe verwenden. Kameras einzeln kalibrieren, gemeinsame Stereo-Rektifizierung prüfen. Bei hoher Auflösung weiterhin Expression-Timeout mit langsamem JSX-Ersatz möglich.
+
+Ausnahme für das SANY-Beispiel: Nur die komprimierten MP4-Kopien und das relative, absichtlich asynchrone Projekt unter examples/SANY sind fürs Repository vorgesehen. Originale und weiteres privates Material lokal behalten. 960 × 540, 59,94 fps, Mono-AAC. Bewegung an drei Stellen −4 Frames, Audio −3. Bei 640 × 360 war die Bewegung uneindeutig.
+
+Strg beim Ziehen oder Feinjustage aktivieren. Alle zwölf Regler verwenden dann einen linearen Schritt von einem Zehntel der bisherigen Empfindlichkeit in der Mitte. Nach dem Loslassen zentriert sich der Regler auf den neuen Wert. CLI mit simuliertem Strg geprüft. Physische Taste im Desktop prüfen.
+
+Nachtest über die Panel-Schaltfläche mit zwei Bildern des komprimierten Beispiels: WASM hat zwölf Kurven geschrieben, Zeitversatz links −0,066733 s erhalten. Alle zwölf Regler mit simuliertem Strg, Loslassen und Rückweg über die Checkbox geprüft. Zusätzlichen langen CLI-Vergleich nach dem Expression-Timeout durch den direkten WASM-Vergleich ersetzt.
+
+Convergence → Restore automatic convergence stellt Kanal 6 am Abspielkopf aus der gespeicherten Automatikkurve wieder her, interpoliert zwischen Messzeiten und berücksichtigt Einzelbildmodus und automatischen Beschnitt.
+
+### 2026-12-06 – Kurven verschieben und Konvergenz im Bereich
+
+Alt vor dem Ziehen eines der zwölf Regler halten. Während des Ziehens erscheint das Delta, beim Loslassen wird es einmal auf die lineare Kurve im gewählten Bereich angewendet. Strg+Alt oder die Feinjustage-Checkbox erlauben kleine Schritte. Randwerte sichern die angrenzenden Frames. Nichtlineare Kurven werden wie bei der bisherigen Bereichsbearbeitung abgewiesen. Der Vorgang ist ein eigener Bereichsbefehl, unabhängig von Live-Justage und Einzelbildmodus.
+
+Convergence bietet drei Befehle. Auto convergence – Work area analysiert nur die Konvergenz im EffectCraft-Arbeitsbereich und ersetzt deren Keys. Restore automatic convergence in range stellt die gespeicherte Kurve innerhalb ihrer zeitlichen Abdeckung wieder her. Apply offset in range addiert den angegebenen Pixelwert. Die letzten beiden Befehle verwenden die Bereichsauswahl im Panel. Automatischer Beschnitt kann den gemeinsamen Zoom der gesamten Komposition ändern.
+
+CLI-Test mit simuliertem Alt+Strg, numerischem Offset und Wiederherstellung über 300 Frames einschließlich der Bereichsgrenzen. Physisches Alt-Ziehen im Desktop noch prüfen.
+
+## Weiterentwicklung
+
+### Ziel 0.4.0-beta – native lokale Stereokorrektur (geplant, 06.12.2026)
+
+Ausgangspunkt ist ECS3D Local Match in local.rs. Die [EffectCraft-Dokumentation](https://github.com/storytold/effectcraft/blob/main/docs/plugins.md) beschreibt die native Rust-API 2 mit render_v2, Ebenenzugriff und zeitlichen Abfragen. Die WASM-ABI hat eine eigene Versionszählung.
+
+1. Zuerst mit einem minimalen Effekt unter Windows prüfen, wie die installierte Hostversion externe Effekte lädt. Direkte DLL-Unterstützung und Kataloginstallation sind offen. Alternativen sind ein externer Hilfsprozess oder die Registrierung im Host. Build, Installation und Verteilung dokumentieren.
+2. Den Rust-Rechenkern mit der WASM-Version teilen. Native CPU-Ausführung parallelisieren und messen. GPU-Beschleunigung optional nach Vergleich von Laufzeit, Speicher und Bildqualität ergänzen.
+3. Dichten optischen Fluss mit Vorwärts-/Rückwärtsprüfung und Konfidenzmaske entwickeln. Verdeckungen und unsichere Bereiche aussparen. Vertikale Restfehler reduzieren und horizontale Tiefenparallaxe erhalten.
+4. Korrekturen über benachbarte Frames stabilisieren. Schnitte beachten und bei freiem Springen sowie parallelem Rendering reproduzierbare Ergebnisse sicherstellen.
+5. Lokale Korrektur im Panel optional nach der globalen Justage anbieten. Restfehler neu messen, manuelle Keyframes schützen und bestehende WASM-Projekte weiterhin laden können.
+6. Abnahme mit CHD, SANY und ausschließlich lokalem GoPro-Material. Median und P95 des Höhenfehlers an unabhängigen Punkten, Flimmern, Tiefentreue, Laufzeit und Speicher gegen WASM vergleichen. Vorschau, Export und erneutes Öffnen testen.
+
+Bis zur Umsetzung bleibt 0.3.0-beta der Entwicklungsstand. Umgesetzte Teilfunktionen anschließend in RELEASES.json erfassen.
+
+Stand 06.12.2026, lokal in Entwicklung. Die veröffentlichte 0.2.0-beta bleibt der historische Ausgangspunkt. Vor der nächsten Veröffentlichung eigene Versionsnummer vergeben und Handbücher, Website, Release-Paket und Katalogdaten aktualisieren.
+
+### Umgesetzt und geprüft
+
+- Gemeinsamer Beschnitt. Die maximale gleichformatige Fläche ergibt sich aus den vier transformierten Kanten je Frame und den Grenzen des linken Auges. Beide Augen erhalten denselben Ausschnitt. Bei reiner horizontaler Verschiebung ergibt das eine symmetrische Aufteilung. Konvergenzwerte und Analysekoordinaten bleiben kompatibel. Gespeicherte ältere Crop-Instanzen mit linearen Zoomkeys werden beim Neuberechnen aktualisiert. Setup muss das neue Preview-WASM installieren.
+- Wahlweise dynamischer Beschnitt mit etwa einer Sekunde Abstand und überlappenden Prüfintervallen. SANY mit konstantem Zoom 118,60 statt 145,70 Prozent. Dynamisch 19 Zeitpunkte, alle 1080 Frames geometrisch geprüft. Drei gerenderte Stichproben mit deckenden Ecken. Der Algorithmus verwendet die geometrischen Bildgrenzen. Eingebrannte schwarze Balken oder vorhandene Masken sind separat zu prüfen.
+- Kamera. Getrennte radiale Stärken und benannte lokale Profile für beide Augen und Ausgabeformat. Keine automatische Objektivkalibrierung. Leeres rechtes Feld übernimmt links.
+- Zwei räumlich getrennte Trackingpunkte aus lokalen Helligkeitsgradienten vorschlagen. Hintergrund und Bewegung vor dem Start kontrollieren. Analyse und Anwendung über nativen Tracker, gemeinsames Einpassen, Stärke über Expressions nachträglich änderbar. Kurzer CHD-Test mit 0, 50 und 100 Prozent und identischen Transformationen beider Augen. Längere Analyse kann das Panel blockieren.
+- Prüfung des fertigen Stereopaars am Abspielkopf über unabhängige Korrespondenzen. Ausgabe von Anzahl, mittlerem absolutem Höhenfehler, P95 und Analyseauflösung. Werte in Ausgabepixeln. CHD-Test mit 24 Kontrollpunkten, 1,64 px Mittel und 6,42 px P95. Einzelbild, keine allgemeine Qualitätsaussage.
+- Bei fehlgeschlagener WASM-Rückgabe und passenden geraden Abmessungen erneuter Versuch in halber Auflösung vor JSX. Rückrechnung der Pixelwerte. Im privaten Weitwinkeltest funktionierte der Ersatz, größere Restfehler bleiben. Panel liest die gespeicherte Analyse für die Keyframe-Anzeige beim Scrubben nur einmal.
+- Analysis kann beim Ersetzen zusätzliche und gegenüber der letzten Automatikkurve veränderte lineare Schlüssel schützen. Vergleich mit und ohne Schutz getestet. Explizites Wiederherstellen bleibt möglich.
+- Videos prüft Bildversatz an drei Positionen, bei Bedarf mit engerem Suchfenster. SANY jeweils −4 Frames. Unklare Messungen als Fragezeichen. Driftkorrektur bleibt offen.
+- µGulp batchStereo verarbeitet eine lokale JSON-Warteschlange. Schema und Beispiel in README.md. Pro Paar eigener CLI-Prozess mit lokalen WASM-Modulen, Synchronisation, optionaler Entzerrung, Analyse, Beschnitt, Projekt, Messbericht und optionalen H.264-Ausgaben. Fertige Aufträge überspringen, Fehler sammeln und weitere Paare bearbeiten. Getestet mit fehlender Quelle, Folgeauftrag, Wiederaufnahme und Videoexport. batch.local.json und batch-output sind in Git ausgeschlossen. Andere Zielordner für private Ausgaben außerhalb des Repositories wählen. Bei geändertem Programm für eine Neuberechnung neuen Auftragsnamen verwenden.
+
+### Nächste Arbeitsschritte
+
+1. Desktop-Abnahme mit neuem Setup, alten Projekten, unterschiedlichen Vorschauauflösungen und langen Aufnahmen. Cache bei Leerlauf und während der Wiedergabe getrennt untersuchen. GPU, 4K und Langzeitverhalten bleiben offen.
+2. Objektivkalibrierung mit optischem Zentrum je Auge, gemeinsamer Rektifizierung und unabhängigen Kontrollpunkten. Fehler an Bildrändern und Tiefensprüngen priorisieren.
+3. Tracker über längere Szenen prüfen, Ausreißer, Schwenks und Schnitte behandeln. Zeitdrift erst nach belastbarer Messung kompensieren. Bézier- und Hold-Kurven unterstützen.
+4. Batch um Ordnerzuordnung, grafische Warteschlange, Vorprüfung, Drift- und Augenfolgeprüfung, Stabilisierung, Pause und Wiederaufnahme innerhalb eines Auftrags erweitern. Aktuell sind Paare explizit zugeordnet und Wiederaufnahme erfolgt je fertigem Auftrag.
+5. Deutsche Handbuchquelle unter Erhalt des manuellen Layouts nachführen, Übersetzungen, Website und nächste Beta vorbereiten. Externe Beiträge nur nach Freigabe.
+Abnahme SANY 960 × 540 je Auge: kompletter Batch mit sieben Messzeiten, −4 Frames, Zoom 118,64 %, Projekt erneut geöffnet, beide H.264-Ausgaben mit je 1080 Frames vollständig dekodiert. An allen Messzeiten meldet die Tiefenanalyse mögliche Fensterkonflikte. Nach dem endgültigen Beschnitt visuell prüfen. Gulp check, isoliertes Setup, zwei Analyse- und zwei Vorschautests bestanden.
+Highlights in README und Website werden aus website/en-US.src.json und i18x/website gepflegt. websiteTranslations aktualisiert die markierten README-Blöcke. Der Build prüft alle acht Sprachen auf Übereinstimmung. Bei einer Veröffentlichung Funktionszuordnung und PUBLISHED_VERSION gemeinsam aktualisieren.
+
+## 06.12.2026 - ECS3D 0.3.0-beta
+
+Die neuen Funktionen seit v0.2.0-beta stehen in RELEASES.json unter 0.3.0-beta. Paket und vier Effektmanifeste verwenden diese Entwicklungsversion. Website und README beziehen sie aus package.json. Bei der Freigabe ZIP, WASM, Pruefsummen und Katalog neu erzeugen, testen und erst nach dem Upload PUBLISHED_VERSION, README-Downloads, Highlights und Handbuecher aktualisieren.

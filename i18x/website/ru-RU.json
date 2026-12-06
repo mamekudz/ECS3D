@@ -21,5 +21,20 @@
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "Перезапустите EffectCraft и откройте Окно → ECS3D. Попробуйте CHD-Auto.ecproj рядом с обоими MP4. В бета-версии работайте с копией.",
 	"Source<context=\"website source\"/>": "Исходники",
 	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "Распакуйте ZIP. В EffectCraft 0.26.0 для Windows выберите Effect → Install Effect Plug-in Bundle (Folder) и укажите распакованную папку ECS3D. В комплект входят панель и четыре эффекта.",
-	"Download<context=\"website download\"/>": "Скачать"
+	"Download<context=\"website download\"/>": "Скачать",
+	"Highlights<context=\"website highlights\"/>": "Основные возможности",
+	"Included in<context=\"website released\"/>": "Доступно в",
+	"Additional features in the development build<context=\"website development\"/>": "Дополнительно в версии для разработчиков",
+	"Automatically correct vertical offset, rotation, scale and perspective<context=\"website alignHighlight\"/>": "Автокоррекция смещения по высоте, поворота, масштаба и перспективы",
+	"Synchronize two recordings by motion or frame number<context=\"website timeHighlight\"/>": "Синхронизация по движению или номеру кадра",
+	"Adjust convergence and fine-tune alignment with interpolated keyframes<context=\"website depthHighlight\"/>": "Настройка сведения и выравнивания с интерполяцией ключевых кадров",
+	"Match color, brightness and contrast between cameras<context=\"website colorHighlight\"/>": "Согласование цвета, яркости и контраста двух камер",
+	"Create side-by-side, top/bottom, row or column interleaved and anaglyph views<context=\"website outputHighlight\"/>": "Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф",
+	"Use the panel and manuals in eight languages. The code is MIT licensed.<context=\"website accessHighlight\"/>": "Панель и руководства на восьми языках. Код под лицензией MIT.",
+	"Compare audio and motion, check for drift and estimate left/right eye order<context=\"website syncHighlight\"/>": "Сравнение звука и движения, проверка дрейфа и оценка порядка ракурсов",
+	"Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1<context=\"website lensHighlight\"/>": "Раздельная коррекция широкоугольных объективов и профили камер для форматов до 2,39:1",
+	"Stabilize both eyes with a shared translation, rotation and scale<context=\"website motionHighlight\"/>": "Общая стабилизация с одинаковым сдвигом, поворотом и масштабом",
+	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "Общее фиксированное или динамическое кадрирование",
+	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "Уточнение совмещения с субпиксельной точностью, правка пар точек и измерение остаточного вертикального смещения",
+	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов"
 }

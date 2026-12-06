@@ -13,10 +13,26 @@ const SOURCE = read("website/en-US.src.json");
 // Keep downloads on the published tag while development moves ahead.
 const PUBLISHED_VERSION = "0.2.0-beta";
 const VERSION = PUBLISHED_VERSION;
+const DEVELOPMENT_VERSION = read("package.json").version;
 const DOWNLOAD = REPO + "/releases/download/v" + VERSION + "/ECS3D-v" + VERSION + ".zip";
 const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const fields = Object.entries(SOURCE);
+const released = ["alignHighlight","timeHighlight","depthHighlight","colorHighlight","outputHighlight","accessHighlight"];
+const development = ["syncHighlight","lensHighlight","motionHighlight","cropHighlight","qualityHighlight","batchHighlight"];
+
+function readmeHighlights(locale,t) {
+    const list = keys => keys.map(key=>"- "+t[key]).join("\n");
+    return [
+        "<!-- highlights "+locale+" -->",
+        "### "+t.highlights,
+        "**"+t.released+" "+VERSION+"**",
+        list(released),
+        "**"+t.development+" "+DEVELOPMENT_VERSION+"**",
+        list(development),
+        "<!-- end highlights "+locale+" -->"
+    ].join("\n\n");
+}
 
 function _Catalog(locale, update) {
     const file = "i18x/website/" + locale + ".json";
@@ -40,7 +56,20 @@ function _Catalog(locale, update) {
 }
 
 export function UpdateTranslations() {
-    for (const locale of LOCALES) _Catalog(locale, true);
+    const file = path.join(ROOT,"README.md");
+    const original = fs.readFileSync(file,"utf8");
+    const newline = original.includes("\r\n") ? "\r\n" : "\n";
+    let markdown = original;
+    for (const locale of LOCALES) {
+        const t = _Catalog(locale,true);
+        if (![t.highlights,t.released,t.development,...released.map(k=>t[k]),...development.map(k=>t[k])].every(Boolean)) continue;
+        const start = markdown.indexOf("<!-- highlights "+locale+" -->");
+        const endMarker = "<!-- end highlights "+locale+" -->";
+        const end = markdown.indexOf(endMarker,start);
+        assert(start>=0 && end>start,"Missing README highlights markers for "+locale);
+        markdown = markdown.slice(0,start)+readmeHighlights(locale,t).replaceAll("\n",newline)+markdown.slice(end+endMarker.length);
+    }
+    if (markdown!==original) fs.writeFileSync(file,markdown);
 }
 
 function _Write(file, content) {
@@ -59,6 +88,7 @@ export function Sitemap() {
 function _Page(locale, translations) {
     const raw = translations[locale];
     const t = Object.fromEntries(Object.entries(raw).map(([key,value]) => [key,escape(value)]));
+    const highlights = keys => keys.map(key=>`<li>${t[key]}</li>`).join("\n");
     const url = SITE + route(locale);
     const base = route(locale) ? "../" : "./";
     const title = "ECS3D – " + t.title;
@@ -69,7 +99,7 @@ function _Page(locale, translations) {
                 url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:"Windows",
                 applicationCategory:"MultimediaApplication", softwareRequirements:"EffectCraft",
                 author:{"@type":"Person",name:"Meinolf Amekudzi"}, image, sameAs:REPO,
-                downloadUrl:DOWNLOAD, inLanguage:LOCALES, featureList:[raw.sync,raw.geometry,raw.keys,raw.formatsA]},
+                downloadUrl:DOWNLOAD, inLanguage:LOCALES, featureList:released.slice(0,5).map(key=>raw[key])},
             {"@type":"WebPage",url,inLanguage:locale,name:"ECS3D – "+raw.title,about:{"@id":SITE+"#software"}},
             ...(url===SITE ? [] : [{"@type":"BreadcrumbList",itemListElement:[
                 {"@type":"ListItem",position:1,name:"ECS3D",item:SITE},
@@ -111,8 +141,13 @@ ${verification}
 <nav><a href="#manuals">${t.manuals}</a><a href="#faq">FAQ</a><a href="${REPO}">GitHub</a>
 <details><summary>${t.language}</summary><div class="languages">${languages}</div></details></nav></header>
 <main>
-<section class="hero"><div><small>ECS3D / ${VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
+<section class="hero"><div><small>ECS3D / ${t.development} ${DEVELOPMENT_VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
 <div class="actions"><a href="${DOWNLOAD}">${t.download} · ZIP ↓</a><a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
+<section id="highlights"><h2>${t.highlights}</h2>
+<div class="highlights">
+<div><h3>${t.released} ${VERSION}</h3><ul>${highlights(released)}</ul></div>
+<div><h3>${t.development} ${DEVELOPMENT_VERSION}</h3><ul>${highlights(development)}</ul></div>
+</div></section>
 <section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
 ${panel}
 <div class="pair">${compare}</div>
@@ -184,8 +219,10 @@ export function CheckSite() {
 
 export function Build() {
     const translations = {};
+    const markdown = fs.readFileSync(path.join(ROOT,"README.md"),"utf8").replaceAll("\r\n","\n");
     for (const locale of LOCALES) {
         translations[locale] = _Catalog(locale,false);
+        assert(markdown.includes(readmeHighlights(locale,translations[locale])),locale+" README needs websiteTranslations");
         for (const value of Object.values(translations[locale])) assert(value.trim(),locale+" missing translation");
         for (const ext of ["docx","pdf"]) {
             const file = "manual/"+locale+"."+ext;

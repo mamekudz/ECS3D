@@ -21,5 +21,20 @@
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "재시작 후 창 → ECS3D를 여세요. 두 MP4와 같은 폴더의 CHD-Auto.ecproj를 사용해 보세요. 베타에서는 복사본으로 작업하세요.",
 	"Source<context=\"website source\"/>": "소스",
 	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "ZIP을 풀고 Windows용 EffectCraft 0.26.0에서 Effect → Install Effect Plug-in Bundle (Folder)을 선택한 뒤 ECS3D 폴더를 지정하세요. 패널과 네 가지 효과가 포함됩니다.",
-	"Download<context=\"website download\"/>": "다운로드"
+	"Download<context=\"website download\"/>": "다운로드",
+	"Highlights<context=\"website highlights\"/>": "주요 기능",
+	"Included in<context=\"website released\"/>": "지원 버전",
+	"Additional features in the development build<context=\"website development\"/>": "개발 버전의 추가 기능",
+	"Automatically correct vertical offset, rotation, scale and perspective<context=\"website alignHighlight\"/>": "수직 오차, 회전, 배율, 원근 자동 보정",
+	"Synchronize two recordings by motion or frame number<context=\"website timeHighlight\"/>": "움직임 또는 프레임 번호로 두 영상 동기화",
+	"Adjust convergence and fine-tune alignment with interpolated keyframes<context=\"website depthHighlight\"/>": "키프레임 보간으로 수렴과 정렬 미세 조정",
+	"Match color, brightness and contrast between cameras<context=\"website colorHighlight\"/>": "두 카메라의 색상, 밝기, 대비 일치",
+	"Create side-by-side, top/bottom, row or column interleaved and anaglyph views<context=\"website outputHighlight\"/>": "좌우, 상하, 행·열 교차 및 애너글리프 출력",
+	"Use the panel and manuals in eight languages. The code is MIT licensed.<context=\"website accessHighlight\"/>": "패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.",
+	"Compare audio and motion, check for drift and estimate left/right eye order<context=\"website syncHighlight\"/>": "음성과 움직임 비교, 동기화 오차 확인 및 좌우 순서 추정",
+	"Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1<context=\"website lensHighlight\"/>": "눈별 광각 보정, 카메라 프로필 저장 및 최대 2.39:1 와이드 출력",
+	"Stabilize both eyes with a shared translation, rotation and scale<context=\"website motionHighlight\"/>": "동일한 이동, 회전, 배율로 양쪽 영상 안정화",
+	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "양쪽에 공통으로 적용할 고정 또는 동적 자르기",
+	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "서브픽셀 정합, 대응점 편집 및 잔여 수직 오차 측정",
+	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성"
 }

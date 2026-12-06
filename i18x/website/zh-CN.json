@@ -21,5 +21,20 @@
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "重启后打开窗口 → ECS3D。可试用与两个 MP4 放在同一目录的 CHD-Auto.ecproj。测试版请使用项目副本。",
 	"Source<context=\"website source\"/>": "源代码",
 	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "解压 ZIP。在 Windows 版 EffectCraft 0.26.0 中选择 Effect → Install Effect Plug-in Bundle (Folder)，然后选择解压后的 ECS3D 文件夹。安装包包含面板和四个效果。",
-	"Download<context=\"website download\"/>": "下载"
+	"Download<context=\"website download\"/>": "下载",
+	"Highlights<context=\"website highlights\"/>": "主要功能",
+	"Included in<context=\"website released\"/>": "已发布版本",
+	"Additional features in the development build<context=\"website development\"/>": "开发版新增功能",
+	"Automatically correct vertical offset, rotation, scale and perspective<context=\"website alignHighlight\"/>": "自动校正垂直偏移、旋转、缩放和透视",
+	"Synchronize two recordings by motion or frame number<context=\"website timeHighlight\"/>": "根据运动或帧号同步两段视频",
+	"Adjust convergence and fine-tune alignment with interpolated keyframes<context=\"website depthHighlight\"/>": "通过关键帧插值微调会聚和对齐",
+	"Match color, brightness and contrast between cameras<context=\"website colorHighlight\"/>": "匹配两台相机的颜色、亮度和对比度",
+	"Create side-by-side, top/bottom, row or column interleaved and anaglyph views<context=\"website outputHighlight\"/>": "支持左右、上下、行交错、列交错和红青立体",
+	"Use the panel and manuals in eight languages. The code is MIT licensed.<context=\"website accessHighlight\"/>": "面板和手册支持八种语言，代码采用 MIT 许可证。",
+	"Compare audio and motion, check for drift and estimate left/right eye order<context=\"website syncHighlight\"/>": "对比声音和运动，检查同步漂移并估计左右眼顺序",
+	"Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1<context=\"website lensHighlight\"/>": "分别校正双眼广角畸变，保存相机配置，支持最高 2.39:1 宽银幕",
+	"Stabilize both eyes with a shared translation, rotation and scale<context=\"website motionHighlight\"/>": "对双眼应用相同的平移、旋转和缩放以稳定画面",
+	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "计算双眼共用的固定或动态裁剪区域",
+	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差",
+	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告"
 }

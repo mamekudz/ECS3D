@@ -21,5 +21,20 @@
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "Reinicia EffectCraft y abre Ventana → ECS3D. Prueba CHD-Auto.ecproj junto con ambos MP4. Trabaja con una copia durante la beta.",
 	"Source<context=\"website source\"/>": "Código fuente",
 	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "Descomprime el ZIP. En EffectCraft 0.26.0 para Windows, elige Effect → Install Effect Plug-in Bundle (Folder) y selecciona la carpeta ECS3D extraída. Incluye el panel y los cuatro efectos.",
-	"Download<context=\"website download\"/>": "Descargar"
+	"Download<context=\"website download\"/>": "Descargar",
+	"Highlights<context=\"website highlights\"/>": "Funciones destacadas",
+	"Included in<context=\"website released\"/>": "Disponible en",
+	"Additional features in the development build<context=\"website development\"/>": "Novedades de la versión de desarrollo",
+	"Automatically correct vertical offset, rotation, scale and perspective<context=\"website alignHighlight\"/>": "Corrección automática de altura, rotación, escala y perspectiva",
+	"Synchronize two recordings by motion or frame number<context=\"website timeHighlight\"/>": "Sincronización por movimiento o número de fotograma",
+	"Adjust convergence and fine-tune alignment with interpolated keyframes<context=\"website depthHighlight\"/>": "Ajuste de convergencia y alineación con fotogramas clave interpolados",
+	"Match color, brightness and contrast between cameras<context=\"website colorHighlight\"/>": "Igualación de color, brillo y contraste entre cámaras",
+	"Create side-by-side, top/bottom, row or column interleaved and anaglyph views<context=\"website outputHighlight\"/>": "Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo",
+	"Use the panel and manuals in eight languages. The code is MIT licensed.<context=\"website accessHighlight\"/>": "Panel y manuales en ocho idiomas. Código con licencia MIT.",
+	"Compare audio and motion, check for drift and estimate left/right eye order<context=\"website syncHighlight\"/>": "Comparar audio y movimiento, detectar deriva y estimar el orden de las vistas",
+	"Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1<context=\"website lensHighlight\"/>": "Corregir la distorsión por ojo y guardar perfiles para formatos de hasta 2,39:1",
+	"Stabilize both eyes with a shared translation, rotation and scale<context=\"website motionHighlight\"/>": "Estabilizar ambas vistas con el mismo desplazamiento, rotación y escala",
+	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "Calcular un recorte común fijo o dinámico",
+	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "Afinar la alineación con precisión subpíxel, editar correspondencias y medir el error vertical residual",
+	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes"
 }

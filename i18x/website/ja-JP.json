@@ -21,5 +21,20 @@
 	"Restart EffectCraft and open Window → ECS3D. Try CHD-Auto.ecproj with both MP4 files beside it. Work on a copy during beta.<context=\"website restart\"/>": "再起動後にウィンドウ → ECS3D を開きます。両方の MP4 と同じ場所の CHD-Auto.ecproj を試せます。ベータ版ではコピーを使用してください。",
 	"Source<context=\"website source\"/>": "ソース",
 	"Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.<context=\"website availability\"/>": "ZIP を展開し、Windows 版 EffectCraft 0.26.0 の Effect → Install Effect Plug-in Bundle (Folder) で ECS3D フォルダーを選択します。パネルと4つのエフェクトが含まれます。",
-	"Download<context=\"website download\"/>": "ダウンロード"
+	"Download<context=\"website download\"/>": "ダウンロード",
+	"Highlights<context=\"website highlights\"/>": "主な機能",
+	"Included in<context=\"website released\"/>": "収録バージョン",
+	"Additional features in the development build<context=\"website development\"/>": "開発版の追加機能",
+	"Automatically correct vertical offset, rotation, scale and perspective<context=\"website alignHighlight\"/>": "上下ずれ、回転、倍率、遠近を自動補正",
+	"Synchronize two recordings by motion or frame number<context=\"website timeHighlight\"/>": "動きやフレーム番号で左右の映像を同期",
+	"Adjust convergence and fine-tune alignment with interpolated keyframes<context=\"website depthHighlight\"/>": "キーフレーム補間で輻輳と位置合わせを微調整",
+	"Match color, brightness and contrast between cameras<context=\"website colorHighlight\"/>": "左右の色、明るさ、コントラストを統一",
+	"Create side-by-side, top/bottom, row or column interleaved and anaglyph views<context=\"website outputHighlight\"/>": "左右、上下、行・列交互、アナグリフ表示",
+	"Use the panel and manuals in eight languages. The code is MIT licensed.<context=\"website accessHighlight\"/>": "パネルとマニュアルは8言語対応。コードはMITライセンス。",
+	"Compare audio and motion, check for drift and estimate left/right eye order<context=\"website syncHighlight\"/>": "音声と動きを比較し、同期ずれと左右の順序を確認",
+	"Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1<context=\"website lensHighlight\"/>": "左右別の広角補正とカメラ設定の保存、最大2.39:1のワイド出力",
+	"Stabilize both eyes with a shared translation, rotation and scale<context=\"website motionHighlight\"/>": "共通の移動、回転、拡大率で左右を安定化",
+	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "左右共通の固定または動的クロップ",
+	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "サブピクセル照合で位置を調整し、対応点の編集と上下ずれの測定を行う",
+	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力"
 }
