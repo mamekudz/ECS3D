@@ -693,29 +693,68 @@ export async function libraryFork() {
     Library.ForkCatalog();
 }
 
+function syncReleaseMain(remote) {
+    if (!remote || remote===_Git("rev-parse","HEAD")) return;
+    _Git("fetch","origin","main");
+    if (_Git("rev-parse","FETCH_HEAD")!==remote) throw new Error("GitHub main changed. Retry the task.");
+    const base=_Git("merge-base","HEAD",remote);
+    if (base===remote) return;
+    const changed=_Git("diff","--no-renames","--name-only",base,remote).split("\n");
+    // The former Pages bot wrote the same README plus a now obsolete version file.
+    // Only acknowledge its commit when every other incoming change is already present.
+    const generated=changed.every(file=>file==="README.md" || file==="website/release.json");
+    if (generated && !existsSync("website/release.json") &&
+        !_Git("diff","--name-only",remote,"HEAD","--","README.md") &&
+        _Git("log","-1","--format=%ae",remote)==="41898282+github-actions[bot]@users.noreply.github.com") {
+        console.log(_Git("merge","--no-edit","-s","ours",remote));
+        return;
+    }
+    if (base===_Git("rev-parse","HEAD")) {
+        console.log(_Git("merge","--ff-only",remote));
+        throw new Error("Updated main. Reload the updated Gulp tasks before publishing.");
+    }
+    throw new Error("Merge the incoming changes before publishing:\n"+changed.join("\n"));
+}
+
 export async function libraryPublish() {
     const messages = {
         branch:'Switch to main before preparing the release.<context="draft"/>'.i18xTrans(),
         tag:'Review the existing release tag on GitHub.<context="draft"/>'.i18xTrans(),
         changed:'The commit changed during the build. Restart the release draft task.<context="draft"/>'.i18xTrans()
     };
-    const {remote} = Library.CheckRelease(messages);
+    const {remote,publishedTag} = Library.CheckRelease(messages);
     ensureOrigin();
     if (_Git("ls-files","--unmerged") || existsSync(_Git("rev-parse","--git-path","MERGE_HEAD"))) {
         throw new Error("Finish the Git merge before preparing a release.");
     }
-    if (remote && remote!==_Git("rev-parse","HEAD")) {
-        _Git("fetch","origin","main");
-        if (_Git("merge-base","HEAD","FETCH_HEAD")!==_Git("rev-parse","FETCH_HEAD")) {
-            throw new Error("GitHub main has new commits. Synchronize main and restart the release task.");
-        }
+    if (publishedTag) {
+        // Validate the same public site that Pages will build from main.
+        UpdateTranslations();
+        Build();
     }
     if (_Git("status","--porcelain")) await gitCommit();
+    syncReleaseMain(remote);
     const commit = _Git("rev-parse","HEAD");
-    await libraryPrepare();
+    if (publishedTag) {
+        _Git("fetch","--no-tags","origin","refs/tags/"+publishedTag);
+        const changed = _Git("diff","--name-only","FETCH_HEAD",commit,"--",".",
+            ":(exclude)website/**",":(exclude).github/workflows/website.yml",
+            ":(exclude)docs/**",":(exclude)README.md",":(exclude)CLAUDE.md",":(exclude)RELEASES.json",
+            ":(exclude)gulpfile.mjs",":(exclude)tools/library.mjs",
+            ":(exclude)i18x/website/**",":(exclude)i18x/gulp/**");
+        if (changed) throw new Error(publishedTag+" is already public. Check these changes and use a new version for updated packages:\n"+changed);
+    } else {
+        await libraryPrepare();
+    }
     if (_Git("status","--porcelain") || _Git("rev-parse","HEAD")!==commit ||
         _Git("branch","--show-current")!=="main") throw new Error(messages.changed);
     if (remote!==commit) console.log(_Git("push","origin",commit+":refs/heads/main"));
+    if (publishedTag) {
+        console.log(publishedTag+" is already published. Deploying the website from main.");
+        if (remote===commit) return websitePublish();
+        _OpenWebsite("https://github.com/mamekudz/ECS3D/actions/workflows/website.yml");
+        return;
+    }
     Library.PublishRelease(commit,messages);
     _OpenWebsite("https://github.com/mamekudz/ECS3D/releases");
 }

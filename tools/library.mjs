@@ -371,15 +371,18 @@ export function CheckRelease(messages) {
     const releases = JSON.parse(run("gh",["api","--hostname","github.com","--paginate","--slurp",
         "repos/mamekudz/ECS3D/releases?per_page=100"],{maxBuffer:32*1024*1024}));
     const matching = releases.flat().filter(item=>item.tag_name===TAG);
-    if (matching.length>1 || matching.some(item=>item.draft!==true)) throw new Error(messages.tag+" "+TAG);
+    if (matching.length>1) throw new Error(messages.tag+" "+TAG);
     const refs = git("ls-remote",REPO+".git","refs/heads/main","refs/tags/"+TAG).split(/\r?\n/);
-    if (refs.some(line=>line.endsWith("\trefs/tags/"+TAG))) throw new Error(messages.tag+" "+TAG);
+    const tagged=refs.some(line=>line.endsWith("\trefs/tags/"+TAG));
+    const published=matching[0]?.draft===false;
+    if (tagged!==published) throw new Error(messages.tag+" "+TAG);
     const remote = refs.find(line=>line.endsWith("\trefs/heads/main"))?.split("\t")[0];
-    return {remote,draft:matching[0]};
+    return {remote,publishedTag:published ? TAG : null,draft:published ? undefined : matching[0]};
 }
 
 export function PublishRelease(commit,messages) {
-    const {remote,draft}=CheckRelease(messages);
+    const {remote,draft,publishedTag}=CheckRelease(messages);
+    if (publishedTag) throw new Error(messages.tag+" "+publishedTag);
     if (remote!==commit) throw new Error(messages.changed);
     const assets = path.join(OUTPUT,"assets");
     const files=fs.readdirSync(assets).sort((a,b)=>Number(a==="SHA256SUMS")-Number(b==="SHA256SUMS"));

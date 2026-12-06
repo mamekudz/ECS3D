@@ -10,11 +10,9 @@ const ROOT = path.dirname(import.meta.dirname);
 const LOCALES = ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"];
 const read = file => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
 const SOURCE = read("website/en-US.src.json");
-// Keep downloads on the published tag while development moves ahead.
-const {version:VERSION,installer} = read("website/release.json");
-const PROJECT_VERSION = read("package.json").version;
+const VERSION = read("package.json").version;
 const DOWNLOAD = REPO + "/releases/download/v" + VERSION + "/ECS3D-v" + VERSION + ".zip";
-const SETUP = installer ? DOWNLOAD.replace(/\.zip$/, "-Windows-x64-Setup.exe") : "";
+const SETUP = DOWNLOAD.replace(/\.zip$/, "-Windows-x64-Setup.exe");
 const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const fields = Object.entries(SOURCE);
@@ -24,7 +22,7 @@ const features = [
     "outputHighlight","batchHighlight","nativeHighlight","accessHighlight"
 ];
 const releasesUrl = REPO+"/releases";
-const matchingRelease = VERSION===PROJECT_VERSION;
+const directDownloads = process.env.ECS3D_RELEASE_UNAVAILABLE !== "1";
 
 function readmeHighlights(locale,t) {
     const list = keys => keys.map(key=>"- "+t[key]).join("\n");
@@ -61,7 +59,7 @@ export function UpdateTranslations() {
     const file = path.join(ROOT,"README.md");
     const original = fs.readFileSync(file,"utf8");
     const newline = original.includes("\r\n") ? "\r\n" : "\n";
-    let markdown = original.replace(/^\*\*ECS3D [^*]+\*\*/m,"**ECS3D "+PROJECT_VERSION+"**");
+    let markdown = original.replace(/^\*\*ECS3D [^*]+\*\*/m,"**ECS3D "+VERSION+"**");
     for (const locale of LOCALES) {
         const t = _Catalog(locale,true);
         if (![t.highlights,...features.map(k=>t[k])].every(Boolean)) continue;
@@ -73,7 +71,6 @@ export function UpdateTranslations() {
     }
     markdown=markdown.replace(/<!-- download ([^>]+) -->[^\r\n]*/g,(_,label)=>{
         const prefix="<!-- download "+label+" --> ";
-        if (!matchingRelease) return prefix+"**["+label+" · GitHub Releases]("+releasesUrl+")**";
         return prefix+"**["+label+" · ECS3D "+VERSION+" (ZIP)]("+DOWNLOAD+")**"+
             (SETUP ? " · [Windows x64 Setup (EXE)]("+SETUP+")" : "");
     });
@@ -104,24 +101,23 @@ function _Page(locale, translations, localPackages) {
     const schema = {
         "@context":"https://schema.org", "@graph":[
             {"@type":"SoftwareApplication", "@id":SITE+"#software", name:"ECS3D",
-                url:SITE, description:raw.summary, softwareVersion:PROJECT_VERSION, operatingSystem:"Windows",
+                url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:"Windows",
                 applicationCategory:"MultimediaApplication", softwareRequirements:"EffectCraft",
                 author:{"@type":"Person",name:"Meinolf Amekudzi"}, image, sameAs:REPO,
-                downloadUrl:matchingRelease ? SETUP || DOWNLOAD : releasesUrl, inLanguage:LOCALES, featureList:features.slice(0,5).map(key=>raw[key])},
+                downloadUrl:directDownloads ? SETUP : releasesUrl, inLanguage:LOCALES, featureList:features.slice(0,5).map(key=>raw[key])},
             {"@type":"WebPage",url,inLanguage:locale,name:"ECS3D – "+raw.title,about:{"@id":SITE+"#software"}},
             ...(url===SITE ? [] : [{"@type":"BreadcrumbList",itemListElement:[
                 {"@type":"ListItem",position:1,name:"ECS3D",item:SITE},
                 {"@type":"ListItem",position:2,name:raw.language,item:url}]}])
         ]
     };
-    const packageVersion = localPackages ? PROJECT_VERSION : VERSION;
     const download = localPackages ? base + localPackages.zip : DOWNLOAD;
     const setup = localPackages ? base + localPackages.exe : SETUP;
-    const direct = localPackages || matchingRelease;
+    const direct = localPackages || directDownloads;
     const releaseLink = '<a href="'+releasesUrl+'">GitHub Releases</a>';
     const downloadLinks = direct
         ? (setup ? '<a href="'+setup+'">Windows x64 Setup (EXE)</a> ' : '')+
-          '<a href="'+download+'">'+t.download+' · ECS3D '+packageVersion+' (ZIP)</a>'
+          '<a href="'+download+'">'+t.download+' · ECS3D '+VERSION+' (ZIP)</a>'
         : '<a href="'+releasesUrl+'">'+t.download+' · GitHub Releases</a>';
     const alternate = [...LOCALES,"x-default"].map(code =>
         `<link rel="alternate" hreflang="${code}" href="${SITE}${code==="x-default"?"":route(code)}">`).join("\n");
@@ -158,7 +154,7 @@ ${verification}
 <nav><a href="#manuals">${t.manuals}</a><a href="#faq">FAQ</a><a href="${REPO}">GitHub</a>
 <details><summary>${t.language}</summary><div class="languages">${languages}</div></details></nav></header>
 <main>
-<section class="hero"><div><small>ECS3D / ${PROJECT_VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
+<section class="hero"><div><small>ECS3D / ${VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
 <div class="actions">${downloadLinks}<a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
 <section id="highlights"><h2>${t.highlights}</h2>
 <ul class="highlights">${highlights(features)}</ul></section>
@@ -210,7 +206,7 @@ export function CheckSite() {
             for (const ext of ["pdf","docx"]) assert(html.includes("manual/"+code+"."+ext+'"'));
         }
         const schema = JSON.parse(html.match(/application\/ld\+json">(.+?)<\/script>/)[1]);
-        assert(schema["@graph"].some(item=>item["@type"]==="SoftwareApplication" && item.softwareVersion===PROJECT_VERSION));
+        assert(schema["@graph"].some(item=>item["@type"]==="SoftwareApplication" && item.softwareVersion===VERSION));
         assert(!/undefined|\+\+\+VERSION|<img(?![^>]* alt=)/.test(html));
         for (const [,link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
             const target = new URL(link,url);
@@ -233,7 +229,7 @@ export function CheckSite() {
 }
 
 function previewPackages() {
-    const tag = "v"+PROJECT_VERSION;
+    const tag = "v"+VERSION;
     const folder = path.join(ROOT,"dist","library",tag,"assets");
     const zip = "ECS3D-"+tag+".zip";
     const exe = "ECS3D-"+tag+"-Windows-x64-Setup.exe";
@@ -248,7 +244,7 @@ function previewPackages() {
 export function Build({preview=false}={}) {
     const translations = {};
     const markdown = fs.readFileSync(path.join(ROOT,"README.md"),"utf8").replaceAll("\r\n","\n");
-    assert(markdown.includes("**ECS3D "+PROJECT_VERSION+"**"),"Refresh the README with websiteTranslations");
+    assert(markdown.includes("**ECS3D "+VERSION+"**"),"Refresh the README with websiteTranslations");
     for (const locale of LOCALES) {
         translations[locale] = _Catalog(locale,false);
         assert(markdown.includes(readmeHighlights(locale,translations[locale])),locale+" README needs websiteTranslations");

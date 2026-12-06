@@ -26,8 +26,8 @@ jobs:
   downloads:
     if: github.event_name != 'release' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    outputs:
+      homepage: ${{ steps.digest.outputs.homepage }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -39,14 +39,8 @@ jobs:
         env:
           GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
-      - name: Update verified public downloads
-        run: |
-          git add README.md website/release.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update verified ECS3D release downloads"
-          git push origin HEAD:main
+      - id: digest
+        run: echo "homepage=$(sha256sum website/dist/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: website/dist
@@ -59,3 +53,17 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+      - name: Verify deployed homepage
+        env:
+          EXPECTED: ${{ needs.downloads.outputs.homepage }}
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 20 "${SITE}?deploy=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" -o /tmp/ecs3d-live.html &&
+               echo "$EXPECTED  /tmp/ecs3d-live.html" | sha256sum -c -; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::GitHub Pages is not serving the homepage built by this run."
+          exit 1
