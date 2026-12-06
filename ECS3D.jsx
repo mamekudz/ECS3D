@@ -562,14 +562,20 @@ function CropStereo(target,start,end,dynamic) {
     } finally { app.endUndoGroup(); }
 }
 
-function AddLocalMatch(right, start, end, created) {
-    var stereo = right.containingComp, name = "ECS3D Local Match", ranges = [];
+function ExistingLocalMatch(layer) {
+    var effects = layer.property("ADBE Effect Parade");
+    return effects.property("ECS3D Local Match") || effects.property("ECS3D Local Match Native");
+}
+
+function AddLocalMatch(right, start, end, created, backend) {
+    var name = backend === "native" ? "ECS3D Local Match Native" : "ECS3D Local Match";
+    var stereo = right.containingComp, ranges = [];
     if (stereo.width !== 2 * right.width || stereo.height !== right.height)
         throw new Error("Lokaler Abgleich benötigt Side-by-Side Full mit Left links und Right rechts.");
     for (var i = 1; i <= stereo.numLayers; i++) {
         var layer = stereo.layer(i);
         if (!layer.adjustmentLayer || layer.outPoint <= start || layer.inPoint >= end) continue;
-        var effect = layer.property("ADBE Effect Parade").property(name);
+        var effect = ExistingLocalMatch(layer);
         if (!effect) continue;
         if (layer.enabled === false || effect.enabled === false)
             throw new Error("Vorhandenen lokalen Abgleich zuerst aktivieren.");
@@ -588,7 +594,8 @@ function AddLocalMatch(right, start, end, created) {
             adjustment.outPoint = Math.min(end, ranges[j][0]);
             adjustment.selected = false;
             if (!adjustment.property("ADBE Effect Parade").addProperty(name))
-                throw new Error("ECS3D Local Match fehlt. µGulp-Einrichtung ausführen und EffectCraft neu starten.");
+                throw new Error(backend === "native" ? "ECS3D Local Match Native: µGulp installNative → Effect > Scan for Effect Helpers" :
+                    "ECS3D Local Match fehlt. µGulp-Einrichtung ausführen und EffectCraft neu starten.");
         }
         start = Math.max(start, ranges[j][1]);
     }
@@ -647,7 +654,7 @@ function WriteAlignment(data, scope, customStart, customEnd, selection, mode, st
         Math.abs(end / step - Math.round(end / step)) > 0.0001) {
         throw new Error("Use matching frame rates and an overlapping, frame-aligned range.");
     }
-    if (localMatch) AddLocalMatch(layer, start, end, created);
+    if (localMatch) AddLocalMatch(layer, start, end, created, localMatch);
     var linear = KeyframeInterpolationType.LINEAR;
     var point = layer.startTime + keys[0][0];
     if (mode === "point" && !_Inside(point)) throw new Error("Abspielkopf außerhalb der Auswahl.");
@@ -2108,7 +2115,7 @@ function ProjectAnalysis(layer, data) {
                 var identity=layer.id+"/"+name;
                 if (restore) {
                     if (saved.indexOf(identity)>=0) changes.push(effect);
-                } else if (effect.enabled && (name==="ECS3D Align" || name==="ECS3D Local Match" ||
+                } else if (effect.enabled && (name==="ECS3D Align" || name==="ECS3D Local Match" || name==="ECS3D Local Match Native" ||
                     name==="ECS3D Lens" || name==="ECS3D Window Left" || name==="ECS3D Window Right" ||
                     (layer.comment==="ECS3D.crop.v1" && name==="ECS3D Preview") ||
                     (layer.id===target.layer.id && (name==="Corner Pin" || name==="Channel Mixer") &&
@@ -3202,6 +3209,14 @@ function ProjectAnalysis(layer, data) {
     var geometrySmooth=_Input(geometry.add("group"),"Geometrie glätten (Sekunden)",0);
     var localMatch = analysis.add("checkbox", undefined, "Lokalen Stereoabgleich anwenden");
     localMatch.value = false;
+    var nativeMatch = analysis.add("checkbox", undefined, "ECS3D Local Match Native (Windows x64)");
+    nativeMatch.helpTip = "µGulp → installNative → Effect → Scan for Effect Helpers";
+    nativeMatch.enabled = false;
+    localMatch.onClick = function () { nativeMatch.enabled = localMatch.value; };
+    function selectedLocalMatch() {
+        if (!localMatch.value) return false;
+        return nativeMatch.value ? "native" : "wasm";
+    }
     localMatch.helpTip = "Ergänzt ECS3D Local Match im Analysebereich. Vorhandene Korrekturen bleiben erhalten.";
     var analyze = analysis.add("button", undefined, "Arbeitsbereich analysieren und Keyframes setzen");
     analyze.helpTip = "Bildpaare suchen, Ausreißer entfernen, Geometrie evolutionär optimieren und Keyframes setzen.";
@@ -3412,7 +3427,7 @@ function ProjectAnalysis(layer, data) {
         for (var i=1;i<=stereo.numLayers;i++) {
             var candidate=stereo.layer(i);
             if (candidate.adjustmentLayer && candidate.enabled && candidate.inPoint<=time && time<candidate.outPoint &&
-                candidate.property("ADBE Effect Parade").property("ECS3D Local Match")) {
+                ExistingLocalMatch(candidate)) {
                 layer=candidate;
                 break;
             }
@@ -3665,7 +3680,7 @@ function ProjectAnalysis(layer, data) {
                 if (!selection) throw new Error("Select a geometry parameter.");
             }
             job = StartStereoAnalysis(single ? 1 : _Number(interval.text),selection,single || convergenceOnly || replace.value,
-                _DepthOptions(),!single && !convergenceOnly && localMatch.value,reuse.value ? imageCache : null,single);
+                _DepthOptions(),!single && !convergenceOnly && selectedLocalMatch(),reuse.value ? imageCache : null,single);
             callback = "ecs3dAnalysis" + Date.now();
             $.global[callback] = _Tick;
             _Busy(true);
@@ -3851,7 +3866,7 @@ function ProjectAnalysis(layer, data) {
         AlignmentTarget(true);
         var count = ApplyAlignment(data, ["work","custom","source"][index],
             index === 1 ? _Number(from.text) : 0, index === 1 ? _Number(to.text) : 0,
-            selection, replace.value ? "replace" : "keep",false,localMatch.value,protectManual.value);
+            selection, replace.value ? "replace" : "keep",false,selectedLocalMatch(),protectManual.value);
         _RevealKeys();
         return count + " Parameter aktualisiert.";
     });

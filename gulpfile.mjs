@@ -10,6 +10,70 @@ import { existsSync, readFileSync } from "node:fs";
 import { InstallStringExtensions, LogAccordion, ReportProgress } from "gulp-mu-gulp-api";
 
 InstallStringExtensions();
+
+// A successful build is reusable only while both its inputs and outputs match.
+async function buildIfChanged(name, inputs, recipe, outputs, build) {
+    const directory = path.resolve("dist/native/cache");
+    const file = path.join(directory,name+".json");
+    const fingerprint = () => JSON.stringify([recipe,inputs.map(_Hash)]);
+    const before = fingerprint();
+    const state = () => JSON.stringify([before,outputs.map(_Hash)]);
+    if (existsSync(file) && outputs.every(item=>existsSync(item)) && readFileSync(file,"utf8")===state()) {
+        console.log(name+" ✓");
+        return;
+    }
+    console.log(name+" → build");
+    await build();
+    if (before!==fingerprint()) throw new Error("Sources changed during build. Retry "+name);
+    await mkdir(directory,{recursive:true});
+    await writeFile(file,state());
+}
+
+export async function nativePlugin() {
+    const output = path.resolve("dist/native");
+    await mkdir(output, {recursive:true});
+    const vswhere = path.join(process.env["ProgramFiles(x86)"],"Microsoft Visual Studio/Installer/vswhere.exe");
+    const vs = execFileSync(vswhere,["-latest","-products","*","-requires","Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+        "-property","installationPath"],{encoding:"utf8"}).trim();
+    if (!vs) throw new Error("Visual Studio C++ x64 Build Tools and Windows SDK required");
+    const settings = execFileSync("cmd.exe",["/d","/c","call VsDevCmd.bat -arch=x64 -no_logo && set"],
+        {cwd:path.join(vs,"Common7/Tools"),encoding:"utf8"});
+    const env = Object.fromEntries(settings.split(/\r?\n/).filter(line=>line.indexOf("=")>0)
+        .map(line=>[line.slice(0,line.indexOf("=")),line.slice(line.indexOf("=")+1)]));
+    env.ECS3D_SHADER=path.join(output,"match.cso");
+    const object=path.join(output,"gpu.obj");
+    const tool = name => execFileSync("where.exe",[name],{env,encoding:"utf8"}).split(/\r?\n/)[0];
+    const rust = _RustTool("rustc");
+    const version = execFileSync(rust,["-vV"],{env,encoding:"utf8"});
+    const recipe = nativePlugin.toString();
+    await buildIfChanged("shader",["tools/match.hlsl",tool("fxc.exe")],recipe,[env.ECS3D_SHADER],()=>{
+        execFileSync("fxc.exe",["/nologo","/T","cs_5_0","/Fo",env.ECS3D_SHADER,"tools/match.hlsl"],{env,stdio:"inherit"});
+    });
+    await buildIfChanged("Direct3D",["tools/gpu.cpp",tool("cl.exe")],recipe+env.WindowsSDKVersion,[object],()=>{
+        execFileSync("cl.exe",["/nologo","/c","/O2","/MT","/Fo"+object,"tools/gpu.cpp"],{env,stdio:"inherit"});
+    });
+    const dll=path.join(output,"ECS3DLocal.dll");
+    await buildIfChanged("Local Match",["local.rs","native_flow.rs","local.json",object,env.ECS3D_SHADER],recipe+version,[dll],()=>{
+        execFileSync(rust, ["--crate-type","cdylib","-O","--cfg","ecs_gpu","local.rs",
+            "-C","target-feature=+crt-static","-C","link-arg="+object,"-l","d3d11","-l","dxgi","-o",dll],{env,stdio:"inherit"});
+    });
+    const compiler = path.join(process.env.SystemRoot, "Microsoft.NET/Framework64/v4.0.30319/csc.exe");
+    const helper=path.join(output,"effectcraft-helper-ecs3d.exe");
+    await buildIfChanged("Helper",["tools/NativeHelper.cs",compiler],recipe,[helper],()=>{
+        execFileSync(compiler, ["/nologo", "/platform:x64", "/optimize+", "/r:System.Web.Extensions.dll",
+            "/r:System.Runtime.Serialization.dll", "/out:"+helper,path.resolve("tools/NativeHelper.cs")], {stdio:"inherit"});
+    });
+    const manifest = JSON.parse(await readFile("local.json","utf8"));
+    manifest.params.push(
+        {id:"denseFlow",name:"Flow sampling",type:"popup",options:["Use Flow density","Every analysis pixel"],default:0},
+        {id:"occlusion",name:"Protect occlusions (%)",type:"slider",min:0,max:100,default:0,decimals:1},
+        {id:"temporal",name:"Temporal smoothing (%)",type:"slider",min:0,max:100,default:0,decimals:1},
+        {id:"processor",name:"Matching processor",type:"popup",options:["Auto (GPU for dense flow)","CPU","GPU (Direct3D 11 required)"],default:0}
+    );
+    const manifestPath=path.join(output,"local.json");
+    const content=JSON.stringify(manifest,null,4)+"\n";
+    if (!existsSync(manifestPath) || readFileSync(manifestPath,"utf8")!==content) await writeFile(manifestPath,content);
+}
 export const µProjectTitle = "ECS3D";
 export const µGroups = "collapsed";
 const MANUAL = "docs/manual/de-DE.src.docx";
@@ -34,10 +98,7 @@ export async function gitCommit() {
     await gitStatus();
 }
 
-export async function gitPush() {
-    if (_Git("branch", "--show-current") !== "main" || _Git("status", "--porcelain")) {
-        throw new Error('Commit pending changes and switch to main before pushing.<context="Git push"/>'.i18xTrans());
-    }
+function ensureOrigin() {
     if (!_Git("remote").split(/\s+/).includes("origin")) {
         _Git("remote", "add", "origin", REPOSITORY);
     }
@@ -47,6 +108,13 @@ export async function gitPush() {
             throw new Error('Check the GitHub address of origin.<context="Git push"/>'.i18xTrans());
         }
     }
+}
+
+export async function gitPush() {
+    if (_Git("branch", "--show-current") !== "main" || _Git("status", "--porcelain")) {
+        throw new Error('Commit pending changes and switch to main before pushing.<context="Git push"/>'.i18xTrans());
+    }
+    ensureOrigin();
     _Git("fetch", "origin");
     if (_Git("ls-remote", "--heads", "origin", "refs/heads/main")) {
         _Git("fetch", "origin", "refs/heads/main");
@@ -79,6 +147,51 @@ async function Releases() {
     LogAccordion({ title: 'Release history<context="release history title"/>'.i18xTrans(), items });
 }
 Releases.µAutoClose = false;
+
+async function githubPages(resource) {
+    const results = [];
+    for (let page = 1; ; page++) {
+        const url = "https://api.github.com/repos/mamekudz/ECS3D/releases" + resource + "?per_page=100&page=" + page;
+        const response = await fetch(url, {
+            headers: {Accept:"application/vnd.github+json", "User-Agent":"ECS3D-microGulp"},
+            signal:AbortSignal.timeout(20000)
+        }).catch(error => {
+            throw new Error(url + " · " + (error.cause?.code || error.message), {cause:error});
+        });
+        if (!response.ok) {
+            const reset = response.headers.get("x-ratelimit-reset");
+            const retry = reset && response.headers.get("x-ratelimit-remaining")==="0"
+                ? " (" + new Date(Number(reset)*1000).toLocaleString() + ")" : "";
+            throw new Error("GitHub API HTTP " + response.status + retry + " " + url);
+        }
+        results.push(...await response.json());
+        if (!response.headers.get("link")?.includes('rel="next"')) return results;
+    }
+}
+
+export async function releaseDownloads() {
+    const items = [];
+    let total = 0, packages = 0;
+    for (const release of await githubPages("")) {
+        if (release.draft) continue;
+        const assets = await githubPages("/" + release.id + "/assets");
+        let downloads = 0, zip = 0;
+        const lines = assets.map(asset => {
+            downloads += asset.download_count;
+            if (/\.zip$/i.test(asset.name)) zip += asset.download_count;
+            return asset.name + " · " + asset.download_count;
+        });
+        total += downloads;
+        packages += zip;
+        items.push({summary:release.tag_name + " · ZIP " + zip + " · Σ " + downloads, lines});
+    }
+    const title = 'GitHub release downloads<context="downloads"/>'.i18xTrans();
+    console.log(title + " · ZIP " + packages + " · Σ " + total);
+    if (items.length) LogAccordion({title,items});
+}
+releaseDownloads.µAutoClose = false;
+releaseDownloads.µDisplayName = 'GitHub release downloads<context="µDisplayName"/>'.i18xRegister();
+releaseDownloads.µTooltip = 'ZIP and all asset downloads by release, including prereleases<context="µTooltip"/>'.i18xRegister();
 
 async function checkReleaseLanguages(history) {
     for (const locale of ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"]) {
@@ -124,7 +237,7 @@ async function Preview() {
     if (!args.length) return openDemo();
     execFileSync(PYTHON, ["ecs3d.py", ...args], { cwd:root, stdio:"inherit" });
 }
-batchStereo.µDisplayName = 'Process stereo queue<context="µDisplayName"/>'.i18xRegister();
+batchStereo.µDisplayName = 'Process stereo queue · <version/><context="µDisplayName"/>'.i18xRegister();
 batchStereo.µGroup = 'Development<context="µGroup"/>'.i18xRegister();
 batchStereo.µAutoClose = false;
 Preview.µAutoClose = false;
@@ -167,10 +280,10 @@ export async function setupRust() {
     _CompileWasm(_RustTool("rustup"), ["run", "stable", "rustc"]);
 }
 
-function _CompileWasm(command, prefix, destination = import.meta.dirname) {
+function _CompileWasm(command, prefix, destination = import.meta.dirname, selected = modules) {
     const args = ["--edition=2021", "--target=" + wasmTarget, "--crate-type=cdylib",
         "-O", "-C", "strip=symbols"];
-    for (const {source,output} of modules) {
+    for (const {source,output} of selected) {
         execFileSync(command, [...prefix, ...args, path.basename(source), "-o", path.join(destination, path.basename(output))], { cwd: import.meta.dirname, stdio: "inherit" });
     }
 }
@@ -180,7 +293,11 @@ async function Plugin() {
         const probe = spawnSync(command, [...prefix, "--print", "target-libdir", "--target", wasmTarget], { encoding: "utf8" });
         if (probe.error && probe.error.code !== "ENOENT") throw probe.error;
         if (probe.status === 0 && existsSync(probe.stdout.trim())) {
-            _CompileWasm(command, prefix);
+            const version=execFileSync(command,[...prefix,"-vV"],{encoding:"utf8"});
+            for (const item of modules) {
+                await buildIfChanged(item.name,[item.source,item.manifest],version+_CompileWasm.toString(),
+                    [item.output],()=>_CompileWasm(command,prefix,import.meta.dirname,[item]));
+            }
             return;
         }
     }
@@ -242,19 +359,20 @@ async function _Robocopy(args) {
 }
 
 BackupToNas.displayName = "backup:nas";
-BackupToNas.µDisplayName = 'Back up to NAS<context="µDisplayName"/>'.i18xRegister();
+BackupToNas.µDisplayName = 'Back up to NAS · <version/><context="µDisplayName"/>'.i18xRegister();
 BackupToNas.µGroup = 'Maintenance<context="µGroup"/>'.i18xRegister();
 BackupToNas.µDescription = 'Replace the NAS project copy and delete obsolete files and folders.<context="NAS backup"/>'.i18xRegister();
 
 gitStatus.µDisplayName = 'Show Git status<context="µDisplayName"/>'.i18xRegister();
-gitCommit.µDisplayName = 'Commit changes<context="µDisplayName"/>'.i18xRegister();
-gitPush.µDisplayName = 'Push to GitHub<context="µDisplayName"/>'.i18xRegister();
-Check.µDisplayName = 'Check project<context="µDisplayName"/>'.i18xRegister();
-Manual.µDisplayName = 'Open user manual<context="µDisplayName"/>'.i18xRegister();
-Plugin.µDisplayName = 'Build EffectCraft plug-in<context="µDisplayName"/>'.i18xRegister();
-Preview.µDisplayName = 'Run stereo preview<context="µDisplayName"/>'.i18xRegister();
+gitCommit.µDisplayName = 'Commit changes · <version/><context="µDisplayName"/>'.i18xRegister();
+gitPush.µDisplayName = 'Push to GitHub · <version/><context="µDisplayName"/>'.i18xRegister();
+Check.µDisplayName = 'Check project · <version/><context="µDisplayName"/>'.i18xRegister();
+Manual.µDisplayName = 'Open user manual · <version/><context="µDisplayName"/>'.i18xRegister();
+Plugin.µDisplayName = 'Build EffectCraft plug-in · <version/><context="µDisplayName"/>'.i18xRegister();
+Preview.µDisplayName = 'Run stereo preview · <version/><context="µDisplayName"/>'.i18xRegister();
 Releases.µDisplayName = 'Show release history<context="µDisplayName"/>'.i18xRegister();
 Releases.µGroup = 'Info<context="µGroup"/>'.i18xRegister();
+releaseDownloads.µGroup = Releases.µGroup;
 Manual.µGroup = 'Documentation<context="µGroup"/>'.i18xRegister();
 Check.µGroup = Plugin.µGroup = Preview.µGroup = 'Development<context="µGroup"/>'.i18xRegister();
 
@@ -415,16 +533,76 @@ export async function openDemo() {
 setup.µGroup = openDemo.µGroup = "ECS3D";
 setup.µOrder = 1;
 openDemo.µOrder = 2;
-setup.µDisplayName = 'Install or update ECS3D<context="µDisplayName"/>'.i18xRegister();
-openDemo.µDisplayName = 'Open demo in EffectCraft<context="µDisplayName"/>'.i18xRegister();
+setup.µDisplayName = 'Install or update ECS3D · <version/><context="µDisplayName"/>'.i18xRegister();
+openDemo.µDisplayName = 'Open demo in EffectCraft · <version/><context="µDisplayName"/>'.i18xRegister();
 setup.µAttention = _NeedsSetup;
 setup.µAttentionTooltip = () => 'Install or update the plug-in and panel.<context="µAttentionTooltip"/>'.i18xRegister();
 setup.µInstalledVersion = () => modules.every(item => existsSync(item.installed)) && existsSync(panelFile) ? _Installed()?.version || "-" : "-";
 setup.µAttentionWatch = {files:[...sources, ...modules.flatMap(item => [item.output,item.installed]), panelFile, receiptFile], intervalMs:8000};
+nativePlugin.µGroup = Plugin.µGroup;
+const nativeFiles = ["ECS3DLocal.dll", "local.json", "effectcraft-helper-ecs3d.exe"];
+export async function installNative() {
+    await nativePlugin();
+    const destination = path.join(profile, "helpers", "ECS3D");
+    const source = file=>path.join("dist/native",file);
+    const current = file=>existsSync(path.join(destination,file)) && _Hash(path.join(destination,file))===_Hash(source(file));
+    const changed = nativeFiles.filter(file=>!current(file));
+    if (!changed.length) {
+        console.log("ECS3D Local Match Native ✓ "+destination);
+        return;
+    }
+    const files = await Promise.all(changed.map(async file=>[path.join(destination,file),await readFile(source(file))]));
+    await _InstallFiles(files,()=>{
+        if (!nativeFiles.every(current)) throw new Error("Native installation verification failed");
+    });
+    console.log(destination, "→ Effect > Scan for Effect Helpers");
+}
+installNative.µGroup = "ECS3D";
+installNative.µOrder = 2;
+export async function nativeInstaller() {
+    await panelLanguages();
+    await Plugin();
+    await nativePlugin();
+    const output = path.resolve("dist/native");
+    const {version} = await _ReadJson("package.json");
+    const receipt = {version,sources:sources.map(_Hash).join(":"),modules:{}};
+    const files = [[panelSource,path.relative(profile,panelFile)],["LICENSE","helpers/ECS3D/LICENSE"]];
+    for (const item of modules) {
+        const manifest = await _ReadJson(item.manifest);
+        if (manifest.version!==version) throw new Error("Version mismatch: "+item.name);
+        _VerifyPlugin(item.output,manifest);
+        receipt.modules[item.name]=_Hash(item.output);
+        files.push([item.output,path.relative(profile,item.installed)]);
+    }
+    for (const name of nativeFiles) files.push([path.join(output,name),"helpers/ECS3D/"+name]);
+    const receiptPath = path.join(output,path.basename(receiptFile));
+    await writeFile(receiptPath,JSON.stringify(receipt));
+    files.push([receiptPath,path.basename(receiptFile)]);
+    const index = path.join(output,"payload.txt");
+    await writeFile(index,[version,...files.map(([file,target])=>_Hash(file)+"|"+target)].join("\n"));
+    const name = "ECS3D-v"+version+"-Windows-x64-Setup.exe";
+    const installer = path.join(output,name);
+    const compiler = path.join(process.env.SystemRoot,"Microsoft.NET/Framework64/v4.0.30319/csc.exe");
+    await buildIfChanged("Installer",[compiler,"tools/Installer.cs",index,...files.map(([file])=>file)],
+        nativeInstaller.toString(),[installer],()=>{
+            execFileSync(compiler,["/nologo","/target:winexe","/platform:x64","/optimize+","/r:System.Windows.Forms.dll",
+                "/out:"+installer,"/resource:"+index+",index",
+                ...files.map(([file],i)=>"/resource:"+path.resolve(file)+",file"+i),
+                path.resolve("tools/Installer.cs")],{stdio:"inherit"});
+        });
+    await writeFile(installer+".sha256",_Hash(installer)+"  "+name+"\n");
+    console.log(installer);
+    return installer;
+}
+nativeInstaller.µGroup = Plugin.µGroup;
+nativeInstaller.µAutoClose = false;
+nativeInstaller.µDisplayName = 'Build Windows x64 installer · <version/><context="µDisplayName"/>'.i18xRegister();
+installNative.µDisplayName = 'Install native add-on · <version/><context="µDisplayName"/>'.i18xRegister();
+nativePlugin.µDisplayName = 'Build native Local Match (Windows x64) · <version/><context="µDisplayName"/>'.i18xRegister();
 installPanel.µGroup = Plugin.µGroup;
 setupRust.µGroup = Plugin.µGroup;
 setupRust.µDisplayName = 'Install Rust and build WASM<context="µDisplayName"/>'.i18xRegister();
-installPanel.µDisplayName = 'Install or update ECS3D panel<context="µDisplayName"/>'.i18xRegister();
+installPanel.µDisplayName = 'Install or update ECS3D panel · <version/><context="µDisplayName"/>'.i18xRegister();
 
 async function buildPanelLanguages(checkOnly) {
     const locales = ["en-US", "de-DE", "es-ES", "fr-FR", "ja-JP", "ko-KR", "ru-RU", "zh-CN"];
@@ -489,7 +667,8 @@ export async function websiteBuild() {
 export async function libraryPrepare() {
     await Check();
     const rust = _RustTool("rustc");
-    await Library.Prepare({cli, modules, python:PYTHON, rust, compile:folder => _CompileWasm(rust, [], folder)});
+    const installer = await nativeInstaller();
+    await Library.Prepare({cli, modules, installer, python:PYTHON, rust, compile:folder => _CompileWasm(rust, [], folder)});
 }
 
 export async function libraryTest() {
@@ -509,10 +688,32 @@ export async function libraryFork() {
 }
 
 export async function libraryDraft() {
+    const messages = {
+        branch:'Switch to main before preparing the release.<context="draft"/>'.i18xTrans(),
+        commit:'Run gitCommit, then gitPush, then restart the release draft task.<context="draft"/>'.i18xTrans(),
+        push:'Run gitPush to synchronize main, then restart the release draft task.<context="draft"/>'.i18xTrans(),
+        tag:'Review the existing release tag on GitHub.<context="draft"/>'.i18xTrans(),
+        changed:'The commit changed during the build. Restart the release draft task.<context="draft"/>'.i18xTrans()
+    };
+    const {remote} = Library.CheckDraft(messages);
+    ensureOrigin();
+    if (_Git("ls-files","--unmerged") || existsSync(_Git("rev-parse","--git-path","MERGE_HEAD"))) {
+        throw new Error("Finish the Git merge before preparing a release.");
+    }
+    if (remote && remote!==_Git("rev-parse","HEAD")) {
+        _Git("fetch","origin","main");
+        if (_Git("merge-base","HEAD","FETCH_HEAD")!==_Git("rev-parse","FETCH_HEAD")) {
+            throw new Error("GitHub main has new commits. Synchronize main and restart the release task.");
+        }
+    }
+    if (_Git("status","--porcelain")) await gitCommit();
+    const commit = _Git("rev-parse","HEAD");
     await libraryPrepare();
-    await libraryValidate();
-    await librarySubmission();
-    Library.DraftRelease();
+    if (_Git("status","--porcelain") || _Git("rev-parse","HEAD")!==commit ||
+        _Git("branch","--show-current")!=="main") throw new Error(messages.changed);
+    if (remote!==commit) console.log(_Git("push","origin",commit+":refs/heads/main"));
+    Library.DraftRelease(commit,messages);
+    _OpenWebsite("https://github.com/mamekudz/ECS3D/releases");
 }
 
 export async function libraryPublished() {
@@ -604,7 +805,7 @@ _WebsiteTask(websiteBuild, "🔨",
     'Build website · <version/><context="µDisplayName"/>'.i18xRegister(),
     'Build website · website/dist<context="µTooltip"/>'.i18xRegister());
 _WebsiteTask(websitePreview, "🔎",
-    'Preview locally<context="µDisplayName"/>'.i18xRegister(),
+    'Preview locally · <version/><context="µDisplayName"/>'.i18xRegister(),
     'Preview locally · index.html<context="µTooltip"/>'.i18xRegister());
 _WebsiteTask(websiteTranslations, "🌐",
     'Update translations<context="µDisplayName"/>'.i18xRegister(),
@@ -627,3 +828,27 @@ _WebsiteTask(websiteGoogle, "G",
 _WebsiteTask(websiteBing, "B",
     'Open Bing Webmaster Tools<context="µDisplayName"/>'.i18xRegister(),
     'Open Bing Webmaster Tools · bing.com/webmasters<context="µTooltip"/>'.i18xRegister());
+
+// Keep individual CLI tasks available for automation and troubleshooting.
+export async function installAll() {
+    const installer = await nativeInstaller();
+    execFileSync(installer, [], {stdio:"inherit"});
+}
+installAll.µGroup = "ECS3D";
+installAll.µOrder = 1;
+installAll.µDisplayName = 'Install complete Windows package · <version/><context="µDisplayName"/>'.i18xRegister();
+installAll.µIcon = "📦";
+batchStereo.µGroup = Manual.µGroup = "ECS3D";
+libraryPrepare.µGroup = libraryDraft.µGroup = "GitHub Releases";
+libraryPrepare.µDisplayName = 'Build and test EXE and ZIP · <version/><context="µDisplayName"/>'.i18xRegister();
+libraryDraft.µDisplayName = 'Commit, build, push and prepare GitHub release · <version/><context="µDisplayName"/>'.i18xRegister();
+for (const task of [libraryPrepare,libraryDraft]) {
+    task.µTooltip = task.µDescription = task.µDisplayName;
+}
+for (const task of [
+    Check,Plugin,Preview,gitStatus,gitCommit,gitPush,setup,setupRust,installPanel,nativePlugin,nativeInstaller,
+    panelLanguages,libraryTest,libraryValidate,librarySubmission,libraryFork,libraryPublished,libraryOpen,
+    websiteBuild,websiteTranslations,websiteSeo,websiteSitemap,websiteLive,websiteGoogle,websiteBing
+]) {
+    task.µVisible = ({controls}) => Boolean(controls?.advanced);
+}

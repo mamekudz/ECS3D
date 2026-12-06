@@ -3,7 +3,7 @@
     "id": "de.dongleware.ecs3d.local",
     "name": "ECS3D Local Match",
     "category": "ECS3D",
-    "version": "0.3.0-beta",
+    "version": "0.4.0-beta",
     "author": "Meinolf Amekudzi",
     "params": [
         {
@@ -127,6 +127,15 @@
         {
             "id": "highlightProtection",
             "name": "Protect unmatched highlights (%)",
+            "type": "slider",
+            "default": 0,
+            "min": 0,
+            "max": 100,
+            "decimals": 1
+        },
+        {
+            "id": "depthEdgeProtection",
+            "name": "Protect depth edges (%)",
             "type": "slider",
             "default": 0,
             "min": 0,

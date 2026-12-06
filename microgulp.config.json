@@ -2,7 +2,16 @@
 	"project": {
 		"title": "ECS3D",
 		"description": "Stereoscopic video editing for EffectCraft",
-		"logo": "./docs/s3d_logo.png"
+		"logo": "./docs/s3d_logo.png",
+		"controls": [
+			{
+				"id": "advanced",
+				"type": "checkbox",
+				"label": "Advanced",
+				"default": false,
+				"tooltip": "Show individual builds, diagnostics, catalog and webmaster tools"
+			}
+		]
 	},
 	"externalControl": true
 }

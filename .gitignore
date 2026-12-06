@@ -1,6 +1,7 @@
 node_modules/
 /website/dist/
 /dist/library/
+/dist/native/
 .npm-cache/
 .venv/
 __pycache__/

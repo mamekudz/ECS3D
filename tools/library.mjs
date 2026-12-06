@@ -179,7 +179,7 @@ async function _TestBundle(cli, folder, modules) {
     console.log("Bundle installation and JSX smoke test passed",profile);
 }
 
-export async function Prepare({cli,modules,python,rust,compile}) {
+export async function Prepare({cli,modules,installer,python,rust,compile}) {
     assert.equal(run(rust,["-V"]).split(" ")[1],COMPILER,"Use rustc "+COMPILER);
     const work = _Temporary("release");
     const assets = path.join(work,"assets");
@@ -194,6 +194,7 @@ export async function Prepare({cli,modules,python,rust,compile}) {
         assert.equal(manifest.version,VERSION);
         const file = path.join(assets,item.name);
         assert.equal(hash(file),hash(path.join(bundle,item.name)),"Rebuild mismatch");
+        assert.equal(hash(file),hash(item.output),"Installer WASM mismatch");
         _Render(file,manifest);
         // Analysis encodes measurements for ScriptUI. It is not a user-facing image effect.
         if (manifest.id !== "de.dongleware.ecs3d.analysis") packages.push(_Package(manifest,file));
@@ -224,9 +225,15 @@ export async function Prepare({cli,modules,python,rust,compile}) {
     const localFile = path.join(work,"local.json");
     write(localFile,local);
     write(path.join(work,"tests.json"),await _TestLibrary(cli,localFile));
+    const setup = path.basename(installer);
+    fs.copyFileSync(installer,path.join(assets,setup));
     const checksums = fs.readdirSync(assets).sort().map(name=>hash(path.join(assets,name))+"  "+name);
     fs.writeFileSync(path.join(assets,"SHA256SUMS"),checksums.join("\n")+"\n");
-    fs.writeFileSync(path.join(work,"release.md"),"# ECS3D "+VERSION+"\n\nDownload **"+ZIP+"** for the complete plugin.\n\n"+instructions+
+    fs.writeFileSync(path.join(work,"release.md"),"# ECS3D "+VERSION+"\n\n"+
+        "Windows x64: close EffectCraft and run **"+setup+"** to install the panel, WASM effects and native Local Match. "+
+        "In EffectCraft, choose **Effect > Scan for Effect Helpers**, then **Window > ECS3D**. "+
+        "Auto uses Direct3D 11 for dense matching when available and falls back to CPU.\n\n"+
+        "For the portable WASM and panel installation, download **"+ZIP+"**.\n\n"+instructions+
         "\nThe individual WASM downloads are for advanced installation. ECS3DAnalysis.wasm is an internal helper. Local Match is experimental. Synchronization uses a fixed whole-frame offset. Back up projects before testing.\n");
     const images = ["effectcraft","videos"].map(name=>"![ECS3D "+name+"](https://raw.githubusercontent.com/mamekudz/ECS3D/"+TAG+"/website/"+name+".webp)").join("\n\n");
     fs.writeFileSync(path.join(work,"pull-request.md"),"# Add ECS3D stereo video effects for EffectCraft\n\n"+
@@ -358,14 +365,38 @@ export function ForkCatalog() {
     run("gh",["repo","fork",upstream,"--clone=false","--remote=false"],{stdio:"inherit"});
 }
 
-export function DraftRelease() {
+export function CheckDraft(messages) {
     const git = (...args)=>run("git",args);
-    assert.equal(git("status","--porcelain"),"","Commit and push the reviewed sources first");
-    const commit = git("rev-parse","HEAD");
-    assert.equal(git("ls-remote",REPO+".git","refs/heads/main").split(/\s/)[0],commit);
-    assert.equal(git("ls-remote",REPO+".git","refs/tags/"+TAG),"","Review the existing tag before creating a release");
+    if (git("branch","--show-current")!=="main") throw new Error(messages.branch);
+    const releases = JSON.parse(run("gh",["api","--hostname","github.com","--paginate","--slurp",
+        "repos/mamekudz/ECS3D/releases?per_page=100"],{maxBuffer:32*1024*1024}));
+    const matching = releases.flat().filter(item=>item.tag_name===TAG);
+    if (matching.length>1 || matching.some(item=>item.draft!==true)) throw new Error(messages.tag+" "+TAG);
+    const refs = git("ls-remote",REPO+".git","refs/heads/main","refs/tags/"+TAG).split(/\r?\n/);
+    if (refs.some(line=>line.endsWith("\trefs/tags/"+TAG))) throw new Error(messages.tag+" "+TAG);
+    const remote = refs.find(line=>line.endsWith("\trefs/heads/main"))?.split("\t")[0];
+    return {remote,draft:matching[0]};
+}
+
+export function DraftRelease(commit,messages) {
+    const {remote,draft}=CheckDraft(messages);
+    if (remote!==commit) throw new Error(messages.changed);
     const assets = path.join(OUTPUT,"assets");
+    const files=fs.readdirSync(assets).sort((a,b)=>Number(a==="SHA256SUMS")-Number(b==="SHA256SUMS"));
+    if (draft) {
+        const changed=files.filter(name=>!draft.assets.some(asset=>asset.name===name &&
+            asset.state==="uploaded" && asset.digest==="sha256:"+hash(path.join(assets,name))));
+        if (changed.length) {
+            run("gh",["release","upload",TAG,"--repo","mamekudz/ECS3D","--clobber",
+                ...changed.map(name=>path.join(assets,name))],{stdio:"inherit"});
+        }
+        if (draft.target_commitish!==commit) {
+            run("gh",["api","--hostname","github.com","--method","PATCH","--silent",
+                "repos/mamekudz/ECS3D/releases/"+draft.id,"-f","target_commitish="+commit]);
+        }
+        return;
+    }
     run("gh",["release","create",TAG,"--repo","mamekudz/ECS3D","--draft","--target",commit,
         "--title","ECS3D "+VERSION,"--notes-file",path.join(OUTPUT,"release.md"),
-        ...(VERSION.includes("-")?["--prerelease"]:[]),...fs.readdirSync(assets).map(name=>path.join(assets,name))],{stdio:"inherit"});
+        ...(VERSION.includes("-")?["--prerelease"]:[]),...files.map(name=>path.join(assets,name))],{stdio:"inherit"});
 }

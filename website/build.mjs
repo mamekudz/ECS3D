@@ -19,7 +19,7 @@ const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const fields = Object.entries(SOURCE);
 const released = ["alignHighlight","timeHighlight","depthHighlight","colorHighlight","outputHighlight","accessHighlight"];
-const development = ["syncHighlight","lensHighlight","motionHighlight","cropHighlight","qualityHighlight","batchHighlight"];
+const development = ["syncHighlight","lensHighlight","motionHighlight","cropHighlight","qualityHighlight","batchHighlight","nativeHighlight"];
 
 function readmeHighlights(locale,t) {
     const list = keys => keys.map(key=>"- "+t[key]).join("\n");

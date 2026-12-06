@@ -1,4 +1,10 @@
-# ECS3D – Stereoscopic 3D (S3D) Plugin for EffectCraft
+<p align="center">
+  <a href="https://mamekudz.github.io/ECS3D/"><img src="docs/s3d_logo.png" width="128" alt="ECS3D"></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://microgulp.dev/"><img src="docs/microgulp-ready.png" width="100" alt="µGulp ready"></a>
+</p>
+
+# ECS3D - Stereoscopic 3D (S3D) Plugin for EffectCraft
 
 **[Download ECS3D 0.2.0 Beta for Windows (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
@@ -25,7 +31,7 @@ S3D means stereoscopic video. ECS3D aligns left and right camera views for depth
 - Create side-by-side, top/bottom, row or column interleaved and anaglyph views
 - Use the panel and manuals in eight languages. The code is MIT licensed.
 
-**Additional features in the development build 0.3.0-beta**
+**Additional features in the development build 0.4.0-beta**
 
 - Compare audio and motion, check for drift and estimate left/right eye order
 - Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1
@@ -33,18 +39,15 @@ S3D means stereoscopic video. ECS3D aligns left and right camera views for depth
 - Fit both views to a common crop, fixed or animated
 - Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error
 - Process multiple stereo pairs and export editable projects, MP4 videos and quality reports
+- The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
 
 <!-- end highlights en-US -->
 
-**Installation options.** The complete ECS3D bundle includes four WASM modules and the JSX panel. In EffectCraft 0.26.0, extract a prepared bundle and choose **Effect → Install Effect Plug-in Bundle (Folder)**. Restart and open **Window → ECS3D**. Individual Library entries are proposed for Align, Preview and Local Match. The panel provides video import, synchronization and automatic keyframes.
+The Windows x64 installer is part of the 0.4.0 development build. Check [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) for published EXE and ZIP packages. See [installation and updates](#installation-and-updates).
 
 [Download source ZIP](https://github.com/mamekudz/ECS3D/archive/refs/heads/main.zip) · [Windows setup](#windows-setup)
 
 > **Development preview** · The plug-in is under active development. Expect incomplete features and changes between versions.
-
-<img src="docs/s3d_logo.png" width="128" alt="S3D">
-
-<a href="https://microgulp.dev/"><img src="docs/microgulp-ready.png" width="100" alt="µGulp ready"></a>
 
 **Synchronizing two independent cameras**
 
@@ -92,7 +95,7 @@ The same project includes **CHD Original SBS** and **CHD Top-and-Bottom Full**. 
 
 **CHD · 1448 × 540 · 24 fps · 20.08 s · 3.96 MB** — [Download left MP4](examples/CHD/left.mp4) · [Download right MP4](examples/CHD/right.mp4)
 
-### Windows setup
+### Windows setup from source
 
 For the complete prebuilt plugin, follow the bundle installation instructions above. To build from source, use the following steps.
 
@@ -117,7 +120,27 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 **[Download · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-Extract the ZIP. In EffectCraft 0.26.0 on Windows, choose Effect → Install Effect Plug-in Bundle (Folder) and select the extracted ECS3D folder. The bundle includes the panel and all four effects.
+### Installation and updates
+
+Open [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) and expand Assets for the desired release, including prereleases. This manual covers the 0.4.0 Beta development build. Earlier releases have fewer features. The installer is a separate release asset starting with 0.4.0. A Git clone provides source code.
+
+**Windows setup with native processing**
+
+On Windows x64 with .NET Framework 4.x and EffectCraft (tested with 0.26.0), download the file ending in Windows-x64-Setup.exe. You can compare PowerShell Get-FileHash with SHA256SUMS. Close EffectCraft and run setup. It installs the panel, four WASM modules and the native helper for your account. Python, Rust and µGulp are optional.
+
+Start EffectCraft. Choose Effect → Scan for Effect Helpers, then Window → ECS3D. Repeat the scan after restarting if the native effect is missing.
+
+**ZIP, Plug-in Library and source builds**
+
+Extract `ECS3D-v*.zip`. Choose Effect → Install Effect Plug-in Bundle (Folder) and select the enclosed ECS3D folder. Restart EffectCraft.
+
+Individual WASM effects may appear in the Plug-in Library after catalog approval. Use the ZIP or setup for the panel with synchronization and automatic keyframes.
+
+**Verify installation and enable GPU processing**
+
+Open a stereo pair. Under Analysis enable local matching and ECS3D Local Match Native. Analyze a new range and inspect the adjustment layer in the full side-by-side composition. Existing ranges retain their effects.
+
+In Effect Controls select Flow sampling → Every analysis pixel. Matching processor → Auto uses Direct3D 11 for dense matching and falls back to CPU. CPU forces processor execution. GPU reports an error if acceleration is unavailable.
 
 **Start with two videos.** In **Videos**, open the left clip first, then the right. Use matching dimensions, pixel aspect and constant frame rate. ECS3D creates a full side-by-side composition. Synchronize before adjusting geometry.
 
@@ -127,7 +150,7 @@ Global stereo matching, evolutionary alignment and color matching now run in Rus
 
 **In development.** ECS3D is experimental. Features and project compatibility may change. Test with a copy of your project.
 
-µGulp · **Install or update ECS3D** (`setup`) · **Open demo in EffectCraft** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 Panel 4 estimates convergence, RGB contrast and brightness in one pass. Use the Convergence tab for depth limits, subject selection and optional floating windows. Process each shot separately.
 
@@ -197,7 +220,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
 - Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
 
-**Zusätzlich in der Entwicklungsversion 0.3.0-beta**
+**Zusätzlich in der Entwicklungsversion 0.4.0-beta**
 
 - Ton und Bewegung vergleichen, Zeitdrift prüfen und Augenfolge abschätzen
 - Weitwinkel je Auge entzerren und Kameraprofile für Breitbild bis 2,39:1 speichern
@@ -205,6 +228,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Gemeinsamen Bildausschnitt fest oder dynamisch berechnen
 - Justage mit Subpixelmessungen verfeinern, Messpunktpaare bearbeiten und verbleibende Höhenfehler messen
 - Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen
+- Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
 
 <!-- end highlights de-DE -->
 
@@ -216,7 +240,27 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 **[Herunterladen · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-Entpacke die ZIP-Datei. Wähle in EffectCraft 0.26.0 unter Windows den Menüpunkt Effect → Install Effect Plug-in Bundle (Folder) und öffne den entpackten Ordner ECS3D. Das Paket enthält das Panel und alle vier Effekte.
+### Installation und Aktualisierung
+
+Öffne [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) und klappe beim gewünschten Release „Assets“ auf. Beachte auch Vorabversionen. Dieses Handbuch beschreibt den Entwicklungsstand 0.4.0 Beta. Ältere Releases bieten nur einen Teil der Funktionen. Das Setup wird ab 0.4.0 separat veröffentlicht. Ein Git-Klon enthält den Quellcode.
+
+**Windows-Setup mit nativer Erweiterung**
+
+Für Windows x64 mit .NET Framework 4.x und EffectCraft (getestet mit 0.26.0) lade die Datei mit der Endung Windows-x64-Setup.exe. Vergleiche bei Bedarf Get-FileHash unter PowerShell mit SHA256SUMS. Schließe EffectCraft und starte das Setup. Es installiert das Panel, vier WASM-Module und den nativen Helfer im Benutzerprofil. Python, Rust und µGulp sind dafür entbehrlich.
+
+Starte EffectCraft. Wähle Effect → Scan for Effect Helpers und anschließend Window → ECS3D. Wiederhole den Scan nach einem Neustart, falls der native Effekt fehlt.
+
+**ZIP, Plug-in Library und Quellcode**
+
+Für das portable Paket entpacke `ECS3D-v*.zip`. Wähle Effect → Install Effect Plug-in Bundle (Folder) und den enthaltenen Ordner ECS3D. Starte EffectCraft neu. Damit erhältst du das Panel und die vier WASM-Module.
+
+Die Plug-in Library kann einzelne WASM-Effekte anbieten, sobald sie im Katalog freigegeben sind. Für das Panel mit Synchronisation und automatischen Keyframes verwende ZIP oder Setup.
+
+**Installation prüfen und GPU verwenden**
+
+Öffne ein Stereopaar. Aktiviere unter Analysis den lokalen Abgleich und ECS3D Local Match Native. Analysiere einen neuen Bereich. Prüfe die Einstellungsebene in der vollständigen Side-by-Side-Komposition. Bereits belegte Bereiche behalten ihren Effekt.
+
+Wähle in den Effektsteuerungen Flow sampling → Every analysis pixel. Matching processor → Auto verwendet bei dichter Suche Direct3D 11 und wechselt bei Bedarf zur CPU. CPU erzwingt die Prozessorberechnung. GPU meldet einen Fehler, falls die Grafikkarte nicht verfügbar ist.
 
 **Zwei Videos öffnen.** Im Reiter **Videos** zuerst die linke, dann die rechte Aufnahme auswählen. Beide benötigen dieselbe Bildgröße, dasselbe Pixelseitenverhältnis und dieselbe konstante Bildrate. ECS3D erstellt eine Side-by-Side-Komposition in voller Breite. Die zeitliche Synchronisation erfolgt vor der geometrischen Justage.
 
@@ -230,7 +274,7 @@ Punktsuche, evolutionäre Justage und Farbabgleich laufen in Rust/WASM. Bei Beda
 
 **In Entwicklung.** ECS3D ist noch experimentell. Funktionen und Projektkompatibilität können sich ändern. Bitte mit einer Projektkopie testen.
 
-µGulp · **ECS3D einrichten / aktualisieren** (`setup`) · **Demo in EffectCraft öffnen** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 Panel 4 berechnet Konvergenz, RGB-Kontrast und Helligkeit in einem Durchlauf. Unter Konvergenz stehen Tiefenbudget, Motivwahl und Floating Window zur Verfügung. Jede Einstellung separat analysieren.
 
@@ -301,7 +345,7 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 - Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
 - Panel y manuales en ocho idiomas. Código con licencia MIT.
 
-**Novedades de la versión de desarrollo 0.3.0-beta**
+**Novedades de la versión de desarrollo 0.4.0-beta**
 
 - Comparar audio y movimiento, detectar deriva y estimar el orden de las vistas
 - Corregir la distorsión por ojo y guardar perfiles para formatos de hasta 2,39:1
@@ -309,6 +353,7 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 - Calcular un recorte común fijo o dinámico
 - Afinar la alineación con precisión subpíxel, editar correspondencias y medir el error vertical residual
 - Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes
+- El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
 
 <!-- end highlights es-ES -->
 
@@ -320,7 +365,27 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 **[Descargar · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-Descomprime el ZIP. En EffectCraft 0.26.0 para Windows, elige Effect → Install Effect Plug-in Bundle (Folder) y selecciona la carpeta ECS3D extraída. Incluye el panel y los cuatro efectos.
+### Instalación y actualización
+
+Abre [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) y despliega Assets de la versión deseada, incluidas las preliminares. Este manual describe 0.4.0 Beta en desarrollo. Las versiones anteriores tienen menos funciones. Desde 0.4.0 el instalador se distribuye por separado. Git proporciona el código fuente.
+
+**Instalación en Windows con procesamiento nativo**
+
+En Windows x64 con .NET Framework 4.x y EffectCraft (probado con 0.26.0), descarga el archivo terminado en Windows-x64-Setup.exe. Puedes comparar Get-FileHash de PowerShell con SHA256SUMS. Cierra EffectCraft y ejecuta el instalador. Instala el panel, cuatro módulos WASM y el auxiliar nativo para tu usuario. Python, Rust y µGulp son opcionales.
+
+Inicia EffectCraft. Elige Effect → Scan for Effect Helpers y después Window → ECS3D. Repite la búsqueda si falta el efecto tras reiniciar.
+
+**ZIP, biblioteca y código fuente**
+
+Descomprime `ECS3D-v*.zip`. Elige Effect → Install Effect Plug-in Bundle (Folder), selecciona la carpeta ECS3D y reinicia EffectCraft.
+
+La Plug-in Library puede ofrecer efectos WASM individuales tras su aprobación. Para el panel con sincronización y fotogramas clave automáticos utiliza el ZIP o el instalador.
+
+**Verificar la instalación y usar la GPU**
+
+Abre un par estéreo. En Analysis activa el ajuste local y ECS3D Local Match Native. Analiza un intervalo nuevo y comprueba la capa de ajuste de la composición en paralelo completa. Los intervalos existentes conservan sus efectos.
+
+En los controles elige Flow sampling → Every analysis pixel. Matching processor → Auto usa Direct3D 11 para la búsqueda densa y recurre a la CPU si es necesario. CPU fuerza el procesador. GPU avisa si falla la aceleración.
 
 En **Vídeos**, abre primero el vídeo izquierdo y después el derecho. Ambos deben tener el mismo tamaño, aspecto de píxel y frecuencia constante. Introduce los fotogramas de un mismo evento desde cero o compara el movimiento en el cursor (±24 fotogramas por defecto). Revisa la propuesta y crea una copia sincronizada antes de ajustar la geometría. La copia usa el intervalo común de los originales con controles nuevos.
 
@@ -328,7 +393,7 @@ La búsqueda de puntos, el ajuste evolutivo y la igualación del color se ejecut
 
 **En desarrollo.** ECS3D es experimental. Las funciones y la compatibilidad pueden cambiar. Utiliza una copia del proyecto.
 
-µGulp · **Instalar o actualizar ECS3D** (`setup`) · **Abrir la demo en EffectCraft** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 El panel 4 calcula convergencia, contraste RGB y brillo en una pasada. Permite elegir límites de profundidad, motivo y ventana flotante. Analiza cada plano por separado.
 
@@ -396,7 +461,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
 - Panneau et manuels en huit langues. Code sous licence MIT.
 
-**Nouveautés de la version de développement 0.3.0-beta**
+**Nouveautés de la version de développement 0.4.0-beta**
 
 - Comparer son et mouvement, vérifier la dérive et estimer l’ordre des vues
 - Corriger le grand-angle par vue et enregistrer des profils jusqu’au format 2,39:1
@@ -404,6 +469,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Calculer un cadrage commun fixe ou animé
 - Affiner l’alignement au sous-pixel, modifier les correspondances et mesurer l’écart vertical résiduel
 - Traiter plusieurs paires par lots et produire des projets modifiables, des vidéos MP4 et des rapports
+- Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
 
 <!-- end highlights fr-FR -->
 
@@ -415,7 +481,27 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 **[Télécharger · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-Décompressez le ZIP. Dans EffectCraft 0.26.0 sous Windows, choisissez Effect → Install Effect Plug-in Bundle (Folder) et sélectionnez le dossier ECS3D extrait. Il contient le panneau et les quatre effets.
+### Installation et mise à jour
+
+Ouvrez [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) et dépliez Assets pour la version souhaitée, y compris les préversions. Ce manuel décrit la version de développement 0.4.0 Beta. Les versions antérieures ont moins de fonctions. À partir de 0.4.0, le programme d’installation est fourni séparément. Git donne accès au code source.
+
+**Installation Windows avec traitement natif**
+
+Sous Windows x64 avec .NET Framework 4.x et EffectCraft (testé avec 0.26.0), téléchargez le fichier se terminant par Windows-x64-Setup.exe. Vous pouvez comparer Get-FileHash de PowerShell à SHA256SUMS. Fermez EffectCraft et lancez le programme. Il installe le panneau, quatre modules WASM et le processus auxiliaire natif pour votre compte. Python, Rust et µGulp sont facultatifs.
+
+Lancez EffectCraft. Choisissez Effect → Scan for Effect Helpers puis Window → ECS3D. Relancez la recherche si l’effet manque après un redémarrage.
+
+**ZIP, bibliothèque et sources**
+
+Décompressez `ECS3D-v*.zip`. Choisissez Effect → Install Effect Plug-in Bundle (Folder), sélectionnez le dossier ECS3D et redémarrez EffectCraft.
+
+La Plug-in Library peut proposer des effets WASM individuels après validation. Pour le panneau avec synchronisation et images clés automatiques, utilisez le ZIP ou le programme d’installation.
+
+**Vérification et accélération graphique**
+
+Ouvrez une paire stéréo. Dans Analysis, activez la correction locale et ECS3D Local Match Native. Analysez une nouvelle plage et vérifiez le calque de réglage de la composition côte à côte complète. Les plages existantes conservent leurs effets.
+
+Choisissez Flow sampling → Every analysis pixel. Matching processor → Auto utilise Direct3D 11 pour la recherche dense et bascule sur le processeur si nécessaire. CPU impose le processeur. GPU signale toute indisponibilité de l’accélération.
 
 Dans **Vidéos**, ouvrez la vue gauche puis la droite, de mêmes dimensions, format de pixel et cadence constante. Indiquez les images du même événement à partir de zéro ou comparez le mouvement au curseur (±24 images par défaut). Vérifiez le décalage puis créez une copie synchronisée avant le réglage géométrique. Elle reprend la durée commune des sources avec de nouveaux réglages.
 
@@ -423,7 +509,7 @@ La recherche de correspondances, l’alignement évolutif et la correction color
 
 **En développement.** ECS3D est expérimental. Les fonctions et la compatibilité peuvent évoluer. Testez sur une copie du projet.
 
-µGulp · **Installer ou mettre à jour ECS3D** (`setup`) · **Ouvrir la démo dans EffectCraft** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 Le panneau 4 calcule la convergence, le contraste RVB et la luminosité en une passe. Réglez la profondeur, le sujet et la fenêtre flottante pour chaque plan.
 
@@ -491,7 +577,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 左右、上下、行・列交互、アナグリフ表示
 - パネルとマニュアルは8言語対応。コードはMITライセンス。
 
-**開発版の追加機能 0.3.0-beta**
+**開発版の追加機能 0.4.0-beta**
 
 - 音声と動きを比較し、同期ずれと左右の順序を確認
 - 左右別の広角補正とカメラ設定の保存、最大2.39:1のワイド出力
@@ -499,6 +585,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 左右共通の固定または動的クロップ
 - サブピクセル照合で位置を調整し、対応点の編集と上下ずれの測定を行う
 - 複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力
+- Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
 
 <!-- end highlights ja-JP -->
 
@@ -510,7 +597,27 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 **[ダウンロード · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-ZIP を展開し、Windows 版 EffectCraft 0.26.0 の Effect → Install Effect Plug-in Bundle (Folder) で ECS3D フォルダーを選択します。パネルと4つのエフェクトが含まれます。
+### インストールと更新
+
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) を開き、プレリリースも含めて目的の版の Assets を展開します。本書は開発版 0.4.0 Beta が対象です。旧版では使える機能が限られます。0.4.0 からインストーラーを別途配布します。Git からはソースを取得できます。
+
+**Windows でネイティブ版を導入する**
+
+Windows x64、.NET Framework 4.x、EffectCraft（0.26.0 で確認）を用意し、末尾が Windows-x64-Setup.exe のファイルを取得します。PowerShell の Get-FileHash で SHA256SUMS と照合できます。EffectCraft を閉じて実行すると、パネル、4 個の WASM モジュール、ネイティブヘルパーがユーザーごとに入ります。Python、Rust、µGulp は任意です。
+
+EffectCraft を起動し、Effect → Scan for Effect Helpers、Window → ECS3D の順に選びます。再起動後にエフェクトが見つからない場合は再スキャンします。
+
+**ZIP、ライブラリ、ソース**
+
+`ECS3D-v*.zip` を展開し、Effect → Install Effect Plug-in Bundle (Folder) で中の ECS3D フォルダーを選び、再起動します。パネルと 4 個の WASM モジュールが入ります。
+
+承認された個別の WASM エフェクトは Plug-in Library から入手できる場合があります。同期と自動キーフレームのパネルには ZIP またはインストーラーを使います。
+
+**動作確認と GPU**
+
+ステレオペアを開き、Analysis でローカル補正と ECS3D Local Match Native を有効にします。新しい範囲を解析し、フル幅の Side-by-Side コンポジションの調整レイヤーを確認します。既存の範囲では元のエフェクトが維持されます。
+
+Flow sampling → Every analysis pixel を選びます。Matching processor → Auto は高密度照合に Direct3D 11 を使い、必要に応じて CPU に切り替えます。CPU は常に CPU を使用し、GPU は利用できない場合にエラーを表示します。
 
 「動画」で左、右の順に開きます。サイズ、ピクセル比、固定フレームレートを揃えてください。同じ瞬間のフレーム番号（0始まり）を入力するか、再生ヘッド付近の動きを比較します（既定は±24フレーム）。結果を確認して同期コピーを作成し、位置を調整します。コピーには両素材の共通区間と新しいコントロールが入ります。
 
@@ -518,7 +625,7 @@ ZIP を展開し、Windows 版 EffectCraft 0.26.0 の Effect → Install Effect 
 
 **開発中です。** ECS3D は試験版です。機能や互換性が変わる場合があります。プロジェクトのコピーでお試しください。
 
-µGulp · **ECS3D をセットアップまたは更新** (`setup`) · **EffectCraft でデモを開く** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 パネル4では輻輳、RGBコントラスト、明るさを一括調整できます。奥行き範囲、被写体、フローティングウィンドウを指定し、カットごとに解析してください。
 
@@ -586,7 +693,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 좌우, 상하, 행·열 교차 및 애너글리프 출력
 - 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
 
-**개발 버전의 추가 기능 0.3.0-beta**
+**개발 버전의 추가 기능 0.4.0-beta**
 
 - 음성과 움직임 비교, 동기화 오차 확인 및 좌우 순서 추정
 - 눈별 광각 보정, 카메라 프로필 저장 및 최대 2.39:1 와이드 출력
@@ -594,6 +701,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 양쪽에 공통으로 적용할 고정 또는 동적 자르기
 - 서브픽셀 정합, 대응점 편집 및 잔여 수직 오차 측정
 - 여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성
+- Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
 
 <!-- end highlights ko-KR -->
 
@@ -605,7 +713,27 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 **[다운로드 · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-ZIP을 풀고 Windows용 EffectCraft 0.26.0에서 Effect → Install Effect Plug-in Bundle (Folder)을 선택한 뒤 ECS3D 폴더를 지정하세요. 패널과 네 가지 효과가 포함됩니다.
+### 설치 및 업데이트
+
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) 에서 사전 릴리스를 포함해 원하는 버전의 Assets를 펼칩니다. 이 설명서는 개발 버전 0.4.0 Beta를 기준으로 합니다. 이전 버전은 일부 기능만 지원합니다. 0.4.0부터 설치 파일을 별도로 배포합니다. Git에서 소스 코드를 받을 수 있습니다.
+
+**Windows 네이티브 설치**
+
+Windows x64, .NET Framework 4.x, EffectCraft(0.26.0에서 확인) 환경에서 Windows-x64-Setup.exe로 끝나는 파일을 받습니다. PowerShell Get-FileHash 결과를 SHA256SUMS와 비교할 수 있습니다. EffectCraft를 닫고 실행하면 패널, WASM 모듈 4개, 네이티브 도우미가 사용자 계정에 설치됩니다. Python, Rust, µGulp는 선택 사항입니다.
+
+EffectCraft를 시작하고 Effect → Scan for Effect Helpers, Window → ECS3D를 차례로 선택합니다. 재시작 후 효과가 보이지 않으면 다시 검색합니다.
+
+**ZIP, 라이브러리 및 소스**
+
+`ECS3D-v*.zip`을 풀고 Effect → Install Effect Plug-in Bundle (Folder)에서 내부 ECS3D 폴더를 선택한 뒤 재시작합니다. 패널과 WASM 모듈 4개가 설치됩니다.
+
+승인된 개별 WASM 효과는 Plug-in Library에서 제공될 수 있습니다. 동기화와 자동 키프레임 패널에는 ZIP이나 설치 프로그램을 사용합니다.
+
+**설치 확인 및 GPU 설정**
+
+스테레오 쌍을 열고 Analysis에서 로컬 보정과 ECS3D Local Match Native를 켭니다. 새 구간을 분석하고 전체 너비 Side-by-Side 컴포지션의 조정 레이어를 확인합니다. 기존 구간은 원래 효과를 유지합니다.
+
+Flow sampling → Every analysis pixel을 선택합니다. Matching processor → Auto는 고밀도 검색에 Direct3D 11을 사용하고 필요하면 CPU로 전환합니다. CPU는 프로세서만 사용하며 GPU는 가속이 불가능하면 오류를 표시합니다.
 
 동영상 탭에서 왼쪽과 오른쪽 영상을 차례로 엽니다. 크기, 픽셀 비율, 고정 프레임률이 같아야 합니다. 같은 순간의 프레임 번호를 0부터 입력하거나 재생 위치의 움직임을 비교합니다(기본 ±24프레임). 결과를 확인하고 동기화 사본을 만든 뒤 정렬하세요. 사본에는 원본의 공통 구간과 새 컨트롤이 들어갑니다.
 
@@ -613,7 +741,7 @@ ZIP을 풀고 Windows용 EffectCraft 0.26.0에서 Effect → Install Effect Plug
 
 **개발 중입니다.** ECS3D는 실험 버전입니다. 기능과 호환성이 변경될 수 있으므로 프로젝트 복사본으로 테스트하세요.
 
-µGulp · **ECS3D 설치 또는 업데이트** (`setup`) · **EffectCraft에서 데모 열기** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 패널 4는 수렴, RGB 대비와 밝기를 함께 계산합니다. 깊이 범위, 피사체와 플로팅 윈도우를 설정하고 장면별로 분석하세요.
 
@@ -681,7 +809,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
 - Панель и руководства на восьми языках. Код под лицензией MIT.
 
-**Дополнительно в версии для разработчиков 0.3.0-beta**
+**Дополнительно в версии для разработчиков 0.4.0-beta**
 
 - Сравнение звука и движения, проверка дрейфа и оценка порядка ракурсов
 - Раздельная коррекция широкоугольных объективов и профили камер для форматов до 2,39:1
@@ -689,6 +817,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Общее фиксированное или динамическое кадрирование
 - Уточнение совмещения с субпиксельной точностью, правка пар точек и измерение остаточного вертикального смещения
 - Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов
+- Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
 
 <!-- end highlights ru-RU -->
 
@@ -700,7 +829,27 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 **[Скачать · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-Распакуйте ZIP. В EffectCraft 0.26.0 для Windows выберите Effect → Install Effect Plug-in Bundle (Folder) и укажите распакованную папку ECS3D. В комплект входят панель и четыре эффекта.
+### Установка и обновление
+
+Откройте [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) и разверните Assets нужного выпуска, включая предварительные версии. Руководство описывает разрабатываемую версию 0.4.0 Beta. В ранних версиях доступно меньше функций. Начиная с 0.4.0 установщик поставляется отдельно. Git содержит исходный код.
+
+**Установка в Windows с нативной обработкой**
+
+Для Windows x64 с .NET Framework 4.x и EffectCraft (проверено с 0.26.0) скачайте файл с окончанием Windows-x64-Setup.exe. Контрольную сумму Get-FileHash в PowerShell можно сверить с SHA256SUMS. Закройте EffectCraft и запустите установщик. Он установит панель, четыре модуля WASM и нативный вспомогательный процесс для вашей учётной записи. Python, Rust и µGulp необязательны.
+
+Запустите EffectCraft. Выберите Effect → Scan for Effect Helpers, затем Window → ECS3D. Повторите поиск, если после перезапуска эффект отсутствует.
+
+**ZIP, библиотека и исходный код**
+
+Распакуйте `ECS3D-v*.zip`. Выберите Effect → Install Effect Plug-in Bundle (Folder), укажите вложенную папку ECS3D и перезапустите EffectCraft.
+
+После одобрения в Plug-in Library могут появиться отдельные эффекты WASM. Для панели с синхронизацией и автоматическими ключевыми кадрами используйте ZIP или установщик.
+
+**Проверка установки и настройка GPU**
+
+Откройте стереопару. В Analysis включите локальную коррекцию и ECS3D Local Match Native. Проанализируйте новый диапазон и проверьте корректирующий слой в полноразмерной композиции Side-by-Side. Занятые диапазоны сохраняют свои эффекты.
+
+Выберите Flow sampling → Every analysis pixel. Matching processor → Auto использует Direct3D 11 для плотного поиска и при необходимости переходит на ЦП. CPU принудительно выбирает ЦП. GPU сообщает об ошибке при недоступности ускорения.
 
 На вкладке «Видео» откройте левую и правую записи с одинаковыми размерами, форматом пикселя и постоянной частотой кадров. Введите номера кадров одного события, считая с нуля, или сравните движение у курсора (по умолчанию ±24 кадра). Проверьте сдвиг и создайте синхронную копию до геометрической коррекции. Она содержит общий участок исходников с новыми регуляторами.
 
@@ -708,7 +857,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 **В разработке.** ECS3D пока экспериментальный. Функции и совместимость могут измениться. Используйте копию проекта.
 
-µGulp · **Установить или обновить ECS3D** (`setup`) · **Открыть демо в EffectCraft** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 Панель 4 рассчитывает конвергенцию, контраст RGB и яркость за один проход. Выберите диапазон глубины, объект и плавающее окно. Анализируйте каждый план отдельно.
 
@@ -776,7 +925,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 支持左右、上下、行交错、列交错和红青立体
 - 面板和手册支持八种语言，代码采用 MIT 许可证。
 
-**开发版新增功能 0.3.0-beta**
+**开发版新增功能 0.4.0-beta**
 
 - 对比声音和运动，检查同步漂移并估计左右眼顺序
 - 分别校正双眼广角畸变，保存相机配置，支持最高 2.39:1 宽银幕
@@ -784,6 +933,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 计算双眼共用的固定或动态裁剪区域
 - 通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差
 - 批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告
+- Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
 
 <!-- end highlights zh-CN -->
 
@@ -795,7 +945,27 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 **[下载 · ECS3D 0.2.0 Beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.2.0-beta/ECS3D-v0.2.0-beta.zip)**
 
-解压 ZIP。在 Windows 版 EffectCraft 0.26.0 中选择 Effect → Install Effect Plug-in Bundle (Folder)，然后选择解压后的 ECS3D 文件夹。安装包包含面板和四个效果。
+### 安装与更新
+
+打开 [GitHub Releases](https://github.com/mamekudz/ECS3D/releases)，展开所需版本的 Assets，也可查看预发布版本。本手册介绍开发版 0.4.0 Beta。早期版本仅提供部分功能。从 0.4.0 起单独发布安装程序。克隆 Git 仓库可获取源代码。
+
+**安装 Windows 原生扩展**
+
+在 Windows x64 上准备 .NET Framework 4.x 和 EffectCraft（已在 0.26.0 测试），下载以 Windows-x64-Setup.exe 结尾的文件。可用 PowerShell 的 Get-FileHash 与 SHA256SUMS 核对。关闭 EffectCraft 并运行安装程序，即可为当前用户安装面板、四个 WASM 模块和原生辅助程序。Python、Rust 和 µGulp 均为可选项。
+
+启动 EffectCraft，依次选择 Effect → Scan for Effect Helpers 和 Window → ECS3D。若重启后找不到原生效果，请重新扫描。
+
+**ZIP、插件库与源代码**
+
+解压 `ECS3D-v*.zip`，选择 Effect → Install Effect Plug-in Bundle (Folder)，指定其中的 ECS3D 文件夹并重启。此方式安装面板和四个 WASM 模块。
+
+单独的 WASM 效果经审核后可在 Plug-in Library 中提供。要使用同步和自动关键帧面板，请选择 ZIP 或安装程序。
+
+**检查安装并启用 GPU**
+
+打开立体视频对，在 Analysis 中启用局部匹配和 ECS3D Local Match Native。分析一个新范围，检查全宽左右并排合成中的调整图层。已有范围保留原有效果。
+
+在效果控件中选择 Flow sampling → Every analysis pixel。Matching processor → Auto 使用 Direct3D 11 进行稠密匹配，必要时自动切换至 CPU。选择 CPU 可固定使用处理器。选择 GPU 时，若无法加速则会报错。
 
 在“视频”中依次打开左右视频。两者的尺寸、像素比例和固定帧率须一致。输入同一事件的帧号（从 0 开始），或比较播放头附近的运动（默认 ±24 帧）。确认偏移后创建同步副本，再进行几何校准。副本使用两段原始视频的重叠区间和新的控制参数。
 
@@ -803,7 +973,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 **开发中。** ECS3D 仍处于实验阶段，功能和兼容性可能发生变化。请使用项目副本测试。
 
-µGulp · **安装或更新 ECS3D** (`setup`) · **在 EffectCraft 中打开演示** (`openDemo`)
+**µGulp** · `installAll` (WASM + JSX + Native) · `installNative` (Native) · Advanced → `setup` (WASM + JSX)
 
 面板 4 可同时计算会聚、RGB 对比度和亮度。可设置深度范围、主体和浮动窗口。请逐个镜头分析。
 

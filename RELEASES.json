@@ -1,6 +1,22 @@
 [
     {
         "main": 0,
+        "minor": 4,
+        "revision": 0,
+        "date": "2026-12-06 12:04",
+        "beta": true,
+        "info": [
+            "One task commits changes, tests both packages, pushes main and creates or updates the GitHub draft.<context=\"release info\"/>",
+            "Updated installation guides in eight languages. The simplified µGulp dashboard shows project versions and rebuilds changed components automatically.<context=\"release info\"/>",
+            "The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback.<context=\"release info\"/>",
+            "Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"release info\"/>",
+            "Optional native Local Match for Windows x64 uses parallel CPU matching through an EffectCraft helper. Existing WASM projects remain compatible.<context=\"release info\"/>",
+            "View GitHub release downloads in Info and select native Local Match for new analysis ranges in the panel.<context=\"release info\"/>",
+            "Reduce local corrections at depth edges with the optional Protect depth edges slider.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
         "minor": 3,
         "revision": 0,
         "date": "2026-12-06 11:57",

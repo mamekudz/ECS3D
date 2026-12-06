@@ -36,5 +36,6 @@
 	"Stabilize both eyes with a shared translation, rotation and scale<context=\"website motionHighlight\"/>": "对双眼应用相同的平移、旋转和缩放以稳定画面",
 	"Fit both views to a common crop, fixed or animated<context=\"website cropHighlight\"/>": "计算双眼共用的固定或动态裁剪区域",
 	"Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error<context=\"website qualityHighlight\"/>": "通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差",
-	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告"
+	"Process multiple stereo pairs and export editable projects, MP4 videos and quality reports<context=\"website batchHighlight\"/>": "批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告",
+	"The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.<context=\"website nativeHighlight\"/>": "Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。"
 }

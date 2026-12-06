@@ -402,7 +402,7 @@ CLI-Test mit simuliertem Alt+Strg, numerischem Offset und Wiederherstellung übe
 
 ## Weiterentwicklung
 
-### Ziel 0.4.0-beta – native lokale Stereokorrektur (geplant, 06.12.2026)
+### Ziel 0.4.0-beta – native lokale Stereokorrektur (in Arbeit, 06.12.2026)
 
 Ausgangspunkt ist ECS3D Local Match in local.rs. Die [EffectCraft-Dokumentation](https://github.com/storytold/effectcraft/blob/main/docs/plugins.md) beschreibt die native Rust-API 2 mit render_v2, Ebenenzugriff und zeitlichen Abfragen. Die WASM-ABI hat eine eigene Versionszählung.
 
@@ -413,7 +413,7 @@ Ausgangspunkt ist ECS3D Local Match in local.rs. Die [EffectCraft-Dokumentation]
 5. Lokale Korrektur im Panel optional nach der globalen Justage anbieten. Restfehler neu messen, manuelle Keyframes schützen und bestehende WASM-Projekte weiterhin laden können.
 6. Abnahme mit CHD, SANY und ausschließlich lokalem GoPro-Material. Median und P95 des Höhenfehlers an unabhängigen Punkten, Flimmern, Tiefentreue, Laufzeit und Speicher gegen WASM vergleichen. Vorschau, Export und erneutes Öffnen testen.
 
-Bis zur Umsetzung bleibt 0.3.0-beta der Entwicklungsstand. Umgesetzte Teilfunktionen anschließend in RELEASES.json erfassen.
+Aktueller Stand siehe unten. Umgesetzte Teilfunktionen in RELEASES.json erfassen.
 
 Stand 06.12.2026, lokal in Entwicklung. Die veröffentlichte 0.2.0-beta bleibt der historische Ausgangspunkt. Vor der nächsten Veröffentlichung eigene Versionsnummer vergeben und Handbücher, Website, Release-Paket und Katalogdaten aktualisieren.
 
@@ -442,3 +442,47 @@ Highlights in README und Website werden aus website/en-US.src.json und i18x/webs
 ## 06.12.2026 - ECS3D 0.3.0-beta
 
 Die neuen Funktionen seit v0.2.0-beta stehen in RELEASES.json unter 0.3.0-beta. Paket und vier Effektmanifeste verwenden diese Entwicklungsversion. Website und README beziehen sie aus package.json. Bei der Freigabe ZIP, WASM, Pruefsummen und Katalog neu erzeugen, testen und erst nach dem Upload PUBLISHED_VERSION, README-Downloads, Highlights und Handbuecher aktualisieren.
+
+## 06.12.2026 – 0.4.0-beta, erster nativer Effekt
+
+0.3.0-beta ist ein lokaler Zwischenstand. Öffentlich bleibt der Download v0.2.0-beta. Der optionale Windows-x64-Effekt nutzt das [Helper-Protokoll 1](https://github.com/storytold/effectcraft/blob/main/docs/external-helpers.md). EffectCraft startet den C#-Prozess, der die Rust-DLL aufruft. Eigene ID de.dongleware.ecs3d.local.native für parallelen Betrieb mit WASM. Beide nutzen local.rs. Nativ wird das Suchgitter auf bis zu acht Threads verteilt. Ein Geschwindigkeitsgewinn einschließlich Bildtransfer ist noch zu messen.
+
+- Voraussetzungen sind Rust stable x64 MSVC mit Linker und .NET Framework 4.x. µGulp nativePlugin baut nach dist/native. installNative baut und kopiert EXE, DLL und local.json nach %APPDATA%/EffectCraft/helpers/ECS3D. Vor Updates EffectCraft schließen.
+- In EffectCraft „Effect > Scan for Effect Helpers“ aufrufen. „ECS3D Local Match Native“ auf die vollständige verschachtelte SBS-Ebene anwenden, links Referenz, rechts Ziel. Für geometrische Korrekturen den vertikalen Korrekturanteil erhöhen. Bei erneutem Start bei Bedarf erneut scannen. Der separate Helper wird außerhalb des WASM-Katalogpakets installiert.
+- Prüfung mit gulp plugin, gulp nativePlugin und node tools/check-native.mjs. Synthetisches versetztes Paar, WASM-Vergleich, Dateigrenzen und Fehlerbehandlung bestanden. Installation im isolierten Profil, Scan, Effektanwendung und 1920×1080-Demovorschau mit EffectCraft CLI 0.26.0 geprüft.
+- Als Nächstes echte Stereoaufnahmen vermessen, Laufzeiten vergleichen, Verdeckungsmasken und dichteren Fluss entwickeln. Zeitliche Filterung, Panel-Integration, GPU, erneutes Öffnen und separates natives Release-Paket bleiben offen.
+
+### 06.12.2026 – Panel, Tiefenkanten und Downloadstatistik
+
+- Info → GitHub-Release-Downloads (releaseDownloads) liest die öffentliche REST-API seitenweise. ZIP ist in der Summe aller hochgeladenen Dateien enthalten. Vorabversionen zählen mit. Automatische Quellarchive und eindeutige Nutzer sind darüber nicht erfasst. Test mit simulierten Seiten bestanden, Live-Zugriff hier durch EACCES blockiert.
+- Setup aktualisiert das Panel und WASM. installNative installiert zusätzlich den Helper. Im Analyse-Tab lokalen Abgleich aktivieren und optional Native wählen. Neue Bereiche verwenden die Auswahl. Vorhandene Ebenen beider Typen bleiben einschließlich Masken und Keyframes erhalten. Gemischte Bereiche im Modell getestet. Interaktiven Ablauf im Host noch prüfen.
+- Protect depth edges (%) reduziert bei widersprüchlichen horizontalen Disparitäten die lokale Korrektur. Standard 0 für bestehende Projekte. Verfügbar in WASM und DLL. Vollständige Verdeckungserkennung, dichter Fluss, zeitliche Filterung und GPU bleiben offen.
+- Vergleich mit node tools/benchmark-native.mjs links.mp4 rechts.mp4 [SekundeLinks SekundeRechts]. FFMPEG kann den Programmpfad setzen. ECS3D_EDGE_PROTECTION wählt 0 bis 100. Je ein Bild bei Sekunde 1 aus CHD und SANY, 640×360 pro Auge, Median aus fünf warmen Durchläufen inklusive Bildtransfer, ohne Dekodierung. Bei 0 Prozent nativ/WASM 27,04/39,96 ms und 28,98/56,49 ms. Bei 100 Prozent 27,57/41,61 und 28,78/60,97 ms. Alle Ausgaben je Einstellung pixelgleich zwischen den Implementierungen. Synchronität und visuelle Qualität separat beurteilen.
+
+### 06.12.2026 – dichter nativer Abgleich und zeitliche Stabilisierung
+
+Stand 0.4.0-beta. Die drei zusätzlichen Parameter entstehen beim Task nativePlugin im nativen Manifest. installNative erneut ausführen und Effect > Scan for Effect Helpers wählen. Im Analyse-Tab lokalen Abgleich und Native aktivieren. Bestehende WASM-Ebenen werden beibehalten. Neue Parameter stehen in den Effektsteuerungen der nativen Einstellungsebene. Standardwerte erhalten das bisherige Verhalten.
+
+- Flow sampling → Every analysis pixel misst für jedes Pixel des verkleinerten Analysebildes (maximal 400 Pixel Breite je Auge) bidirektionale Blockkorrespondenzen mit Lucas-Kanade-Verfeinerung. Fehlerhafte Punkte werden verworfen. Die Ausgabe interpoliert auf die Zielauflösung. Höherer CPU-Aufwand als bei grobem Raster.
+- Protect occlusions (%) prüft die subpixelgenaue Rückprojektion und lokale Farbabweichungen. Wahrscheinliche Verdeckungen erhalten geringere Gewichte. Das ist eine Schätzung und kann feine Strukturen oder Reflexionen mit erfassen.
+- Temporal smoothing (%) fordert per input_at ein Nachbarbild je Richtung an, sofern vorhanden. Getrennte Bewegungssuche in beiden Augen (±4 Analysepixel), Rückprüfung, Stereo- und Sprungprüfung. Bei weniger als 20 % verfolgbaren Korrespondenzen entfällt das betreffende Nachbarbild. Glättet Höhenversatz und lokale Farbparameter. Horizontale Disparität und linkes Auge bleiben erhalten. Für sichtbare Höhenkorrektur Local vertical alignment (%) über null einstellen. Keine Abhängigkeit von der Abspielreihenfolge.
+- Test mit rustc --test local.rs, tools/check-native.mjs und isoliertem EffectCraft 0.26.0. Host-Trace bei explizitem Scan bestätigt beide input_at-Aufrufe und Rückgabe. Bei separaten CLI-Prozessen die Helper-Erkennung jeweils prüfen. Drei Videobilder je CHD/SANY bei 640×360 pro Auge über das Protokoll getestet. Alle Werte endlich, Referenzauge identisch. Vergleich ist ein Funktionstest. Visuelle Langzeitprüfung, Export mit erneut geöffnetem Projekt, privates GoPro-Material, unabhängige Restfehlermessung, GPU und natives Release-Paket bleiben offen.
+
+### 06.12.2026 – Direct3D 11 und Windows-Installer für 0.4.0-beta
+
+- Native Einstellung Matching processor. Auto nutzt die GPU bei Every analysis pixel und fällt bei fehlgeschlagener Initialisierung oder Verarbeitung auf CPU zurück. CPU erzwingt den bisherigen Pfad. GPU verlangt Direct3D 11 und meldet Fehler. Der Shader übernimmt die bidirektionale Suche. Subpixelverfeinerung, Verdeckungsschutz und zeitliche Glättung laufen weiterhin auf der CPU.
+- Build benötigt zusätzlich Visual Studio C++ x64 Build Tools und Windows SDK mit fxc. Shader und statische Laufzeit sind in der Rust-DLL enthalten. Test mit node tools/check-native.mjs --gpu. Für tools/benchmark-native.mjs ECS3D_BENCH_GPU=1 setzen. RTX 4080 Laptop, 640×360 je Auge, dichter Abgleich mit Verdeckungsschutz, fünf warme Läufe inklusive Bildtransfer. CHD CPU 132,03 ms, GPU 50,96 ms. SANY CPU 190,90 ms, GPU 54,75 ms. Maximale absolute Kanalabweichung unter 0,001. Andere GPU-Treiber und längere Sequenzen noch prüfen.
+- µGulp nativeInstaller erzeugt unter dist/native ein unsigniertes Windows-x64-Setup und eine SHA-256-Datei. Effekt, Helper, Panel, Lizenz und vier WASM-Module werden pro Benutzer installiert. Voraussetzung Windows x64 mit .NET Framework 4.x und EffectCraft. Vor Update EffectCraft schließen, danach Effect > Scan for Effect Helpers und Window > ECS3D. --quiet für automatisierte Tests. Installation, Update, Rollback, Panel und Helper im isolierten Profil geprüft.
+- libraryPrepare übernimmt das Setup in die Release-Assets und SHA256SUMS. Für die spätere Prüfung den exakten Release-Build archivieren, da ein erneuter EXE-Build andere Bytes erzeugen kann. Vor Veröffentlichung Signierung prüfen. GPU und Installer sind lokal implementiert.
+
+### 06.12.2026 – Installation, Handbücher und µGulp
+
+- 14 Aufgaben in der Standardansicht. Advanced blendet einzelne Builds, Diagnosen, Katalog und Webmaster-Werkzeuge ein. CLI-Aufrufe bleiben verfügbar. Versionsbezogene Anzeigenamen verwenden <version/> aus den Projektmetadaten.
+- installNative prüft den nativen Build und installiert ausschließlich abweichende Helper-Dateien. installAll baut das Windows-Setup und öffnet es. setup bleibt für WASM und Panel verfügbar. dist/native/cache enthält lokale Prüfsummen für Eingaben, Build-Rezept und Ausgaben. Ein zweiter Lauf übersprang alle Compiler. Eine im Testprofil veränderte local.json wurde einzeln repariert.
+- libraryPrepare erzeugt und prüft beide Pakete. libraryDraft führt die Vorbereitung selbst aus und lädt EXE, ZIP, WASM und SHA256SUMS als Vorabentwurf hoch. Vorher main committen und pushen. Auf GitHub anschließend Publish release wählen. Die Katalogvalidierung und Einreichung laufen separat über Advanced. Nach Veröffentlichung öffentliche Downloadverweise umstellen.
+- Git enthält die Quellen. dist/native und dist/library sind ignoriert. Ein Push veröffentlicht keine Binärdateien. GitHub-API in dieser Umgebung gesperrt. 0.4.0 lokal vorbereitet.
+- Installationskapitel in die vorhandene deutsche Word-Quelle eingefügt. Alle bisherigen Absätze, Layoutteile und +++VERSION+++ erhalten. Bestehende Übersetzungen um das Kapitel ergänzt. Acht Word- und PDF-Ausgaben mit LibreOffice GulpHelper.API_UpdateAndPDFExport aktualisiert und auf Versionsangabe, Installationswege und GPU-Hinweise geprüft.
+
+Der Release-Entwurf prüft vor dem Build und vor dem Upload Branch, Arbeitsbaum, Remote-Commit, Tag und GitHub-Anmeldung. Bei offenen Änderungen zuerst gitCommit und gitPush ausführen.
+
+Aktueller Ablauf: libraryDraft prüft GitHub und main, übernimmt offene Änderungen wie gitCommit, baut und testet beide Pakete, pusht bei Bedarf und erstellt oder aktualisiert den unveröffentlichten Entwurf. Manuelle Release-Texte bleiben erhalten. Veröffentlichung über Publish release. Einzelne Git-Tasks unter Advanced.
