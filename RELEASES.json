@@ -1,6 +1,18 @@
 [
     {
         "main": 0,
+        "minor": 7,
+        "revision": 0,
+        "date": "2026-12-06 19:01",
+        "beta": true,
+        "info": [
+            "Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.<context=\"release info\"/>",
+            "Export the queue to µGulp for separate projects with optional shared stabilization.<context=\"release info\"/>",
+            "The convergence slider now shifts the selected range by default.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
         "minor": 6,
         "revision": 1,
         "date": "2026-12-06 16:33",

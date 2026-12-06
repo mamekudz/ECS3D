@@ -515,6 +515,10 @@ Korrektur: package.json ist die einzige Website-Version. website/release.json un
 libraryPublish erkennt vorhandene öffentliche Tags. Bei Website-, Dokumentations- und Verwaltungsänderungen prüft der Task die Website und pusht main. Ohne neuen Commit startet er Pages erneut. Änderungen an Plugin-Dateien gegenüber dem veröffentlichten Tag erfordern eine neue Version. Szenarien mit simuliertem GitHub und lokalem Git-Vergleich geprüft.
 Der frühere Pages-Bot hat bf66c04 mit bereits übernommenem README und veralteter website/release.json erzeugt. libraryPublish integriert diesen Sonderfall automatisch nach Inhaltsvergleich. Merge und Push mit den tatsächlichen Git-Ständen in isolierten lokalen Repositories erfolgreich getestet.
 
+## 0.7.0 Beta – Stapelverarbeitung
+
+Neue Pakete für den Stapeldialog und die gemeinsame Verarbeitung über µGulp. Das Gulpfile nutzt gulp-mu-gulp-api als Entwicklungsabhängigkeit. Für die Installation in EffectCraft genügt das ZIP oder das Windows-Setup. Im SANY-Beispiel die beiden Videopfade vor der Veröffentlichung relativ zur Projektdatei halten.
+
 ## 0.6.1 Beta – Bedienung und Fehlerkorrekturen
 
 Die Zeitfelder zeigen den ausgewählten Bereich in Sekunden mit exklusivem Ende. Für globale Konvergenz den Bereich „Gesamte Analyse“ wählen und „Konvergenzkurve im gewählten Bereich verschieben“ aktivieren. Bestehende Keys werden direkt geändert, konstante Werte bleiben statisch. Teilbereiche können zusätzliche Randpunkte benötigen. „Paar anzeigen“ öffnet die Punktregler beider Augen. Der Tracking-Zähler steht in einer eigenen Zeile. README-Highlights werden aus RELEASES.json und den Gulp-Übersetzungen erzeugt.

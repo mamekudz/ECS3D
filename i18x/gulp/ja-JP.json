@@ -1,4 +1,7 @@
 {
+	"Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.<context=\"release info\"/>": "パネルで複数のペアを一括処理します。出力先、ビットレート、並列またはアナグリフ MP4、プロジェクトのコピーを選択できます。",
+	"Export the queue to µGulp for separate projects with optional shared stabilization.<context=\"release info\"/>": "µGulp にキューを渡すと個別プロジェクトを作成でき、両眼共通の手ぶれ補正も選べます。",
+	"The convergence slider now shifts the selected range by default.<context=\"release info\"/>": "輻輳スライダーは標準で選択範囲の曲線を移動します。",
 	"Enable “Shift convergence curve in selected range” to adjust the whole curve. Select Entire analysis to preserve all key times and keep static values constant.<context=\"release info\"/>": "輻輳曲線の移動を有効にします。解析全体を選ぶとキーの時刻が保たれ、固定値にはキーが追加されません。",
 	"Time fields show the selected interval in seconds. Tracking displays the complete frame count on a separate line.<context=\"release info\"/>": "範囲は秒で表示され、追跡のフレーム数は独立した行に表示されます。",
 	"Show pair opens both point controls in the stereo composition and highlights the pair on the map.<context=\"release info\"/>": "ペア表示でステレオコンポジションの両方の点を開き、マップ上で強調します。",

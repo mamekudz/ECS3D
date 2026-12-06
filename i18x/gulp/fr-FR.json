@@ -1,4 +1,7 @@
 {
+	"Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.<context=\"release info\"/>": "Traitez plusieurs paires dans le panneau. Choisissez le dossier, le débit, les MP4 côte à côte ou anaglyphes et les copies du projet.",
+	"Export the queue to µGulp for separate projects with optional shared stabilization.<context=\"release info\"/>": "Exportez la file vers µGulp pour des projets séparés avec stabilisation commune facultative.",
+	"The convergence slider now shifts the selected range by default.<context=\"release info\"/>": "La convergence se décale par défaut sur la plage sélectionnée.",
 	"Enable “Shift convergence curve in selected range” to adjust the whole curve. Select Entire analysis to preserve all key times and keep static values constant.<context=\"release info\"/>": "Activez le décalage de la courbe de convergence. Sur toute l’analyse, les images clés gardent leur position et les valeurs constantes restent sans clé.",
 	"Time fields show the selected interval in seconds. Tracking displays the complete frame count on a separate line.<context=\"release info\"/>": "Les bornes sont affichées en secondes. Le compteur du suivi dispose de sa propre ligne.",
 	"Show pair opens both point controls in the stereo composition and highlights the pair on the map.<context=\"release info\"/>": "Afficher la paire ouvre les deux commandes dans la composition stéréo et met la paire en évidence sur la carte.",

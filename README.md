@@ -8,15 +8,15 @@
 
 <!-- current release -->
 
-## Release highlights · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+## Release highlights · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- Enable “Shift convergence curve in selected range” to adjust the whole curve. Select Entire analysis to preserve all key times and keep static values constant.
-- Time fields show the selected interval in seconds. Tracking displays the complete frame count on a separate line.
-- Show pair opens both point controls in the stereo composition and highlights the pair on the map.
+- Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.
+- Export the queue to µGulp for separate projects with optional shared stabilization.
+- The convergence slider now shifts the selected range by default.
 
 <!-- end current release -->
 
-<!-- download Download --> **[Download · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -140,11 +140,11 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 [Website](https://mamekudz.github.io/ECS3D/) · [Install](https://mamekudz.github.io/ECS3D/#install) · [Word](docs/manual/en-US.docx)
 
-<!-- download Download --> **[Download · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### Installation and updates
 
-Open [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) and expand Assets for the desired release, including prereleases. This manual covers the 0.6.1 Beta development build. Earlier releases have fewer features. The installer is a separate release asset starting with 0.4.0. A Git clone provides source code.
+Open [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) and expand Assets for the desired release, including prereleases. This manual covers the 0.7.0 Beta development build. Earlier releases have fewer features. The installer is a separate release asset starting with 0.4.0. A Git clone provides source code.
 
 **Windows setup with native processing**
 
@@ -231,11 +231,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights de-DE -->
 
-### Auf einen Blick · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+### Auf einen Blick · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- Aktiviere „Konvergenzkurve im gewählten Bereich verschieben“. Mit „Gesamte Analyse“ bleiben alle Keyframe-Zeiten erhalten und konstante Werte bleiben ohne Keyframes.
-- Die Zeitfelder zeigen den gewählten Bereich in Sekunden. Beim Tracking steht der vollständige Bildzähler in einer eigenen Zeile.
-- „Paar anzeigen“ öffnet beide Punktregler in der Stereokomposition und hebt das Paar in der Karte hervor.
+- Mehrere Stereopaare direkt im Panel verarbeiten. Zielordner, Bitrate, Side-by-Side oder Anaglyph als MP4 und Projektkopien auswählen.
+- Warteschlange für getrennte Projekte an µGulp übergeben. Die gemeinsame Stabilisierung ist optional.
+- Der Konvergenzregler verschiebt standardmäßig die Kurve im gewählten Bereich.
 
 ### Schnellstart
 
@@ -278,11 +278,11 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 [Website](https://mamekudz.github.io/ECS3D/de/) · [Installation](https://mamekudz.github.io/ECS3D/de/#install) · [Word](docs/manual/de-DE.docx)
 
-<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### Installation und Aktualisierung
 
-Öffne [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) und klappe beim gewünschten Release „Assets“ auf. Beachte auch Vorabversionen. Dieses Handbuch beschreibt den Entwicklungsstand 0.6.1 Beta. Ältere Releases bieten nur einen Teil der Funktionen. Das Setup wird ab 0.4.0 separat veröffentlicht. Ein Git-Klon enthält den Quellcode.
+Öffne [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) und klappe beim gewünschten Release „Assets“ auf. Beachte auch Vorabversionen. Dieses Handbuch beschreibt den Entwicklungsstand 0.7.0 Beta. Ältere Releases bieten nur einen Teil der Funktionen. Das Setup wird ab 0.4.0 separat veröffentlicht. Ein Git-Klon enthält den Quellcode.
 
 **Windows-Setup mit nativer Erweiterung**
 
@@ -374,11 +374,11 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 <!-- highlights es-ES -->
 
-### Funciones destacadas · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+### Funciones destacadas · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- Activa el desplazamiento de la curva de convergencia. Al seleccionar todo el análisis se conservan los tiempos de las claves y los valores constantes siguen sin claves.
-- El intervalo aparece en segundos. El seguimiento muestra el contador completo en otra línea.
-- Mostrar par abre ambos controles en la composición estéreo y resalta el par en el mapa.
+- Procesa varios pares en el panel. Elige carpeta, tasa de bits, MP4 en paralelo o anaglifo y copias del proyecto.
+- Exporta la cola a µGulp para proyectos separados con estabilización conjunta opcional.
+- La convergencia se desplaza por defecto en el intervalo seleccionado.
 
 ### Inicio rápido
 
@@ -421,11 +421,11 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 [Sitio web](https://mamekudz.github.io/ECS3D/es/) · [Instalación](https://mamekudz.github.io/ECS3D/es/#install) · [Word](docs/manual/es-ES.docx)
 
-<!-- download Descargar --> **[Descargar · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download Descargar --> **[Descargar · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### Instalación y actualización
 
-Abre [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) y despliega Assets de la versión deseada, incluidas las preliminares. Este manual describe 0.6.1 Beta en desarrollo. Las versiones anteriores tienen menos funciones. Desde 0.4.0 el instalador se distribuye por separado. Git proporciona el código fuente.
+Abre [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) y despliega Assets de la versión deseada, incluidas las preliminares. Este manual describe 0.7.0 Beta en desarrollo. Las versiones anteriores tienen menos funciones. Desde 0.4.0 el instalador se distribuye por separado. Git proporciona el código fuente.
 
 **Instalación en Windows con procesamiento nativo**
 
@@ -508,11 +508,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights fr-FR -->
 
-### Points forts · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+### Points forts · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- Activez le décalage de la courbe de convergence. Sur toute l’analyse, les images clés gardent leur position et les valeurs constantes restent sans clé.
-- Les bornes sont affichées en secondes. Le compteur du suivi dispose de sa propre ligne.
-- Afficher la paire ouvre les deux commandes dans la composition stéréo et met la paire en évidence sur la carte.
+- Traitez plusieurs paires dans le panneau. Choisissez le dossier, le débit, les MP4 côte à côte ou anaglyphes et les copies du projet.
+- Exportez la file vers µGulp pour des projets séparés avec stabilisation commune facultative.
+- La convergence se décale par défaut sur la plage sélectionnée.
 
 ### Démarrage rapide
 
@@ -555,11 +555,11 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 [Site web](https://mamekudz.github.io/ECS3D/fr/) · [Installation](https://mamekudz.github.io/ECS3D/fr/#install) · [Word](docs/manual/fr-FR.docx)
 
-<!-- download Télécharger --> **[Télécharger · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download Télécharger --> **[Télécharger · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### Installation et mise à jour
 
-Ouvrez [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) et dépliez Assets pour la version souhaitée, y compris les préversions. Ce manuel décrit la version de développement 0.6.1 Beta. Les versions antérieures ont moins de fonctions. À partir de 0.4.0, le programme d’installation est fourni séparément. Git donne accès au code source.
+Ouvrez [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) et dépliez Assets pour la version souhaitée, y compris les préversions. Ce manuel décrit la version de développement 0.7.0 Beta. Les versions antérieures ont moins de fonctions. À partir de 0.4.0, le programme d’installation est fourni séparément. Git donne accès au code source.
 
 **Installation Windows avec traitement natif**
 
@@ -642,11 +642,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ja-JP -->
 
-### 主な機能 · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+### 主な機能 · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- 輻輳曲線の移動を有効にします。解析全体を選ぶとキーの時刻が保たれ、固定値にはキーが追加されません。
-- 範囲は秒で表示され、追跡のフレーム数は独立した行に表示されます。
-- ペア表示でステレオコンポジションの両方の点を開き、マップ上で強調します。
+- パネルで複数のペアを一括処理します。出力先、ビットレート、並列またはアナグリフ MP4、プロジェクトのコピーを選択できます。
+- µGulp にキューを渡すと個別プロジェクトを作成でき、両眼共通の手ぶれ補正も選べます。
+- 輻輳スライダーは標準で選択範囲の曲線を移動します。
 
 ### クイックスタート
 
@@ -689,11 +689,11 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 [ウェブサイト](https://mamekudz.github.io/ECS3D/ja/) · [インストール](https://mamekudz.github.io/ECS3D/ja/#install) · [Word](docs/manual/ja-JP.docx)
 
-<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### インストールと更新
 
-[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) を開き、プレリリースも含めて目的の版の Assets を展開します。本書は開発版 0.6.1 Beta が対象です。旧版では使える機能が限られます。0.4.0 からインストーラーを別途配布します。Git からはソースを取得できます。
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) を開き、プレリリースも含めて目的の版の Assets を展開します。本書は開発版 0.7.0 Beta が対象です。旧版では使える機能が限られます。0.4.0 からインストーラーを別途配布します。Git からはソースを取得できます。
 
 **Windows でネイティブ版を導入する**
 
@@ -776,11 +776,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ko-KR -->
 
-### 주요 기능 · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+### 주요 기능 · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- 수렴 곡선 이동을 켜세요. 전체 분석을 선택하면 키 시간이 유지되고 고정값에는 키가 추가되지 않습니다.
-- 시간 범위는 초 단위로 표시되며 추적 프레임 수는 별도 줄에 표시됩니다.
-- 쌍 표시로 스테레오 컴포지션의 두 점을 열고 지도에서 강조합니다.
+- 패널에서 여러 쌍을 처리합니다. 출력 폴더, 비트 전송률, 좌우 병렬 또는 애너글리프 MP4와 프로젝트 복사본을 선택하세요.
+- µGulp로 대기열을 보내 개별 프로젝트를 만들고 양안 안정화를 선택할 수 있습니다.
+- 수렴 슬라이더는 기본적으로 선택 구간의 곡선을 이동합니다.
 
 ### 빠른 시작
 
@@ -823,11 +823,11 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 [웹사이트](https://mamekudz.github.io/ECS3D/ko/) · [설치](https://mamekudz.github.io/ECS3D/ko/#install) · [Word](docs/manual/ko-KR.docx)
 
-<!-- download 다운로드 --> **[다운로드 · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download 다운로드 --> **[다운로드 · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### 설치 및 업데이트
 
-[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) 에서 사전 릴리스를 포함해 원하는 버전의 Assets를 펼칩니다. 이 설명서는 개발 버전 0.6.1 Beta를 기준으로 합니다. 이전 버전은 일부 기능만 지원합니다. 0.4.0부터 설치 파일을 별도로 배포합니다. Git에서 소스 코드를 받을 수 있습니다.
+[GitHub Releases](https://github.com/mamekudz/ECS3D/releases) 에서 사전 릴리스를 포함해 원하는 버전의 Assets를 펼칩니다. 이 설명서는 개발 버전 0.7.0 Beta를 기준으로 합니다. 이전 버전은 일부 기능만 지원합니다. 0.4.0부터 설치 파일을 별도로 배포합니다. Git에서 소스 코드를 받을 수 있습니다.
 
 **Windows 네이티브 설치**
 
@@ -910,11 +910,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ru-RU -->
 
-### Основные возможности · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+### Основные возможности · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- Включите сдвиг кривой конвергенции. Для всего анализа сохраняется время ключей, а постоянные значения остаются без ключей.
-- Границы показаны в секундах. Счётчик кадров отслеживания вынесен в отдельную строку.
-- Показ пары открывает обе точки в стереокомпозиции и выделяет их на карте.
+- Обрабатывайте несколько пар в панели. Выберите папку, битрейт, горизонтальную стереопару или анаглиф MP4 и копии проекта.
+- Передайте очередь в µGulp для отдельных проектов с необязательной общей стабилизацией.
+- По умолчанию регулятор сдвигает кривую конвергенции в выбранном диапазоне.
 
 ### Быстрый старт
 
@@ -957,11 +957,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [Сайт](https://mamekudz.github.io/ECS3D/ru/) · [Установка](https://mamekudz.github.io/ECS3D/ru/#install) · [Word](docs/manual/ru-RU.docx)
 
-<!-- download Скачать --> **[Скачать · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download Скачать --> **[Скачать · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### Установка и обновление
 
-Откройте [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) и разверните Assets нужного выпуска, включая предварительные версии. Руководство описывает разрабатываемую версию 0.6.1 Beta. В ранних версиях доступно меньше функций. Начиная с 0.4.0 установщик поставляется отдельно. Git содержит исходный код.
+Откройте [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) и разверните Assets нужного выпуска, включая предварительные версии. Руководство описывает разрабатываемую версию 0.7.0 Beta. В ранних версиях доступно меньше функций. Начиная с 0.4.0 установщик поставляется отдельно. Git содержит исходный код.
 
 **Установка в Windows с нативной обработкой**
 
@@ -1044,11 +1044,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights zh-CN -->
 
-### 主要功能 · [ECS3D v0.6.1-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.6.1-beta)
+### 主要功能 · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
 
-- 启用会聚曲线平移。选择整个分析范围可保留关键帧时间，固定值不会新增关键帧。
-- 时间范围以秒显示，跟踪帧数单独占一行。
-- 显示配对会在立体合成中打开两个点控件，并在图中突出显示该点对。
+- 在面板中批量处理多对视频。可选择输出目录、码率、左右并排或红青 MP4 及项目副本。
+- 将队列导出到 µGulp 以生成独立项目，并可启用双眼同步防抖。
+- 会聚滑块默认平移所选范围内的曲线。
 
 ### 快速入门
 
@@ -1091,11 +1091,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [网站](https://mamekudz.github.io/ECS3D/zh/) · [安装](https://mamekudz.github.io/ECS3D/zh/#install) · [Word](docs/manual/zh-CN.docx)
 
-<!-- download 下载 --> **[下载 · ECS3D 0.6.1-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.6.1-beta/ECS3D-v0.6.1-beta-Windows-x64-Setup.exe)
+<!-- download 下载 --> **[下载 · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
 
 ### 安装与更新
 
-打开 [GitHub Releases](https://github.com/mamekudz/ECS3D/releases)，展开所需版本的 Assets，也可查看预发布版本。本手册介绍开发版 0.6.1 Beta。早期版本仅提供部分功能。从 0.4.0 起单独发布安装程序。克隆 Git 仓库可获取源代码。
+打开 [GitHub Releases](https://github.com/mamekudz/ECS3D/releases)，展开所需版本的 Assets，也可查看预发布版本。本手册介绍开发版 0.7.0 Beta。早期版本仅提供部分功能。从 0.4.0 起单独发布安装程序。克隆 Git 仓库可获取源代码。
 
 **安装 Windows 原生扩展**
 

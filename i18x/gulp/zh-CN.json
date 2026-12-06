@@ -1,4 +1,7 @@
 {
+	"Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.<context=\"release info\"/>": "在面板中批量处理多对视频。可选择输出目录、码率、左右并排或红青 MP4 及项目副本。",
+	"Export the queue to µGulp for separate projects with optional shared stabilization.<context=\"release info\"/>": "将队列导出到 µGulp 以生成独立项目，并可启用双眼同步防抖。",
+	"The convergence slider now shifts the selected range by default.<context=\"release info\"/>": "会聚滑块默认平移所选范围内的曲线。",
 	"Enable “Shift convergence curve in selected range” to adjust the whole curve. Select Entire analysis to preserve all key times and keep static values constant.<context=\"release info\"/>": "启用会聚曲线平移。选择整个分析范围可保留关键帧时间，固定值不会新增关键帧。",
 	"Time fields show the selected interval in seconds. Tracking displays the complete frame count on a separate line.<context=\"release info\"/>": "时间范围以秒显示，跟踪帧数单独占一行。",
 	"Show pair opens both point controls in the stereo composition and highlights the pair on the map.<context=\"release info\"/>": "显示配对会在立体合成中打开两个点控件，并在图中突出显示该点对。",

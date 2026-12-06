@@ -767,21 +767,21 @@ export async function libraryOpen() {
     _OpenWebsite(pathToFileURL(Library.OUTPUT).href);
 }
 
-function _LibraryTask(task, icon, label) {
+function _LibraryTask(task, kind, label) {
     task.µGroup = "EffectCraft Plugin Library";
     task.µDisplayName = task.µTooltip = task.µDescription = label;
-    task.µIcon = icon;
+    task.µTaskKind = kind;
     task.µAutoClose = false;
 }
 
-_LibraryTask(libraryPrepare, "📦", 'Build and test release <version/><context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(libraryTest, "🔬", 'Install from isolated test catalog<context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(libraryValidate, "✓", 'Run official local validation<context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(librarySubmission, "⑂", 'Prepare catalog submission<context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(libraryPublish, "🚀", 'Commit, build, push and publish on GitHub · <version/><context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(libraryPublished, "🌐", 'Verify published release downloads<context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(libraryOpen, "📂", 'Open release folder<context="µDisplayName"/>'.i18xRegister());
-_LibraryTask(libraryFork, "⑂", 'Create official catalog fork on GitHub<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryPrepare, "package", 'Build and test release <version/><context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryTest, "test", 'Install from isolated test catalog<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryValidate, "validate", 'Run official local validation<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(librarySubmission, "generate", 'Prepare catalog submission<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryPublish, "deploy", 'Commit, build, push and publish on GitHub · <version/><context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryPublished, "validate", 'Verify published release downloads<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryOpen, "archive", 'Open release folder<context="µDisplayName"/>'.i18xRegister());
+_LibraryTask(libraryFork, "copy", 'Create official catalog fork on GitHub<context="µDisplayName"/>'.i18xRegister());
 
 export async function websitePreview() {
     Build({preview:true});

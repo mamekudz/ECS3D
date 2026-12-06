@@ -47,7 +47,7 @@
       "parent": null,
       "kind": {
         "type": "Footage",
-        "path": "C:\\Projects\\ECS3D\\examples\\SANY\\SANY0012.mp4",
+        "path": "SANY0012.mp4",
         "kind": "Video",
         "width": 960,
         "height": 540,
@@ -80,7 +80,7 @@
       "parent": null,
       "kind": {
         "type": "Footage",
-        "path": "C:\\Projects\\ECS3D\\examples\\SANY\\SANY0013.mp4",
+        "path": "SANY0013.mp4",
         "kind": "Video",
         "width": 960,
         "height": 540,

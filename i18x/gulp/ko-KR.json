@@ -1,4 +1,7 @@
 {
+	"Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.<context=\"release info\"/>": "패널에서 여러 쌍을 처리합니다. 출력 폴더, 비트 전송률, 좌우 병렬 또는 애너글리프 MP4와 프로젝트 복사본을 선택하세요.",
+	"Export the queue to µGulp for separate projects with optional shared stabilization.<context=\"release info\"/>": "µGulp로 대기열을 보내 개별 프로젝트를 만들고 양안 안정화를 선택할 수 있습니다.",
+	"The convergence slider now shifts the selected range by default.<context=\"release info\"/>": "수렴 슬라이더는 기본적으로 선택 구간의 곡선을 이동합니다.",
 	"Enable “Shift convergence curve in selected range” to adjust the whole curve. Select Entire analysis to preserve all key times and keep static values constant.<context=\"release info\"/>": "수렴 곡선 이동을 켜세요. 전체 분석을 선택하면 키 시간이 유지되고 고정값에는 키가 추가되지 않습니다.",
 	"Time fields show the selected interval in seconds. Tracking displays the complete frame count on a separate line.<context=\"release info\"/>": "시간 범위는 초 단위로 표시되며 추적 프레임 수는 별도 줄에 표시됩니다.",
 	"Show pair opens both point controls in the stereo composition and highlights the pair on the map.<context=\"release info\"/>": "쌍 표시로 스테레오 컴포지션의 두 점을 열고 지도에서 강조합니다.",
