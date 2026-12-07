@@ -16,7 +16,9 @@
 
 <!-- end current release -->
 
-<!-- download Download --> **[Download · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download Download -->
+
+**[Download · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -142,7 +144,9 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 [Website](https://mamekudz.github.io/ECS3D/) · [Install](https://mamekudz.github.io/ECS3D/#install) · [Word](docs/manual/en-US.docx)
 
-<!-- download Download --> **[Download · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download Download -->
+
+**[Download · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Installation and updates
 
@@ -282,7 +286,9 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 [Website](https://mamekudz.github.io/ECS3D/de/) · [Installation](https://mamekudz.github.io/ECS3D/de/#install) · [Word](docs/manual/de-DE.docx)
 
-<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download Herunterladen -->
+
+**[Herunterladen · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Installation und Aktualisierung
 
@@ -427,7 +433,9 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 [Sitio web](https://mamekudz.github.io/ECS3D/es/) · [Instalación](https://mamekudz.github.io/ECS3D/es/#install) · [Word](docs/manual/es-ES.docx)
 
-<!-- download Descargar --> **[Descargar · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download Descargar -->
+
+**[Descargar · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Instalación y actualización
 
@@ -563,7 +571,9 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 [Site web](https://mamekudz.github.io/ECS3D/fr/) · [Installation](https://mamekudz.github.io/ECS3D/fr/#install) · [Word](docs/manual/fr-FR.docx)
 
-<!-- download Télécharger --> **[Télécharger · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download Télécharger -->
+
+**[Télécharger · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Installation et mise à jour
 
@@ -699,7 +709,9 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 [ウェブサイト](https://mamekudz.github.io/ECS3D/ja/) · [インストール](https://mamekudz.github.io/ECS3D/ja/#install) · [Word](docs/manual/ja-JP.docx)
 
-<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download ダウンロード -->
+
+**[ダウンロード · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### インストールと更新
 
@@ -835,7 +847,9 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 [웹사이트](https://mamekudz.github.io/ECS3D/ko/) · [설치](https://mamekudz.github.io/ECS3D/ko/#install) · [Word](docs/manual/ko-KR.docx)
 
-<!-- download 다운로드 --> **[다운로드 · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download 다운로드 -->
+
+**[다운로드 · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### 설치 및 업데이트
 
@@ -971,7 +985,9 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [Сайт](https://mamekudz.github.io/ECS3D/ru/) · [Установка](https://mamekudz.github.io/ECS3D/ru/#install) · [Word](docs/manual/ru-RU.docx)
 
-<!-- download Скачать --> **[Скачать · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download Скачать -->
+
+**[Скачать · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Установка и обновление
 
@@ -1107,7 +1123,9 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [网站](https://mamekudz.github.io/ECS3D/zh/) · [安装](https://mamekudz.github.io/ECS3D/zh/#install) · [Word](docs/manual/zh-CN.docx)
 
-<!-- download 下载 --> **[下载 · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
+<!-- download 下载 -->
+
+**[下载 · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### 安装与更新
 

@@ -92,8 +92,10 @@ export function UpdateTranslations() {
         assert(start>=0 && end>start,"Missing README highlights markers for "+locale);
         markdown = markdown.slice(0,start)+readmeHighlights(locale,t).replaceAll("\n",newline)+markdown.slice(end+endMarker.length);
     }
-    markdown=markdown.replace(/<!-- download ([^>]+) -->[^\r\n]*/g,(_,label)=>{
-        const prefix="<!-- download "+label+" --> ";
+    // GitHub treats text on the HTML comment line as raw HTML.
+    // Accept both the old inline layout and the separate Markdown paragraph.
+    markdown=markdown.replace(/<!-- download ([^>\r\n]+) -->[ \t]*(?:\r?\n\r?\n)?\*\*\[[^\r\n]*/g,(_,label)=>{
+        const prefix="<!-- download "+label+" -->"+newline+newline;
         return prefix+"**["+label+" · ECS3D "+VERSION+" (ZIP)]("+DOWNLOAD+")**"+
             (SETUP ? " · [Windows x64 Setup (EXE)]("+SETUP+")" : "");
     });
