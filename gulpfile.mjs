@@ -87,7 +87,26 @@ export async function gitStatus() {
     console.log(_Git("status", "--short", "--branch", "--untracked-files=all"));
 }
 
+// EffectCraft expands relative footage paths when saving the example.
+async function portableSanyoPaths() {
+    const folder = path.join(root, "examples", "SANY");
+    const project = path.join(folder, "SANY.ecproj");
+    const original = await readFile(project, "utf8");
+    const portable = original.replace(/("path"\s*:\s*)("(?:\\.|[^"\\])*")/g,
+        (entry, prefix, encoded) => {
+            const file = JSON.parse(encoded);
+            if (!path.win32.isAbsolute(file)) return entry;
+            const name = path.win32.basename(file);
+            if (!/^SANY001[23]\.mp4$/i.test(name)) return entry;
+            const local = path.win32.normalize(path.join(folder, name));
+            if (path.win32.normalize(file).toLowerCase() !== local.toLowerCase()) return entry;
+            return prefix + JSON.stringify(name.slice(0,8).toUpperCase() + ".mp4");
+        });
+    if (portable !== original) await writeFile(project, portable);
+}
+
 export async function gitCommit() {
+    await portableSanyoPaths();
     const message = process.env.ECS3D_COMMIT?.trim() || "Update ECS3D " + _Version((await _ReadJson("RELEASES.json"))[0]);
     _Git("add", "--all", "--", ".");
     if (_Git("diff", "--cached", "--name-only")) {
@@ -734,7 +753,7 @@ export async function libraryPublish() {
     if (publishedTag) {
         _Git("fetch","--no-tags","origin","refs/tags/"+publishedTag);
         const changed = _Git("diff","--name-only","FETCH_HEAD",commit,"--",".",
-            ":(exclude)website/**",":(exclude).github/workflows/website.yml",
+            ":(exclude)website/**",":(exclude).github/workflows/website.yml",":(exclude)examples/**",
             ":(exclude)docs/**",":(exclude)README.md",":(exclude)CLAUDE.md",":(exclude)RELEASES.json",
             ":(exclude)gulpfile.mjs",":(exclude)tools/library.mjs",":(exclude)tools/manuals.py",
             ":(exclude)i18x/website/**",":(exclude)i18x/gulp/**");
