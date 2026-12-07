@@ -33,7 +33,11 @@ figcaption { margin:.5rem 0 }
 figure:first-child strong { color:#ff9390 }
 figure:nth-child(2) strong { color:var(--ice) }
 .books { grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:1rem }
-.books div { padding:.8rem 1rem; background:#1b2228; border-radius:.45rem }
+.books div,.downloads a { padding:.8rem 1rem; background:#1b2228; border-radius:.45rem }
+.downloads a { text-decoration:none }
+.downloads b { color:#fff }
+.downloads span { text-decoration:underline; text-underline-offset:.18em }
+.downloads a:hover,.downloads a:focus-visible { outline:2px solid var(--ice) }
 .books b { display:block }
 pre { background:#060a0d; color:var(--ice); padding:1rem; overflow:auto }
 p,pre { max-width:75ch }

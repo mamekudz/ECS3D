@@ -122,8 +122,6 @@ export async function gitPush() {
 }
 
 gitStatus.µGroup = gitCommit.µGroup = gitPush.µGroup = "Git";
-gitStatus.µAutoClose = false;
-gitCommit.µAutoClose = gitPush.µAutoClose = true;
 gitCommit.µDescription = 'Commit all project changes locally.<context="Git task"/>'.i18xRegister();
 gitPush.µDescription = 'Merge remote main and push to GitHub.<context="Git task"/>'.i18xRegister();
 const PYTHON = process.env.ECS3D_PYTHON || "python";
@@ -237,8 +235,6 @@ async function Preview() {
 }
 batchStereo.µDisplayName = 'Process stereo queue · <version/><context="µDisplayName"/>'.i18xRegister();
 batchStereo.µGroup = 'Development<context="µGroup"/>'.i18xRegister();
-batchStereo.µAutoClose = false;
-Preview.µAutoClose = false;
 
 const wasmTarget = "wasm32-unknown-unknown";
 function _RustTool(name) {
@@ -593,7 +589,6 @@ export async function nativeInstaller() {
     return installer;
 }
 nativeInstaller.µGroup = Plugin.µGroup;
-nativeInstaller.µAutoClose = false;
 nativeInstaller.µDisplayName = 'Build Windows x64 installer · <version/><context="µDisplayName"/>'.i18xRegister();
 installNative.µDisplayName = 'Install native add-on · <version/><context="µDisplayName"/>'.i18xRegister();
 nativePlugin.µDisplayName = 'Build native Local Match (Windows x64) · <version/><context="µDisplayName"/>'.i18xRegister();
@@ -764,7 +759,7 @@ function _LibraryTask(task, kind, label) {
     task.µGroup = "EffectCraft Plugin Library";
     task.µDisplayName = task.µTooltip = task.µDescription = label;
     task.µTaskKind = kind;
-    task.µAutoClose = false;
+    task.µAutoClose = true;
 }
 
 _LibraryTask(libraryPrepare, "package", 'Build and test release <version/><context="µDisplayName"/>'.i18xRegister());
@@ -827,7 +822,7 @@ function _WebsiteTask(task, icon, label, tooltip) {
     task.µIcon = icon;
     task.µTooltip = tooltip;
     task.µDescription = tooltip;
-    task.µAutoClose = false;
+    task.µAutoClose = true;
 }
 
 _WebsiteTask(websiteBuild, "🔨",
@@ -879,4 +874,11 @@ for (const task of [
     websiteBuild,websiteTranslations,websiteSeo,websiteSitemap,websiteLive,websiteGoogle,websiteBing
 ]) {
     task.µVisible = ({controls}) => Boolean(controls?.advanced);
+}
+for (const task of [
+    Check, Manual, Plugin, Preview, gitStatus, gitCommit, gitPush, BackupToNas, batchStereo,
+    setup, setupRust, installPanel, openDemo, nativePlugin, installNative, nativeInstaller,
+    panelLanguages, installAll
+]) {
+    task.µAutoClose = true;
 }

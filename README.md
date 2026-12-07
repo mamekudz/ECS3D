@@ -46,11 +46,14 @@ Tracking runs in the background. Its counter starts at zero for this stage. Canc
 
 Turn off Compact view to show the tabs. ECS3D remembers this choice. Open Videos, then Analysis. Use the work area for selective changes. Missing linked preview controls are restored when read. Save to retain the repair. For Local Match, inspect moving edges and reflections in each eye and reduce detail transfer if outlines double.
 
+**Batch processing**
+
 Batch processing lets you review L/R pairs, choose an output folder and export side-by-side or red/cyan MP4 files. Panel exports require script write access and an empty render queue. Each optional project copy includes the whole open project. For separate projects, copy the µGulp JSON into batch.local.json and run Process stereo queue. Set steady to true for shared stabilization.
 
 ### Highlights
 
 - Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.
+- Process multiple stereo pairs and export editable projects, MP4 videos and quality reports
 - Correct horizontal and vertical perspective differences between the two cameras.
 - Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.
 - Synchronize two recordings by motion or frame number
@@ -63,7 +66,6 @@ Batch processing lets you review L/R pairs, choose an output folder and export s
 - Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error
 - Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.
 - Create side-by-side, top/bottom, row or column interleaved and anaglyph views
-- Process multiple stereo pairs and export editable projects, MP4 videos and quality reports
 - Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU. The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
 - Use the panel and manuals in eight languages. The code is MIT licensed.
 
@@ -194,7 +196,7 @@ Open CHD Anaglyph → ECS3D Controls → Effects to edit the 72 keyframes. Use t
 
 [User manual (PDF)](docs/manual/en-US.pdf) · [Release history](RELEASES.json)
 
-ECS3D brings **AES3D** to EffectCraft. The original Adobe After Effects scripts were used for stereoscopic post-production on *Bunker of the Dead*. The included CHD stereo pair comes from a scene in the film.
+ECS3D brings **[AE S3D](https://github.com/mamekudz/AES3D)** to EffectCraft. The original Adobe After Effects scripts were used for stereoscopic post-production on *Bunker of the Dead*. The included CHD stereo pair comes from a scene in the film.
 
 In the analysis tab, set the interval (default 5 seconds) and run work area analysis to write keyframes. Save the project to retain the latest measurements and native keys. Python is optional.
 
@@ -257,11 +259,14 @@ Das Tracking läuft im Hintergrund. Der Bildzähler beginnt für diesen Schritt 
 
 Schalte die Kompaktansicht aus, um die Reiter einzublenden. ECS3D merkt sich die Auswahl. Öffne zuerst Videos, dann Analyse. Begrenze Änderungen über den Arbeitsbereich. Fehlende verknüpfte Vorschauregler werden beim Einlesen wiederhergestellt. Speichere die Reparatur im Projekt. Prüfe bei Local Match bewegte Kanten und Reflexionen für jedes Auge einzeln. Reduziere bei Doppelkonturen den Detailtransfer.
 
+**Stapelverarbeitung**
+
 Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und exportierst Side-by-Side oder Rot/Cyan als MP4. Der Panel-Export braucht Schreibzugriff für Skripte und eine leere Renderliste. Jede optionale Projektkopie enthält das gesamte geöffnete Projekt. Für getrennte Projekte kopiere das µGulp-JSON in batch.local.json und starte „Stereo-Warteschlange verarbeiten“. Mit steady auf true stabilisierst du beide Augen gemeinsam.
 
 ### Auf einen Blick
 
 - Evolutionäre Stereojustage optimiert Rotation, Höhenversatz, Skalierung und Perspektive und berücksichtigt die horizontale Tiefeninformation.
+- Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen
 - Horizontale und vertikale Perspektivunterschiede zwischen den Kameras korrigieren.
 - Konvergenz vor der Einzel- oder Stapelverarbeitung wählen. Vordergrund oder Motiv auf die Bildebene legen und die Szene nach vorne oder hinten verschieben.
 - Zwei Aufnahmen anhand von Bewegung oder Bildnummer synchronisieren
@@ -274,7 +279,6 @@ Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und ex
 - Justage mit Subpixelmessungen verfeinern, Messpunktpaare bearbeiten und verbleibende Höhenfehler messen
 - Höhenfehler vor und nach der Korrektur im gewählten Bereich messen und zum geprüften Bild mit dem höchsten 95. Perzentil springen.
 - Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
-- Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen
 - Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU. Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
 - Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
 
@@ -336,7 +340,7 @@ Für die CHD-Demo in µGulp **ECS3D-Panel installieren oder aktualisieren** ausf
 
 [CHD.ecproj](examples/CHD/CHD.ecproj) · Öffne das Beispielprojekt. Bearbeite in CHD Stereo die Ebene Right und prüfe die Justage in CHD Overlay 50% / CHD Anaglyph. Beide MP4-Dateien gehören neben die Projektdatei. Der Fortschrittsbalken und die geschätzte Restzeit zeigen den Stand. Abbrechen verwirft die laufende Messung. Die Analyse sucht Punktpaare, entfernt Ausreißer und optimiert die Geometrie evolutionär, bevor sie native Keyframes setzt.
 
-ECS3D ist die Neuauflage von **AES3D** für EffectCraft. Die ursprünglichen Skripte für Adobe After Effects kamen bei der stereoskopischen Postproduktion von *Bunker of the Dead* zum Einsatz. Das mitgelieferte CHD-Stereopaar zeigt eine Szene aus diesem Film.
+ECS3D ist die Neuauflage von **[AE S3D](https://github.com/mamekudz/AES3D)** für EffectCraft. Die ursprünglichen Skripte für Adobe After Effects kamen bei der stereoskopischen Postproduktion von *Bunker of the Dead* zum Einsatz. Das mitgelieferte CHD-Stereopaar zeigt eine Szene aus diesem Film.
 
 [Benutzerhandbuch (PDF)](docs/manual/de-DE.pdf) · [Versionshistorie](RELEASES.json)
 
@@ -404,11 +408,14 @@ El seguimiento en segundo plano tiene su propio contador desde cero. Puedes canc
 
 Desactiva la vista compacta para ver las pestañas. ECS3D recuerda la elección. Abre Vídeos y luego Análisis. Limita los cambios al área de trabajo. Al leer se recuperan los controles vinculados que faltan. Guarda el proyecto. En Local Match comprueba bordes y reflejos en cada ojo y reduce la transferencia de detalle si aparecen contornos dobles.
 
+**Procesamiento por lotes**
+
 En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo o rojo/cian. El panel necesita permiso de escritura y una cola vacía. Cada copia incluye el proyecto completo. Para proyectos separados copia el JSON de µGulp a batch.local.json. Usa steady para estabilizar.
 
 ### Funciones destacadas
 
 - La alineación estereoscópica evolutiva ajusta rotación, altura, escala y perspectiva conservando las diferencias horizontales de profundidad.
+- Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes
 - Corrige las diferencias de perspectiva horizontal y vertical entre las cámaras.
 - Elige la convergencia antes de procesar un par o un lote. Sitúa el primer plano o el sujeto en la pantalla y desplaza la escena.
 - Sincronización por movimiento o número de fotograma
@@ -421,7 +428,6 @@ En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo
 - Afinar la alineación con precisión subpíxel, editar correspondencias y medir el error vertical residual
 - Mide el error vertical antes y después de la corrección y salta al fotograma analizado con el mayor percentil 95.
 - Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
-- Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes
 - La GPU opcional usa Direct3D 11 en Windows, Metal en macOS y Vulkan en Linux. Auto recurre a la CPU si es necesario. El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
 - Panel y manuales en ocho idiomas. Código con licencia MIT.
 
@@ -479,7 +485,7 @@ Edita los 72 fotogramas clave en CHD Anaglyph → ECS3D Controls → Effects. Us
 
 [Manual de usuario (PDF)](docs/manual/es-ES.pdf) · [Historial de versiones](RELEASES.json)
 
-ECS3D es la nueva versión de **AES3D** para EffectCraft. Los scripts originales de Adobe After Effects se utilizaron en la posproducción estereoscópica de *Bunker of the Dead*. El par estéreo CHD incluido corresponde a una escena de la película.
+ECS3D es la nueva versión de **[AE S3D](https://github.com/mamekudz/AES3D)** para EffectCraft. Los scripts originales de Adobe After Effects se utilizaron en la posproducción estereoscópica de *Bunker of the Dead*. El par estéreo CHD incluido corresponde a una escena de la película.
 
 En **Analyse**, elige el intervalo (5 segundos por defecto) y pulsa **Arbeitsbereich analysieren und Keyframes setzen**. Guarda el proyecto para conservar la última medición y las claves. Python es opcional.
 
@@ -542,11 +548,14 @@ Le suivi en arrière-plan possède son propre compteur à partir de zéro. Vous 
 
 Désactivez la vue compacte pour afficher les onglets. ECS3D mémorise ce choix. Ouvrez Vidéos puis Analyse. Limitez les corrections à la zone de travail. La lecture restaure les commandes liées manquantes. Enregistrez le projet. Dans Local Match, vérifiez les reflets et contours mobiles de chaque œil. Réduisez le transfert de détails en cas de contours doubles.
 
+**Traitement par lot**
+
 Le traitement par lots permet de vérifier les paires et de choisir le dossier et les MP4 côte à côte ou rouge/cyan. Autorisez l’écriture et videz la file de rendu. Chaque copie contient tout le projet. Pour des projets séparés, copiez le JSON µGulp dans batch.local.json. Activez steady pour stabiliser.
 
 ### Points forts
 
 - L’alignement stéréoscopique évolutif ajuste rotation, décalage vertical, échelle et perspective en tenant compte de la disparité horizontale.
+- Traiter plusieurs paires par lots et produire des projets modifiables, des vidéos MP4 et des rapports
 - Corrigez les écarts de perspective horizontale et verticale entre les caméras.
 - Choisissez la convergence avant le traitement individuel ou par lot. Placez le premier plan ou le sujet sur l’écran et décalez la scène.
 - Synchronisation par mouvement ou numéro d’image
@@ -559,7 +568,6 @@ Le traitement par lots permet de vérifier les paires et de choisir le dossier e
 - Affiner l’alignement au sous-pixel, modifier les correspondances et mesurer l’écart vertical résiduel
 - Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé.
 - Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
-- Traiter plusieurs paires par lots et produire des projets modifiables, des vidéos MP4 et des rapports
 - Le calcul GPU facultatif utilise Direct3D 11 sous Windows, Metal sous macOS et Vulkan sous Linux. Auto utilise le processeur si nécessaire. Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
 - Panneau et manuels en huit langues. Code sous licence MIT.
 
@@ -617,7 +625,7 @@ Modifiez les 72 images clés dans CHD Anaglyph → ECS3D Controls → Effects. L
 
 [Manuel utilisateur (PDF)](docs/manual/fr-FR.pdf) · [Historique des versions](RELEASES.json)
 
-ECS3D est la nouvelle version d’**AES3D** pour EffectCraft. Les scripts originaux pour Adobe After Effects ont servi à la postproduction stéréoscopique de *Bunker of the Dead*. Le couple stéréo CHD fourni est extrait d’une scène du film.
+ECS3D est la nouvelle version d’**[AE S3D](https://github.com/mamekudz/AES3D)** pour EffectCraft. Les scripts originaux pour Adobe After Effects ont servi à la postproduction stéréoscopique de *Bunker of the Dead*. Le couple stéréo CHD fourni est extrait d’une scène du film.
 
 Dans **Analyse**, réglez l’intervalle (5 secondes par défaut) et cliquez sur **Arbeitsbereich analysieren und Keyframes setzen**. Enregistrez le projet pour conserver la dernière analyse et les clés. Python est facultatif.
 
@@ -680,11 +688,14 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 コンパクト表示を解除するとタブが表示されます。設定は保存されます。動画、解析の順に開き、作業範囲で調整区間を限定します。欠落したリンク済みコントロールは読み込み時に復元されるため保存してください。Local Match では左右別々に動く輪郭と反射を確認し、二重になる場合は細部転送を弱めます。
 
+**一括処理**
+
 一括処理で左右ペアと保存先を確認し、並列または赤／シアンの MP4 を出力します。書き込み許可と空のレンダーキューが必要です。コピーはプロジェクト全体を含みます。個別に保存するには µGulp JSON を batch.local.json にコピーします。steady で手ぶれを補正します。
 
 ### 主な機能
 
 - 進化的なステレオ位置合わせでは、奥行きを示す水平視差を考慮して回転、上下ずれ、倍率、遠近を調整します。
+- 複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力
 - 左右のカメラ間の水平方向と垂直方向の遠近差を補正します。
 - 個別処理や一括処理の前に輻輳を選択し、前景または被写体を画面上に合わせて奥行きを調整できます。
 - 動きやフレーム番号で左右の映像を同期
@@ -697,7 +708,6 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 - サブピクセル照合で位置を調整し、対応点の編集と上下ずれの測定を行う
 - 指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。
 - 左右、上下、行・列交互、アナグリフ表示
-- 複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力
 - GPU は Windows で Direct3D 11、macOS で Metal、Linux で Vulkan を使用します。Auto は必要に応じて CPU に切り替えます。 Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
 - パネルとマニュアルは8言語対応。コードはMITライセンス。
 
@@ -755,7 +765,7 @@ CHD Anaglyph → ECS3D Controls → Effects で72個のキーフレームを編�
 
 [ユーザーガイド (PDF)](docs/manual/ja-JP.pdf) · [更新履歴](RELEASES.json)
 
-ECS3D は **AES3D** を EffectCraft 向けに刷新したプラグインです。元の Adobe After Effects 用スクリプトは、映画『Bunker of the Dead』の立体映像のポストプロダクションで使われました。付属の CHD 左右映像は、この映画のワンシーンです。
+ECS3D は **[AE S3D](https://github.com/mamekudz/AES3D)** を EffectCraft 向けに刷新したプラグインです。元の Adobe After Effects 用スクリプトは、映画『Bunker of the Dead』の立体映像のポストプロダクションで使われました。付属の CHD 左右映像は、この映画のワンシーンです。
 
 **Analyse** で間隔（初期値5秒）を設定し **Arbeitsbereich analysieren und Keyframes setzen** を押します。プロジェクトを保存すると最新の解析結果とキーが残ります。Python は任意です。
 
@@ -818,11 +828,14 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 간결한 보기를 끄면 탭이 표시됩니다. 선택은 저장됩니다. 영상 다음에 분석을 열고 작업 영역으로 범위를 제한하세요. 누락된 연결 컨트롤은 읽을 때 복원되므로 프로젝트를 저장하세요. Local Match에서 양쪽 눈의 움직이는 윤곽과 반사를 확인하고 이중 윤곽이 생기면 세부 전송을 줄이세요.
 
+**일괄 처리**
+
 일괄 처리에서 좌우 쌍과 출력 폴더를 확인하고 좌우 병렬 또는 적청 MP4를 선택합니다. 쓰기 권한과 빈 렌더 대기열이 필요합니다. 복사본은 전체 프로젝트를 포함합니다. 개별 프로젝트는 µGulp JSON을 batch.local.json에 복사하세요. steady로 안정화를 켭니다.
 
 ### 주요 기능
 
 - 진화형 스테레오 정렬은 깊이를 나타내는 수평 시차를 고려해 회전, 높이, 배율과 원근을 조정합니다.
+- 여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성
 - 두 카메라 사이의 수평 및 수직 원근 차이를 보정합니다.
 - 개별 또는 일괄 처리 전에 수렴을 선택하고 전경이나 피사체를 화면에 맞춘 뒤 깊이를 조정합니다.
 - 움직임 또는 프레임 번호로 두 영상 동기화
@@ -835,7 +848,6 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 - 서브픽셀 정합, 대응점 편집 및 잔여 수직 오차 측정
 - 선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다.
 - 좌우, 상하, 행·열 교차 및 애너글리프 출력
-- 여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성
 - 선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다. Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
 - 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
 
@@ -893,7 +905,7 @@ CHD Anaglyph → ECS3D Controls → Effects에서 키프레임 72개를 편집�
 
 [사용 설명서 (PDF)](docs/manual/ko-KR.pdf) · [버전 기록](RELEASES.json)
 
-ECS3D는 **AES3D** 를 EffectCraft용으로 새롭게 개발한 플러그인입니다. 원래의 Adobe After Effects 스크립트는 영화 《Bunker of the Dead》의 입체 영상 후반 작업에 사용되었습니다. 함께 제공하는 CHD 좌우 영상은 이 영화의 한 장면입니다.
+ECS3D는 **[AE S3D](https://github.com/mamekudz/AES3D)** 를 EffectCraft용으로 새롭게 개발한 플러그인입니다. 원래의 Adobe After Effects 스크립트는 영화 《Bunker of the Dead》의 입체 영상 후반 작업에 사용되었습니다. 함께 제공하는 CHD 좌우 영상은 이 영화의 한 장면입니다.
 
 **Analyse**에서 간격(기본 5초)을 정하고 **Arbeitsbereich analysieren und Keyframes setzen**을 누릅니다. 프로젝트를 저장하면 최근 분석과 키가 유지됩니다. Python은 선택 사항입니다.
 
@@ -956,11 +968,14 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 Отключите компактный вид для доступа к вкладкам. Выбор сохраняется. Откройте видео, затем анализ. Ограничьте изменения рабочей областью. При чтении восстанавливаются недостающие связанные регуляторы. Сохраните проект. В Local Match проверьте движение и отражения для каждого глаза. При двоении уменьшите перенос деталей.
 
+**Пакетная обработка**
+
 В пакетной обработке проверьте пары, выберите папку и MP4 с парой по горизонтали или анаглифом. Нужны разрешение записи и пустая очередь рендера. Копия содержит весь проект. Для отдельных проектов скопируйте JSON µGulp в batch.local.json. Включите steady для стабилизации.
 
 ### Основные возможности
 
 - Эволюционная стереоюстировка корректирует поворот, высоту, масштаб и перспективу с учётом горизонтального параллакса.
+- Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов
 - Коррекция горизонтальных и вертикальных различий перспективы между камерами.
 - Перед обработкой пары или пакета выберите конвергенцию. Совместите передний план или объект с плоскостью экрана и сместите сцену по глубине.
 - Синхронизация по движению или номеру кадра
@@ -973,7 +988,6 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Уточнение совмещения с субпиксельной точностью, правка пар точек и измерение остаточного вертикального смещения
 - Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем.
 - Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
-- Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов
 - Для ускорения на GPU используются Direct3D 11 в Windows, Metal в macOS и Vulkan в Linux. В режиме Auto при необходимости используется ЦП. Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
 - Панель и руководства на восьми языках. Код под лицензией MIT.
 
@@ -1031,7 +1045,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [Руководство пользователя (PDF)](docs/manual/ru-RU.pdf) · [История версий](RELEASES.json)
 
-ECS3D — новая версия **AES3D** для EffectCraft. Исходные скрипты Adobe After Effects использовались при стереоскопической постобработке фильма «Bunker of the Dead». Входящая в проект стереопара CHD взята из сцены этого фильма.
+ECS3D — новая версия **[AE S3D](https://github.com/mamekudz/AES3D)** для EffectCraft. Исходные скрипты Adobe After Effects использовались при стереоскопической постобработке фильма «Bunker of the Dead». Входящая в проект стереопара CHD взята из сцены этого фильма.
 
 В разделе **Analyse** задайте интервал (по умолчанию 5 секунд) и нажмите **Arbeitsbereich analysieren und Keyframes setzen**. Сохраните проект вместе с последним анализом и ключами. Python необязателен.
 
@@ -1094,11 +1108,14 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 关闭紧凑视图即可显示选项卡。系统会记住此设置。先打开视频，再打开分析，用工作区限制调整范围。读取时会恢复缺失的关联控件，请保存项目。在 Local Match 中分别检查双眼的运动边缘和反光，出现重影时降低细节传递强度。
 
+**批量处理**
+
 批量处理中可核对左右配对，选择输出目录及左右并排或红青 MP4。面板需要脚本写入权限和空渲染队列。副本包含整个项目。若要分别保存项目，请将 µGulp JSON 复制到 batch.local.json。启用 steady 可同步防抖。
 
 ### 主要功能
 
 - 进化式立体校准在考虑水平视差的同时调整旋转、垂直偏移、缩放和透视。
+- 批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告
 - 校正两台相机之间的水平和垂直透视差异。
 - 单对或批量处理前可选择会聚模式，将前景或主体置于屏幕平面，再前后移动场景。
 - 根据运动或帧号同步两段视频
@@ -1111,7 +1128,6 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差
 - 测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。
 - 支持左右、上下、行交错、列交错和红青立体
-- 批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告
 - 可选 GPU 加速在 Windows 上使用 Direct3D 11，在 macOS 上使用 Metal，在 Linux 上使用 Vulkan。Auto 会在需要时切换到 CPU。 Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
 - 面板和手册支持八种语言，代码采用 MIT 许可证。
 
@@ -1169,7 +1185,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [用户手册 (PDF)](docs/manual/zh-CN.pdf) · [版本历史](RELEASES.json)
 
-ECS3D 是 **AES3D** 面向 EffectCraft 的全新版本。原版 Adobe After Effects 脚本曾用于电影《Bunker of the Dead》的立体影像后期制作。随附的 CHD 左右眼视频取自该片的一个场景。
+ECS3D 是 **[AE S3D](https://github.com/mamekudz/AES3D)** 面向 EffectCraft 的全新版本。原版 Adobe After Effects 脚本曾用于电影《Bunker of the Dead》的立体影像后期制作。随附的 CHD 左右眼视频取自该片的一个场景。
 
 在 **Analyse** 中设置间隔（默认 5 秒），点击 **Arbeitsbereich analysieren und Keyframes setzen**。保存项目即可保留最近一次分析和关键帧。Python 为可选工具。
 

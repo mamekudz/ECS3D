@@ -1,8 +1,8 @@
 export const installers = {
-    windows: ["-Windows-x64-Setup.exe", "Windows x64 (EXE)"],
-    mac: ["-macOS-Universal.pkg", "macOS Universal (PKG)"],
-    linux: ["-Linux-x64.tar.gz", "Linux x64 (tar.gz)"],
-    deb: ["-Linux-x64.deb", "Debian / Ubuntu x64 (DEB)"]
+    windows: ["-Windows-x64-Setup.exe", "Windows x64", "EXE"],
+    mac: ["-macOS-Universal.pkg", "macOS Universal", "PKG"],
+    linux: ["-Linux-x64.tar.gz", "Linux x64", "tar.gz"],
+    deb: ["-Linux-x64.deb", "Debian / Ubuntu x64", "DEB"]
 };
 
 export function preferredPackage(browser) {

@@ -18,9 +18,9 @@ const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const fields = Object.entries(SOURCE);
 const features = [
-    "alignHighlight","perspectiveHighlight","convergenceHighlight","timeHighlight","syncHighlight","depthHighlight","colorHighlight",
+    "alignHighlight","batchHighlight","perspectiveHighlight","convergenceHighlight","timeHighlight","syncHighlight","depthHighlight","colorHighlight",
     "lensHighlight","motionHighlight","cropHighlight","qualityHighlight","inspectionHighlight",
-    "outputHighlight","batchHighlight","nativeHighlight","accessHighlight"
+    "outputHighlight","nativeHighlight","accessHighlight"
 ];
 const releasesUrl = REPO+"/releases";
 const directDownloads = process.env.ECS3D_RELEASE_UNAVAILABLE !== "1";
@@ -48,6 +48,7 @@ function readmeHighlights(locale,t) {
         t.quickTracking,
         "**"+t.manualWorkflow+"**",
         t.quickManual,
+        "**"+t.batchTitle+"**",
         t.quickBatch,
         "### "+t.highlights,
         list(features),
@@ -118,6 +119,7 @@ export function Sitemap() {
 function _Page(locale, translations, localPackages, available) {
     const raw = translations[locale];
     const t = Object.fromEntries(Object.entries(raw).map(([key,value]) => [key,escape(value)]));
+    t.historyA = t.historyA.replace("AE S3D", '<a href="https://github.com/mamekudz/AES3D">AE S3D</a>');
     const highlights = keys => keys.map(key=>`<li>${t[key]}</li>`).join("\n");
     const url = SITE + route(locale);
     const base = route(locale) ? "../" : "./";
@@ -140,13 +142,15 @@ function _Page(locale, translations, localPackages, available) {
     const setup = localPackages ? base + localPackages.exe : SETUP;
     const direct = localPackages || directDownloads;
     const releaseLink = '<a href="'+releasesUrl+'">GitHub Releases</a>';
-    const links = ['<a data-package="zip" href="'+download+'">'+t.download+' ECS3D '+VERSION+' (ZIP)</a>'];
-    for (const [key,[suffix,label]] of Object.entries(installers)) {
+    const packages = [{key:"zip",url:download,title:"ECS3D · WASM",format:"ZIP"}];
+    for (const [key,[suffix,title,format]] of Object.entries(installers)) {
         if (!(localPackages ? localPackages[key] : available.includes(key))) continue;
         const url = localPackages ? base+localPackages[key] : DOWNLOAD.slice(0,-4)+suffix;
-        links.push('<a data-package="'+key+'" href="'+url+'">'+label+'</a>');
+        packages.push({key,url,title,format});
     }
-    const downloadLinks = direct ? links.join(" ") : '<a href="'+releasesUrl+'">'+t.download+' GitHub Releases</a>';
+    const cards = packages.map(({key,url,title,format}) =>
+        '<a data-package="'+key+'" href="'+url+'"><b>'+title+'</b><span>'+t.download+' · '+format+'</span></a>');
+    const primary = direct ? download : releasesUrl;
     const alternate = [...LOCALES,"x-default"].map(code =>
         `<link rel="alternate" hreflang="${code}" href="${SITE}${code==="x-default"?"":route(code)}">`).join("\n");
     const verification = [["google-site-verification",process.env.GOOGLE_SITE_VERIFICATION],["msvalidate.01",process.env.BING_SITE_VERIFICATION]]
@@ -183,12 +187,13 @@ ${verification}
 <details><summary>${t.language}</summary><div class="languages">${languages}</div></details></nav></header>
 <main>
 <section class="hero"><div><small>ECS3D / ${VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
-<div class="actions">${downloadLinks}<a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
+<div class="actions"><a id="primary-download" href="${primary}">${t.download} · ${direct ? "ZIP" : "GitHub Releases"}</a><a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
 <section id="quick-start"><h2>${t.quickStart}</h2>
 <p>${escape(t.quickPair).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>
 <p>${t.quickReview}</p>
 <details><summary>${t.manualWorkflow}</summary>
-<p>${t.quickOptions}</p><p>${t.quickTracking}</p><p>${t.quickManual}</p><p>${t.quickBatch}</p></details></section>
+<p>${t.quickOptions}</p><p>${t.quickTracking}</p><p>${t.quickManual}</p></details>
+<h3>${t.batchTitle}</h3><p>${t.quickBatch}</p></section>
 <section id="highlights"><h2>${t.highlights}</h2>
 <ul class="highlights">${highlights(features)}</ul></section>
 <section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
@@ -197,7 +202,8 @@ ${panel}
 <p>${t.measurement} · <strong>1.826 → 1.719 px</strong> · <a href="${REPO}/blob/main/tools/check_alignment.py">Python</a></p>
 <a href="${REPO}/tree/main/examples/CHD">Bunker of the Dead · CHD · EffectCraft 0.24.1</a></section>
 <section id="install"><h2>${t.install}</h2>
-${downloadLinks}${direct ? " · "+releaseLink : ""} · <a href="https://github.com/storytold/effectcraft">EffectCraft</a>
+${direct ? '<div class="books downloads">'+cards.join("")+'</div>' : ""}
+<p>${releaseLink} · <a href="https://github.com/storytold/effectcraft">EffectCraft</a></p>
 ${direct && setup ? "<p>Effect → Scan for Effect Helpers → Window → ECS3D</p>" : ""}
 <p>${t.availability}</p><p>${t.restart}</p>
 <details><summary>${t.source}</summary><a href="${REPO}/archive/refs/heads/main.zip">${t.source} (.zip)</a>
@@ -208,9 +214,13 @@ npx gulp setup</code></pre></details></section>
 </main><footer><span>ECS3D · Meinolf Amekudzi · <a href="${REPO}">GitHub</a></span><a href="https://microgulp.dev/"><img src="${base}microgulp-ready.png" alt="µGulp ready"></a></footer>
 <script>
 const preferred = (${preferredPackage.toString()})(navigator);
-for (const zip of document.querySelectorAll('[data-package="zip"]')) {
-    const match = zip.parentElement.querySelector('[data-package="'+preferred+'"]');
-    if (match && match !== zip) zip.before(match);
+const downloads = document.querySelector(".downloads");
+if (downloads) {
+    const match = downloads.querySelector('[data-package="'+preferred+'"]') || downloads.firstElementChild;
+    downloads.prepend(match);
+    const primary = document.getElementById("primary-download");
+    primary.href = match.getAttribute("href");
+    primary.textContent = match.querySelector("span").textContent;
 }
 if (location.protocol === "file:") {
     for (const link of document.querySelectorAll('header a[href$="/"]')) link.href += "index.html";
