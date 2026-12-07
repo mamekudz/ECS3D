@@ -10,18 +10,66 @@ function StereoTiming(left, right, offset) {
     var firstLeft = Math.max(0,-offset), firstRight = Math.max(0,offset);
     var frames = Math.min(Math.floor(left.duration*fps+0.0001)-firstLeft,
                           Math.floor(right.duration*fps+0.0001)-firstRight);
-    if (!(frames>0) || offset!==Math.round(offset)) throw Error("Framebereich prüfen");
+    frames=Math.floor(frames+0.000001);
+    if (!(frames>0) || !isFinite(offset)) throw Error("Framebereich prüfen");
     return {fps:fps, left:firstLeft, right:firstRight, frames:frames};
 }
 
-function CreateStereoPair(left, right, offset) {
+// EffectCraft snaps layer starts to frames. Blend consecutive source frames in a precomp.
+function FractionalEye(layer) {
+    var source=layer.source, prefix="ECS3D.subframe.v1 ";
+    if (source && source.layers && String(source.comment).indexOf(prefix)===0) {
+        return {source:source.layer(source.numLayers).source, fraction:Number(source.comment.slice(prefix.length))};
+    }
+    return {source:source,fraction:0};
+}
+
+function PairOffset(left,right,fps) {
+    return Math.round(((left.startTime-right.startTime)*fps+
+        FractionalEye(right).fraction-FractionalEye(left).fraction)*10000)/10000;
+}
+
+function remapMotion(comp,layer,start,rate) {
+    layer.timeRemapEnabled=true;
+    var time=layer.property("ADBE Time Remapping");
+    time.setValueAtTime(0,start);
+    time.setValueAtTime(comp.duration,start+rate*comp.duration);
+    for (var k=time.numKeys;k>1;k--) {
+        if (Math.abs(time.keyTime(k)-comp.duration)>0.000001) time.removeKey(k);
+    }
+    layer.outPoint=comp.duration;
+    layer.frameBlendingType=FrameBlendingType.PIXEL_MOTION;
+    comp.frameBlending=true;
+}
+
+function CreateStereoPair(left, right, offset, motion) {
     var timing = StereoTiming(left,right,offset);
     var duration = timing.frames/timing.fps, width = left.width;
     var names = {}, name = "ECS3D Stereo", number = 1;
     for (var i=1;i<=app.project.numItems;i++) names[app.project.item(i).name]=true;
     while (names[name]) name="ECS3D Stereo "+(++number);
     var comp = app.project.items.addComp(name,2*width,left.height,left.pixelAspect,duration,timing.fps);
+    var blends=[];
     function eye(source,label,first,x) {
+        var fraction=first-Math.floor(first);
+        if (fraction>0) {
+            var mix=app.project.items.addComp(name+" "+label+" · subframe",width,left.height,
+                left.pixelAspect,source.duration,timing.fps);
+            blends.push(mix);
+            mix.comment="ECS3D.subframe.v1 "+fraction;
+            if (motion) {
+                remapMotion(mix,mix.layers.add(source),fraction/timing.fps,1);
+            } else {
+                mix.layers.add(source);
+                var next=mix.layers.add(source);
+                next.startTime=-1/timing.fps;
+                next.inPoint=0;
+                if (next.hasAudio) next.audioEnabled=false;
+                next.property("ADBE Transform Group").property("ADBE Opacity").setValue(100*fraction);
+            }
+            source=mix;
+            first=Math.floor(first);
+        }
         var layer=comp.layers.add(source);
         layer.name=label;
         layer.startTime=-first/timing.fps;
@@ -42,6 +90,7 @@ function CreateStereoPair(left, right, offset) {
         return comp;
     } catch (error) {
         comp.remove();
+        for (var i=0;i<blends.length;i++) blends[i].remove();
         throw error;
     }
 }
@@ -64,7 +113,14 @@ function MotionTrace(text,layer,first,last,fps) {
     return trace;
 }
 
-function MotionOffset(a,b,minimum) {
+function RefinedPeak(scores,offset) {
+    var a=scores[offset-1], b=scores[offset], c=scores[offset+1];
+    if (!(b>a && b>c && a>=0 && c>=0)) return offset;
+    return Math.round(10000*(offset+0.5*(a-c)/(a-2*b+c)))/10000;
+}
+
+function MotionOffset(a,b,minimum,subframe) {
+    var scores={};
     var best=-2, second=-2, offset=0;
     for (var shift=0;shift<=b.length-a.length;shift++) {
         // Similar motion may lie in different columns in the two views.
@@ -85,6 +141,7 @@ function MotionOffset(a,b,minimum) {
             }
             if (aa>0 && bb>0) score=Math.max(score,ab/Math.sqrt(aa*bb));
         }
+        scores[minimum+shift]=score;
         if (score>best) {
             second=best;
             best=score;
@@ -92,7 +149,7 @@ function MotionOffset(a,b,minimum) {
         } else if (score>second) second=score;
     }
     if (best<0.35 || best-second<0.025) throw Error("Keine eindeutige Bewegung");
-    return offset;
+    return subframe ? RefinedPeak(scores,offset) : offset;
 }
 
 // Use separate temporary compositions so muted tracks in the working pair
@@ -116,7 +173,8 @@ function AudioEnvelope(source,first,count,fps) {
     } finally { comp.remove(); }
 }
 
-function EnvelopeOffset(a,b,minimum,maximum) {
+function EnvelopeOffset(a,b,minimum,maximum,subframe) {
+    var scores={};
     var start=Math.max(1,1-minimum),end=Math.min(a.length,b.length-maximum);
     if (end-start<30) throw Error("Keine eindeutige Tonspur");
     var best=-2,second=-2,offset=0;
@@ -128,14 +186,15 @@ function EnvelopeOffset(a,b,minimum,maximum) {
         }
         if (aa<0.001 || bb<0.001) continue;
         var score=ab/Math.sqrt(aa*bb);
+        scores[shift]=score;
         if (score>best) { second=best; best=score; offset=shift; }
         else if (score>second) second=score;
     }
     if (best<0.25 || best-second<0.04) throw Error("Keine eindeutige Tonspur");
-    return offset;
+    return subframe ? RefinedPeak(scores,offset) : offset;
 }
 
-function FindAudioOffset(pair,radius) {
+function FindAudioOffset(pair,radius,subframe) {
     if (!pair.left.hasAudio || !pair.right.hasAudio) throw Error("Keine eindeutige Tonspur");
     var timing=StereoTiming(pair.left,pair.right,pair.offset),fps=timing.fps;
     var count=Math.min(timing.frames,Math.round(12*fps)+2*radius);
@@ -144,7 +203,7 @@ function FindAudioOffset(pair,radius) {
     try {
         var a=AudioEnvelope(pair.left,timing.left+first,count,fps);
         var b=AudioEnvelope(pair.right,timing.right+first,count,fps);
-        return pair.offset+EnvelopeOffset(a,b,-radius,radius);
+        return pair.offset+EnvelopeOffset(a,b,-radius,radius,subframe);
     } finally { if (active && active.layers) active.openInViewer(); }
 }
 
@@ -207,7 +266,8 @@ function StartEyeOrder(pair) {
     return {step:step};
 }
 
-function FindStereoOffset(left,right,center,guess,radius) {
+function FindStereoOffset(left,right,center,guess,radius,subframe) {
+    guess=Math.round(guess);
     var timing=StereoTiming(left,right,guess), fps=timing.fps;
     var minimum=guess-radius, maximum=guess+radius;
     var low=Math.max(0,-minimum);
@@ -224,7 +284,7 @@ function FindStereoOffset(left,right,center,guess,radius) {
         var probe=temp.layers.addText("ECS3D");
         var text=probe.property("ADBE Text Properties").property("ADBE Text Document");
         return MotionOffset(MotionTrace(text,a,first,last,fps),
-            MotionTrace(text,b,first+minimum,last+maximum,fps),minimum);
+            MotionTrace(text,b,first+minimum,last+maximum,fps),minimum,subframe);
     } finally {
         temp.remove();
         if (!app.project.activeItem || app.project.activeItem.id!==active.id) active.openInViewer();
@@ -1450,6 +1510,54 @@ function StartOutputCheck(target,range,seconds,show) {
     }};
 }
 
+// Simultaneous neighbour updates penalize changes in velocity on irregular time grids.
+// Compare every pass with the measured baseline, so error allowances cannot accumulate.
+function BalanceTimeline(result, samples, width, options) {
+    var keys=result.keys, quality=result.quality;
+    if (keys.length<3 || !options.joint) return;
+    var baseline=keys.map(function(k){return k.slice();});
+    for (var pass=0;pass<4;pass++) {
+        var next=keys.slice();
+        for (var i=1;i<keys.length-1;i++) {
+            if (quality[i].cut || quality[i+1].cut) continue;
+            var left=keys[i-1], right=keys[i+1], current=keys[i];
+            var dt=current[0]-left[0], span=right[0]-left[0];
+            if (!(dt>0 && span>dt)) continue;
+            var ids=result.automaticIds[i], sample=samples[i];
+            for (var strength=0.5;strength>=0.03125;strength/=2) {
+                var candidate=current.slice();
+                for (var axis=1;axis<=5;axis++) {
+                    if (ids.indexOf(axis)<0) continue;
+                    var predicted=left[axis]+(right[axis]-left[axis])*dt/span;
+                    candidate[axis]+=strength*(predicted-current[axis]);
+                }
+                if (SafeSmoothing(sample.points,baseline[i],candidate,width) &&
+                    SafeSmoothing(sample.validation,baseline[i],candidate,width)) {
+                    next[i]=candidate;
+                    break;
+                }
+            }
+        }
+        keys=next;
+    }
+    for (var i=0;i<keys.length;i++) {
+        var key=keys[i], q=quality[i], sample=samples[i];
+        var prior=i && !q.cut ? quality[i-1].depth : null;
+        q.depth=DepthAt(sample.points,key,width,options,result.automaticIds[i].indexOf(6)>=0,
+            prior,prior ? key[0]-keys[i-1][0] : 0,sample.focus);
+        var stats=HeightStats(sample.points,key,width);
+        q.afterPx=stats.mean;
+        q.medianPx=stats.median;
+        q.p95Px=stats.p95;
+        var checked=HeightStats(sample.validation,key,width);
+        q.validation.after=checked && checked.mean;
+        q.validation.p95=checked && checked.p95;
+        for (var j=0;j<sample.points.length;j++)
+            q.references[j][4]=VerticalError(sample.points[j],key,width);
+    }
+    result.keys=keys;
+}
+
 function StartStereoAnalysis(interval, selection, replaceExisting, options, localMatch, cache, singleFrame) {
     var target = AlignmentTarget(), comp = target.comp, right = target.layer;
     var stereo = right.containingComp, left = stereo.layer("Left");
@@ -1518,11 +1626,12 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
             frames=expanded;
         }
     }
+    var timelineSamples=[];
     function checkInterpolation() {
         result.interpolationChecks=[];
         for (var i=result.keys.length-2;i>0;i--) {
             var key=result.keys[i], frame=Math.round((key[0]+right.startTime)*fps);
-            if (!probes[frame]) continue;
+            if (!probes[frame] || result.quality[i].cut || result.quality[i+1].cut) continue;
             var prev=result.keys[i-1], next=result.keys[i+1], predicted=key.slice();
             var fraction=(key[0]-prev[0])/(next[0]-prev[0]);
             for (var j=1;j<=5;j++) predicted[j]=prev[j]+fraction*(next[j]-prev[j]);
@@ -1533,6 +1642,7 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
             var keep=(interpolated.mean>options.tolerance && interpolated.mean>measured.mean+0.1) ||
                 (interpolated.p95>options.tolerance && interpolated.p95>measured.p95+0.25);
             result.interpolationChecks.push({frame:frame,error:interpolated.mean,p95:interpolated.p95,kept:keep});
+            if (Math.abs(key[6]-prev[6]-fraction*(next[6]-prev[6]))>0.25) keep=true;
             if (!keep) {
                 result.keys.splice(i,1);
                 result.quality.splice(i,1);
@@ -1661,6 +1771,7 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
             (","+editable.join(",")+",").indexOf(",6,")>=0,
             last<0 ? null : result.quality[last].depth,elapsed,focus);
         fit.key[0] = time-right.startTime;
+        if (options.joint) timelineSamples.push({points:fit.good,validation:validation,focus:focus});
         result.keys.push(fit.key);
         result.automaticIds.push(editable);
         result.quality.push({engine:useWasm ? (fit.scale===0.5 ? "WASM 50%" : "WASM") : "JSX",depth:depth,pairs:fit.pairs, medianPx:fit.medianPx, generations:fit.generations,
@@ -1720,6 +1831,7 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
                 label:"Szenenprüfung "+(scanFrame-first)+" / "+(end-first)};
         }
         if (result.keys.length === frames.length) {
+            BalanceTimeline(result,timelineSamples,right.width,options);
             if (options.adaptive) checkInterpolation();
             var previous=ProjectAnalysis(right);
             // Retain edited pairs even when a partial analysis uses other times.
@@ -2034,10 +2146,58 @@ function ProjectAnalysis(layer, data) {
         "Measure output across selected range<context=\"ECS3D panel\"/>": ["Measure output across selected range","Ausgabe im gewählten Bereich nachmessen","Medir la salida del intervalo seleccionado","Mesurer la sortie sur la plage sélectionnée","選択範囲の出力を測定","선택 구간의 출력 측정","Измерить выход в выбранном диапазоне","测量所选范围的输出"],
         "Input → output · independent matches<context=\"ECS3D panel\"/>": ["Input → output · independent matches","Eingang → Ausgabe · unabhängige Messpunkte","Entrada → salida · puntos independientes","Entrée → sortie · points indépendants","入力 → 出力 · 独立した対応点","입력 → 출력 · 독립 대응점","Вход → выход · независимые пары","输入 → 输出 · 独立匹配点"],
         "Go to highest P95 vertical error<context=\"ECS3D panel\"/>": ["Go to highest P95 vertical error","Zum größten P95-Höhenfehler","Ir al mayor error vertical P95","Aller à l’erreur verticale P95 maximale","垂直誤差 P95 が最大のフレームへ","수직 오차 P95가 가장 큰 프레임으로","К максимальной ошибке P95","跳至垂直误差 P95 最大的帧"],
-        "Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": ["Depth offset (% of width, + farther away)","Tiefenversatz (% der Breite, + weiter hinten)","Desplazamiento (% del ancho, + más lejos)","Décalage (% de la largeur, + vers le fond)","奥行き調整（幅の%、＋で奥へ）","깊이 이동(너비 %, +는 뒤로)","Сдвиг (% ширины, + дальше)","深度偏移（宽度百分比，正值向后）"]
+        "Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": ["Depth offset (% of width, + farther away)","Tiefenversatz (% der Breite, + weiter hinten)","Desplazamiento (% del ancho, + más lejos)","Décalage (% de la largeur, + vers le fond)","奥行き調整（幅の%、＋で奥へ）","깊이 이동(너비 %, +는 뒤로)","Сдвиг (% ширины, + дальше)","深度偏移（宽度百分比，正值向后）"],
+        "Subframe sync (frame blending)<context=\"ECS3D panel\"/>": ["Subframe sync (frame blending)","Subframe-Synchronisation (Bildmischung)","Sincronización subfotograma (mezcla)","Synchronisation sous-image (fusion)","サブフレーム同期（フレーム合成）","서브프레임 동기화(프레임 혼합)","Субкадровая синхронизация (смешивание)","亚帧同步（帧混合）"],
+        "Optimize keyframes together<context=\"ECS3D panel\"/>": ["Optimize keyframes together","Keyframes gemeinsam optimieren","Optimizar fotogramas clave en conjunto","Optimiser ensemble les images clés","複数のキーフレームをまとめて最適化","키프레임 공동 최적화","Совместная оптимизация ключевых кадров","联合优化关键帧"],
+        "Update available<context=\"ECS3D panel\"/>": ["Update available","Update verfügbar","Actualización disponible","Mise à jour disponible","更新があります","업데이트 사용 가능","Доступно обновление","有可用更新"],
+        "Size (%)<context=\"ECS3D panel\"/>": ["Size (%)","Größe (%)","Tamaño (%)","Taille (%)","サイズ (%)","크기 (%)","Размер (%)","尺寸 (%)"],
+        "Speed (%)<context=\"ECS3D panel\"/>": ["Speed (%)","Tempo (%)","Velocidad (%)","Vitesse (%)","速度 (%)","속도 (%)","Скорость (%)","速度 (%)"],
+        "Disparity / window risk<context=\"ECS3D panel\"/>": ["Disparity / window risk","Disparität / Fensterrisiko","Disparidad / ventana","Disparité / fenêtre","視差と画枠","시차와 화면 경계","Диспаратность и края кадра","视差与边框"],
+        "Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>": ["Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain","Rot: davor · Grün: Bildebene · Blau: dahinter\nOrange: mögliches Randproblem · Grau: unsicher","Rojo: delante · Verde: pantalla · Azul: detrás\nNaranja: riesgo lateral · Gris: incierto","Rouge : devant · Vert : écran · Bleu : derrière\nOrange : risque au bord · Gris : incertain","赤：手前 · 緑：画面 · 青：奥\nオレンジ：端に注意 · 灰：不明","빨강: 앞 · 초록: 화면 · 파랑: 뒤\n주황: 가장자리 주의 · 회색: 불확실","Красный: ближе · Зелёный: экран · Синий: дальше\nОранжевый: риск у края · Серый: неясно","红：屏前 · 绿：屏幕 · 蓝：屏后\n橙：边缘风险 · 灰：不确定"]
     };
     // END generated i18x
     var language=panel.add("dropdownlist",undefined,["Auto"].concat(locales),{name:"panelLanguage"});
+    var installedVersion="0.10.0-beta";
+    var updateNotice=null, nextUpdateRead=0;
+    function newerVersion(tag) {
+        function parts(value) {
+            var m=/^v?(\d+)\.(\d+)\.(\d+)(?:-beta(?:\.(\d+))?)?$/.exec(value);
+            return m ? [+m[1],+m[2],+m[3],value.indexOf("-beta")<0 ? Infinity : +(m[4] || 0)] : null;
+        }
+        var current=parts(installedVersion), available=parts(tag);
+        if (!available) return false;
+        for (var i=0;i<current.length;i++) {
+            if (available[i]!==current[i]) return available[i]>current[i];
+        }
+        return false;
+    }
+    function refreshUpdateNotice() {
+        if (Date.now()<nextUpdateRead) return;
+        nextUpdateRead=Date.now()+60000;
+        try {
+            var helpers=app.run("effect.helpers.list",{}).helpers;
+            var folders=[];
+            for (var i=0;i<helpers.length;i++) {
+                if (helpers[i].name==="ECS3D") folders.push(new File(helpers[i].program).parent.fsName);
+            }
+            var library=app.run("library.list",{});
+            if (library.folder) folders.push(new Folder(library.folder).parent.parent.fsName+"/helpers/ECS3D");
+            var latest="";
+            for (var j=0;j<folders.length && !latest;j++) {
+                var paths=["","arm64/","x86_64/"];
+                for (var k=0;k<paths.length;k++) {
+                    var file=new File(folders[j]+"/"+paths[k]+"ecs3d-latest.txt");
+                    if (!file.exists || !file.open("r")) continue;
+                    try {latest=file.read().replace(/^\s+|\s+$/g,"");} finally {file.close();}
+                    if (latest) break;
+                }
+            }
+            if (!newerVersion(latest)) return;
+            if (!updateNotice) updateNotice=panel.add("edittext",undefined,"",{readonly:true});
+            updateNotice.text=_Translate("Update verfügbar")+" "+latest+" · https://github.com/mamekudz/ECS3D/releases";
+            panel.layout.layout(true);
+        } catch (ignored) {}
+    }
     var preference="Auto";
     try {
         if (app.settings.haveSetting("ECS3D","language")) preference=app.settings.getSetting("ECS3D","language");
@@ -2046,6 +2206,13 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Rot: davor · Grün: Bildebene · Blau: dahinter\nOrange: mögliches Randproblem · Grau: unsicher":"Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>",
+        "Disparität / Fensterrisiko":"Disparity / window risk<context=\"ECS3D panel\"/>",
+        "Tempo (%)":"Speed (%)<context=\"ECS3D panel\"/>",
+        "Größe (%)":"Size (%)<context=\"ECS3D panel\"/>",
+        "Update verfügbar":"Update available<context=\"ECS3D panel\"/>",
+        "Keyframes gemeinsam optimieren":"Optimize keyframes together<context=\"ECS3D panel\"/>",
+        "Subframe-Synchronisation (Bildmischung)":"Subframe sync (frame blending)<context=\"ECS3D panel\"/>",
         "Tiefenversatz (% der Breite, + weiter hinten)":"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>",
         "Für den Export Schreibzugriff erlauben": "Allow scripts to write files for export<context=\"ECS3D panel\"/>",
         "Intervall (s)": "Interval (s)<context=\"ECS3D panel\"/>",
@@ -2308,7 +2475,16 @@ function ProjectAnalysis(layer, data) {
     var previewRow = panel.add("group");
     var view = previewRow.add("dropdownlist", undefined, ["Anaglyph Rot/Cyan", "Überlagerung", "Differenz",
         "Links", "Rechts", "Zeilenweise", "Spaltenweise", "Side-by-Side Full", "Top-and-Bottom Full",
-        "Side-by-Side Half", "Top-and-Bottom Half"], {name:"stereoView"});
+        "Side-by-Side Half", "Top-and-Bottom Half", "Disparität / Fensterrisiko"], {name:"stereoView"});
+    var depthLegend=panel.add("statictext",undefined,"Rot: davor · Grün: Bildebene · Blau: dahinter\nOrange: mögliches Randproblem · Grau: unsicher",{multiline:true});
+    depthLegend.visible=false;
+    function showDepthLegend(){
+        var active=view.selection && view.selection.index===11;
+        if (depthLegend.visible!==!!active) {
+            depthLegend.visible=!!active;
+            panel.layout.layout(true);
+        }
+    }
     view.selection = 0;
     var swap = previewRow.add("checkbox", undefined, "Augen tauschen");
     var openPreview = previewRow.add("button", undefined, "Stereo-Vorschau");
@@ -2358,7 +2534,8 @@ function ProjectAnalysis(layer, data) {
             }
             var effect = layer.property("ADBE Effect Parade").property("ECS3D Preview");
             if (!effect) throw new Error("ECS3D Preview fehlt. µGulp-Einrichtung aktualisieren.");
-            effect.property(1).setValue(view.selection.index+1);
+            effect.property(1).setValue(view.selection.index===11 ? 14 : view.selection.index+1);
+            showDepthLegend();
             effect.property(2).setValue(swap.value ? 1 : 0);
             if (original >= 0) layer.enabled = view.selection.index !== original || swap.value;
             if (active.id !== preview.id) {
@@ -2423,7 +2600,7 @@ function ProjectAnalysis(layer, data) {
     var outputButton = panel.add("button",undefined,"Ausgabe-Komposition für gewählte Ansicht erstellen");
     outputButton.onClick = _Run(function () {
         var target=AlignmentTarget(), source=target.layer.containingComp, mode=view.selection.index;
-        var w=source.width/2, h=source.height, packed=mode>=7, horizontal=mode===7 || mode===9;
+        var w=source.width/2, h=source.height, packed=mode>=7 && mode<=10, horizontal=mode===7 || mode===9;
         if (w!==target.layer.width || h!==target.layer.height)
             throw new Error("Die Ausgabe benötigt Side-by-Side Full als Quelle.");
         var width=mode===7 ? 2*w : w, height=mode===8 ? 2*h : h;
@@ -2456,7 +2633,7 @@ function ProjectAnalysis(layer, data) {
                 var stereo=output.layers.add(source);
                 positionLayer(stereo,w,h/2);
                 var display=stereo.property("ADBE Effect Parade").addProperty("ECS3D Preview");
-                display.property(1).setValue(mode+1);
+                display.property(1).setValue(mode===11 ? 14 : mode+1);
                 display.property(2).setValue(swap.value ? 1 : 0);
             }
             output.workAreaDuration=target.comp.workAreaDuration;
@@ -2490,6 +2667,7 @@ function ProjectAnalysis(layer, data) {
     }
     function _FollowFrame() {
         followTask = null;
+        if (!job) refreshUpdateNotice();
         try {
             var comp=app.project && app.project.activeItem;
             _DisplayRange(comp);
@@ -2531,6 +2709,8 @@ function ProjectAnalysis(layer, data) {
     var rightFrame=_FrameField("Frame rechts",0);
     var radiusField=_FrameField("Suchradius in Frames",24);
     radiusField.helpTip="1–240";
+    var motionSync=syncTab.add("checkbox",undefined,"Pixel Motion (subframe)");
+    var fractional=syncTab.add("checkbox",undefined,"Subframe-Synchronisation (Bildmischung)");
     var findOffset=syncTab.add("button",undefined,"Bewegung und vorhandenen Ton vergleichen");
     var driftButton=syncTab.add("button",undefined,"Zeitversatz am Anfang, in der Mitte und am Ende prüfen");
     driftButton.onClick=_Run(function(){
@@ -2601,23 +2781,27 @@ function ProjectAnalysis(layer, data) {
         var target=AlignmentTarget(), stereo=target.layer.containingComp;
         var left=stereo.layer("Left"), right=stereo.layer("Right");
         if (!left || !right || !left.source || !right.source) throw Error("Passende Videoformate erforderlich");
-        var a=_SourceFrame(leftFrame), b=_SourceFrame(rightFrame);
-        var timing=StereoTiming(left.source,right.source,b-a);
+        var a=_Number(leftFrame.text), b=_Number(rightFrame.text);
+        if (a<0 || b<0) throw Error("Framebereich prüfen");
+        var l=FractionalEye(left).source, r=FractionalEye(right).source;
+        var timing=StereoTiming(l,r,b-a);
         if (a>=timing.left+timing.frames) throw Error("Framebereich prüfen");
-        return {left:left.source,right:right.source,offset:b-a,
+        return {left:l,right:r,offset:b-a,
             center:Math.round((target.comp.time-left.startTime)*timing.fps)};
     }
-    function _CompareSources(audioOnly) {
+    function _CompareSources(audioOnly,subframe) {
+        if (subframe===undefined) subframe=fractional.value;
         syncInfo.text="";
         var pair=_SyncSources(), radius=_SourceFrame(radiusField);
         if (radius<1 || radius>240) throw Error("Framebereich prüfen");
         var audio=null,motion=null;
+        pair.offset=Math.round(pair.offset);
         if (audioOnly || (pair.left.hasAudio && pair.right.hasAudio)) {
-            try { audio=FindAudioOffset(pair,radius); }
+            try { audio=FindAudioOffset(pair,radius,subframe); }
             catch (error) { if (audioOnly) throw error; }
         }
         if (!audioOnly) {
-            try { motion=FindStereoOffset(pair.left,pair.right,pair.center,pair.offset,radius); }
+            try { motion=FindStereoOffset(pair.left,pair.right,pair.center,pair.offset,radius,subframe); }
             catch (error) { if (audio===null) throw error; }
             // A peak at the search boundary can be a truncated match. Check a
             // second time window before preferring it over a clear audio peak.
@@ -2641,10 +2825,12 @@ function ProjectAnalysis(layer, data) {
             }
         }
         var offset=motion===null ? audio : motion;
+        if (subframe && audio!==null && motion!==null && Math.abs(audio-motion)<=0.5) offset=audio;
+        if (offset!==null) offset=Math.round(offset*10000)/10000;
         if (offset===null) throw Error("Keine eindeutige Bewegung");
         leftFrame.text=String(Math.max(0,-offset));
         rightFrame.text=String(Math.max(0,offset));
-        var conflict=motion!==null && audio!==null && motion!==audio;
+        var conflict=motion!==null && audio!==null && Math.abs(motion-audio)>0.5;
         syncInfo.text=(conflict?"! ":"")+"Video "+(motion===null?"—":motion)+" · Audio "+
             (audio===null?"—":audio)+" · R − L = "+offset+" fr ("+(1000*offset/pair.left.frameRate).toFixed(2)+" ms)";
         return syncInfo.text;
@@ -2663,7 +2849,7 @@ function ProjectAnalysis(layer, data) {
     swapEyes.onClick=_Run(function(){
         var pair=_SyncSources(),comp;
         app.beginUndoGroup("ECS3D L/R");
-        try { comp=CreateStereoPair(pair.right,pair.left,-pair.offset); }
+        try { comp=CreateStereoPair(pair.right,pair.left,-pair.offset,motionSync.value); }
         finally { app.endUndoGroup(); }
         return _ShowPair(comp,-pair.offset);
     });
@@ -2671,7 +2857,7 @@ function ProjectAnalysis(layer, data) {
         var pair=_SyncSources();
         app.beginUndoGroup("ECS3D Sync");
         var comp;
-        try { comp=CreateStereoPair(pair.left,pair.right,pair.offset); }
+        try { comp=CreateStereoPair(pair.left,pair.right,pair.offset,motionSync.value); }
         finally { app.endUndoGroup(); }
         return _ShowPair(comp,pair.offset);
     });
@@ -2718,6 +2904,8 @@ function ProjectAnalysis(layer, data) {
     var profileRow=cinema.add("group");
     var profileName=_Input(profileRow,"Profil","GoPro");
     profileName.characters=12;
+    if (app.settings.haveSetting("ECS3D","lastCamera"))
+        profileName.text=app.settings.getSetting("ECS3D","lastCamera");
     var saveProfile=profileRow.add("button",undefined,"Profil speichern");
     var loadProfile=profileRow.add("button",undefined,"Profil laden");
     function _ProfileKey() {
@@ -2730,6 +2918,7 @@ function ProjectAnalysis(layer, data) {
         app.settings.saveSetting("ECS3D",_ProfileKey(),JSON.stringify({
             left:values[0],right:rightStrength.text,format:format.selection.index
         }));
+        app.settings.saveSetting("ECS3D","lastCamera",profileName.text);
         return saveProfile.text+" · "+profileName.text;
     });
     loadProfile.onClick=_Run(function(){
@@ -2739,6 +2928,7 @@ function ProjectAnalysis(layer, data) {
         lensStrength.text=String(saved.left);
         rightStrength.text=saved.right;
         format.selection=saved.format;
+        app.settings.saveSetting("ECS3D","lastCamera",profileName.text);
         return loadProfile.text+" · "+profileName.text;
     });
     function _CinemaWidth(w,h) {
@@ -3145,16 +3335,31 @@ function ProjectAnalysis(layer, data) {
             offset.enabled=smoothing.enabled=index!==0;
         };
         mode.onChange();
-        return function(){
-            return {mode:mode.selection.index,front:_Bound(near,100),back:_Bound(far,100),
+        var temporal=box.add("checkbox",undefined,_Translate("Keyframes gemeinsam optimieren"));
+        temporal.value=joint.value;
+        function readOptions(){
+            return {joint:temporal.value,mode:mode.selection.index,front:_Bound(near,100),back:_Bound(far,100),
                 x:_Bound(x,100),y:_Bound(y,100),offset:readDepthOffset(offset),
                 smooth:_Bound(smoothing,3600),weight:_Bound(priority,100)};
+        }
+        readOptions.restore=function(saved){
+            mode.selection=saved.mode;
+            temporal.value=saved.joint!==false;
+            near.text=String(saved.front);
+            far.text=String(saved.back);
+            x.text=String(saved.x);
+            y.text=String(saved.y);
+            offset.text=String(saved.offset || 0);
+            smoothing.text=String(saved.smooth);
+            priority.text=String(saved.weight);
+            mode.onChange();
         };
+        return readOptions;
     }
     function _DepthOptions() {
         return {mode:depthMode.selection.index,offset:readDepthOffset(depthOffset),front:_Bound(front,100),back:_Bound(back,100),
             weight:_Bound(weight,100),smooth:_Bound(smooth,3600),x:_Bound(focusX,100),y:_Bound(focusY,100),
-            geometrySmooth:_Bound(geometrySmooth,3600),tolerance:_Bound(tolerance,100),validateGeometry:validateGeometry.value,
+            joint:joint.value,geometrySmooth:_Bound(geometrySmooth,3600),tolerance:_Bound(tolerance,100),validateGeometry:validateGeometry.value,
             wasm:wasmAnalysis.value,fine:fine.value,adaptive:adaptive.value,window:floating.value,
             protectManual:protectManual.value,colorSmooth:_Bound(colorSmooth,3600)};
     }
@@ -3581,6 +3786,8 @@ function ProjectAnalysis(layer, data) {
     };
     var tolerance=_Input(raster,"Fehler (px)",2);
     tolerance.helpTip="Bei adaptiver Analyse Zwischenpunkte behalten, wenn der interpolierte Fehler diesen Wert überschreitet und die Korrektur hilft.";
+    var joint=geometry.add("checkbox",undefined,"Keyframes gemeinsam optimieren");
+    joint.value=true;
     var geometrySmooth=_Input(geometry.add("group"),"Geometrie glätten (Sekunden)",0);
     var localMatch = analysis.add("checkbox", undefined, "Lokalen Stereoabgleich anwenden");
     localMatch.value = false;
@@ -4098,8 +4305,8 @@ function ProjectAnalysis(layer, data) {
             try {
                 var source=AlignmentTarget().layer.containingComp;
                 var left=source.layer("Left"), right=source.layer("Right");
-                offset=Math.round((left.startTime-right.startTime)/source.frameDuration);
-                inputs=[left.source,right.source];
+                offset=PairOffset(left,right,1/source.frameDuration);
+                inputs=[FractionalEye(left).source,FractionalEye(right).source];
             } catch (ignored) {}
             function picker(index,title){
                 var row=dialog.add("group");
@@ -4123,6 +4330,8 @@ function ProjectAnalysis(layer, data) {
                 return box;
             }
             var sync=option("Automatisch synchronisieren",!inputs.length);
+            var delivery=deliveryControls(dialog);
+            var subframe=option("Subframe-Synchronisation (Bildmischung)",fractional.value);
             var convergence=convergenceControls(dialog);
             var color=option("Farben angleichen",true);
             var crop=option("Beide Bilder einpassen",true);
@@ -4135,6 +4344,43 @@ function ProjectAnalysis(layer, data) {
             lens.onClick=function(){fields.enabled=lens.value;};
             var aspect=dialog.add("dropdownlist",undefined,["Original","1.85:1","2.35:1","2.39:1"]);
             aspect.selection=format.selection.index;
+            var profiles=dialog.add("group");
+            var profile=_Input(profiles,_Translate("Profil"),profileName.text || "Default");
+            profile.characters=14;
+            function assistantKey(){
+                var name=profile.text.replace(/^\s+|\s+$/g,"");
+                if (!name) throw Error(_Translate("Profil"));
+                return "assistant."+encodeURIComponent(name);
+            }
+            profiles.add("button",undefined,_Translate("Profil speichern")).onClick=function(){
+                try {
+                    var settings={sync:sync.value,delivery:delivery.read(),subframe:subframe.value,color:color.value,
+                        crop:crop.value,steady:steady.value,lens:lens.value,left:strength.text,
+                        right:other.text,aspect:aspect.selection.index,convergence:convergence()};
+                    app.settings.saveSetting("ECS3D",assistantKey(),JSON.stringify(settings));
+                    app.settings.saveSetting("ECS3D","lastAssistant",profile.text);
+                } catch(error) {alert(String(error));}
+            };
+            profiles.add("button",undefined,_Translate("Profil laden")).onClick=function(){
+                try {
+                    var saved=JSON.parse(app.settings.getSetting("ECS3D",assistantKey()));
+                    sync.value=saved.sync;
+                    delivery.load(saved.delivery);
+                    subframe.value=saved.subframe;
+                    color.value=saved.color;
+                    crop.value=saved.crop;
+                    steady.value=saved.steady;
+                    lens.value=saved.lens;
+                    strength.text=saved.left;
+                    other.text=saved.right;
+                    fields.enabled=lens.value;
+                    aspect.selection=saved.aspect;
+                    convergence.restore(saved.convergence);
+                    app.settings.saveSetting("ECS3D","lastAssistant",profile.text);
+                } catch(error) {alert(String(error));}
+            };
+            if (app.settings.haveSetting("ECS3D","lastAssistant"))
+                profile.text=app.settings.getSetting("ECS3D","lastAssistant");
             var buttons=dialog.add("group");
             buttons.add("button",undefined,_Translate("Abbrechen"),{name:"cancel"}).onClick=function(){dialog.close(0);};
             buttons.add("button",undefined,_Translate("Starten"),{name:"ok"}).onClick=function(){
@@ -4143,7 +4389,7 @@ function ProjectAnalysis(layer, data) {
                     var a=lens.value?_Bound(strength,95):0;
                     var b=lens.value && /\S/.test(other.text)?_Bound(other,95):a;
                     if (lens.value && !(a || b)) throw Error(_Translate("Entzerrung größer als 0 einstellen."));
-                    var settings={inputs:inputs,convergence:convergence(),offset:offset,sync:sync.value,color:color.value,crop:crop.value,
+                    var settings={inputs:inputs,delivery:delivery.read(),subframe:subframe.value,convergence:convergence(),offset:offset,sync:sync.value,color:color.value,crop:crop.value,
                         steady:steady.value,lens:[a,b],aspect:aspect.selection.index};
                     dialog.close(1);
                     try { startQuick(settings); }
@@ -4165,7 +4411,7 @@ function ProjectAnalysis(layer, data) {
         depth.mode=1;
         depth.offset=0;
         if (options.convergence) {
-            ["mode","front","back","weight","smooth","x","y","offset"].forEach(function(name){
+            ["mode","front","back","weight","smooth","x","y","offset","joint"].forEach(function(name){
                 if (options.convergence[name]!==undefined) depth[name]=options.convergence[name];
             });
         }
@@ -4178,16 +4424,16 @@ function ProjectAnalysis(layer, data) {
             var left=importEye(options.inputs[0]), right=importEye(options.inputs[1]);
             var offset=options.offset;
             if (options.sync) {
-                var probe=CreateStereoPair(left,right,offset);
+                var probe=CreateStereoPair(left,right,Math.round(offset));
                 try {
                     probe.time=probe.duration/2;
                     _ShowPair(probe,offset);
-                    report.sync=_CompareSources(false);
+                    report.sync=_CompareSources(false,!!options.subframe);
                     offset=_SyncSources().offset;
                 } finally { probe.remove(); }
             }
             report.offset=offset;
-            pair=CreateStereoPair(left,right,offset);
+            pair=CreateStereoPair(left,right,offset,options.delivery && options.delivery.motion);
             _ShowPair(pair,offset);
             view.selection=0;
             swap.value=false;
@@ -4244,10 +4490,12 @@ function ProjectAnalysis(layer, data) {
                 var progress=pollTracking();
                 if (progress) return progress;
             }
-            var result=output.preview || preview;
+            var original=output.preview || preview;
+            var stereo=deliveryComp(output.preview?original.layer(1).source:pair,options.delivery);
+            var result=deliveryComp(original,options.delivery);
             result.openInViewer();
             result.time=result.workAreaStart;
-            return {done:true,quickResult:result.name,anaglyph:result,sbs:output.preview?result.layer(1).source:pair,report:report};
+            return {done:true,quickResult:result.name,anaglyph:result,sbs:stereo,report:report};
         }
         return {step:step,finish:function(success){
             lensStrength.text=savedLens[0];
@@ -4258,10 +4506,46 @@ function ProjectAnalysis(layer, data) {
         }};
     }
     var batchFormats=["original","1.85","2.35","2.39"];
+    function deliveryControls(dialog){
+        var row=dialog.add("group");
+        var scale=_Input(row,_Translate("Größe (%)"),"100");
+        var fps=_Input(row,"FPS (0 = auto)","0");
+        var speed=_Input(row,_Translate("Tempo (%)"),"100");
+        var motion=dialog.add("checkbox",undefined,"Pixel Motion (subframe / FPS)");
+        motion.value=motionSync.value;
+        return {
+            load:function(value){
+                if (!value) return;
+                scale.text=String(value.scale);
+                fps.text=String(value.fps);
+                speed.text=String(value.speed);
+                motion.value=!!value.motion;
+            },
+            read:function(){
+                var size=_Number(scale.text), rate=_Number(fps.text), tempo=_Number(speed.text);
+                if (!(size>=1 && size<=800 && (rate===0 || rate>=1 && rate<=120) && tempo>=1 && tempo<=1000))
+                    throw Error("Scale 1–800 %, FPS 0 / 1–120, speed 1–1000 %");
+                return {scale:size,fps:rate,speed:tempo,motion:motion.value};
+            }
+        };
+    }
+    function deliveryComp(source,settings){
+        if (!settings || settings.scale===100 && !settings.fps && settings.speed===100) return source;
+        var fps=settings.fps || source.frameRate, rate=settings.speed/100;
+        var frames=Math.max(1,Math.ceil(source.duration*fps/rate-0.000001));
+        var width=2*Math.max(1,Math.round(source.width*settings.scale/200));
+        var height=2*Math.max(1,Math.round(source.height*settings.scale/200));
+        var comp=app.project.items.addComp(source.name+" · Output",width,height,source.pixelAspect,frames/fps,fps);
+        var layer=comp.layers.add(source);
+        layer.property("ADBE Transform Group").property("ADBE Scale").setValue([100*width/source.width,100*height/source.height]);
+        if (settings.motion && (rate!==1 || fps!==source.frameRate)) remapMotion(comp,layer,0,rate);
+        else layer.stretch=100/rate;
+        return comp;
+    }
     function batchOptions(item){
         return {inputs:[{fileToImport:new File(item.left)},{fileToImport:new File(item.right)}],
             offset:item.offset==="auto"?0:item.offset,sync:item.offset==="auto",color:item.color,
-            crop:true,convergence:item.convergence,steady:item.steady,lens:item.lens,aspect:batchFormats.indexOf(item.format),
+            delivery:item.delivery,crop:true,subframe:!!item.subframe,convergence:item.convergence,steady:item.steady,lens:item.lens,aspect:batchFormats.indexOf(item.format),
             interval:item.interval,adaptive:item.adaptive,dynamicCrop:item.dynamicCrop};
     }
     function queueVideo(result,viewName,path,bitrate){
@@ -4418,6 +4702,8 @@ function ProjectAnalysis(layer, data) {
         var color=option(dialog,"Farben angleichen",true);
         var steady=option(dialog,"Beide Augen gemeinsam stabilisieren",false);
         var convergence=convergenceControls(dialog);
+        var delivery=deliveryControls(dialog);
+        var subframe=option(dialog,"Subframe-Synchronisation (Bildmischung)",fractional.value);
         var adaptive=option(dialog,"Adaptive Analyse",true);
         var dynamic=option(dialog,"Dynamischer Bildbeschnitt",false);
         var optics=dialog.add("group");
@@ -4457,7 +4743,7 @@ function ProjectAnalysis(layer, data) {
                 var name=(i+1)+"-"+left.name.replace(/\.[^.]+$/,"").replace(/[^a-zA-Z0-9_.-]/g,"_")+"-3D";
                 var target=new Folder(folder.fsName+"/"+name);
                 if (target.exists) throw Error(target.fsName+" – "+_Translate("Bereits vorhanden"));
-                jobs.push({name:name,convergence:convergence(),left:left.fsName,right:right.fsName,offset:sync.value?"auto":0,
+                jobs.push({name:name,delivery:delivery.read(),subframe:subframe.value,convergence:convergence(),left:left.fsName,right:right.fsName,offset:sync.value?"auto":0,
                     interval:seconds,lens:[a,b],format:batchFormats[aspect.selection.index],color:color.value,
                     steady:steady.value,adaptive:adaptive.value,dynamicCrop:dynamic.value,views:views,bitrate:bitrate});
             }
@@ -4596,7 +4882,7 @@ function ProjectAnalysis(layer, data) {
         if (syncOwner!==pairComp.id && effect.layer.name==="Right") {
             var leftEye=pairComp.layer("Left");
             if (leftEye) {
-                var offset=Math.round((leftEye.startTime-effect.layer.startTime)/pairComp.frameDuration);
+                var offset=PairOffset(leftEye,effect.layer,1/pairComp.frameDuration);
                 leftFrame.text=String(Math.max(0,-offset));
                 rightFrame.text=String(Math.max(0,offset));
                 syncInfo.text="R − L = "+offset+" fr";
@@ -4612,7 +4898,9 @@ function ProjectAnalysis(layer, data) {
             var display = layer && layer.enabled ? layer.property("ADBE Effect Parade").property("ECS3D Preview") : null;
             updatingView = true;
             try {
-                view.selection = display ? Math.round(display.property(1).value)-1 : original;
+                var previewMode=display ? Math.round(display.property(1).value)-1 : original;
+                view.selection=previewMode===13 ? 11 : previewMode;
+                showDepthLegend();
                 swap.value = display ? display.property(2).value > 0.5 : false;
             } finally { updatingView = false; }
         }
@@ -4623,6 +4911,7 @@ function ProjectAnalysis(layer, data) {
             fine.value=!!options.fine;
             validateGeometry.value=!!options.validateGeometry;
             adaptive.value=!!options.adaptive;
+            joint.value=options.joint!==false;
             geometrySmooth.text=String(options.geometrySmooth || 0);
             tolerance.text=String(options.tolerance===undefined ? 2 : options.tolerance);
             depthMode.selection=options.mode;

@@ -180,5 +180,12 @@
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "测量所选范围的输出",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "输入 → 输出 · 独立匹配点",
 	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "跳至垂直误差 P95 最大的帧",
-	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "深度偏移（宽度百分比，正值向后）"
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "深度偏移（宽度百分比，正值向后）",
+	"Subframe sync (frame blending)<context=\"ECS3D panel\"/>": "亚帧同步（帧混合）",
+	"Optimize keyframes together<context=\"ECS3D panel\"/>": "联合优化关键帧",
+	"Update available<context=\"ECS3D panel\"/>": "有可用更新",
+	"Size (%)<context=\"ECS3D panel\"/>": "尺寸 (%)",
+	"Speed (%)<context=\"ECS3D panel\"/>": "速度 (%)",
+	"Disparity / window risk<context=\"ECS3D panel\"/>": "视差与边框",
+	"Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>": "红：屏前 · 绿：屏幕 · 蓝：屏后\n橙：边缘风险 · 灰：不确定"
 }

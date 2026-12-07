@@ -180,5 +180,12 @@
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "선택 구간의 출력 측정",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "입력 → 출력 · 독립 대응점",
 	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "수직 오차 P95가 가장 큰 프레임으로",
-	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "깊이 이동(너비 %, +는 뒤로)"
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "깊이 이동(너비 %, +는 뒤로)",
+	"Subframe sync (frame blending)<context=\"ECS3D panel\"/>": "서브프레임 동기화(프레임 혼합)",
+	"Optimize keyframes together<context=\"ECS3D panel\"/>": "키프레임 공동 최적화",
+	"Update available<context=\"ECS3D panel\"/>": "업데이트 사용 가능",
+	"Size (%)<context=\"ECS3D panel\"/>": "크기 (%)",
+	"Speed (%)<context=\"ECS3D panel\"/>": "속도 (%)",
+	"Disparity / window risk<context=\"ECS3D panel\"/>": "시차와 화면 경계",
+	"Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>": "빨강: 앞 · 초록: 화면 · 파랑: 뒤\n주황: 가장자리 주의 · 회색: 불확실"
 }

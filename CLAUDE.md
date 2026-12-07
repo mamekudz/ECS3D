@@ -406,6 +406,19 @@ CLI-Test mit simuliertem Alt+Strg, numerischem Offset und Wiederherstellung übe
 
 ## Weiterentwicklung
 
+### Konzept für später – Stereo Pop-out über die Kinobalken (Frame Break)
+
+Filmidee aus *Bunker of the Dead*, mit *Ghostbusters* als visueller Referenz. Ein Motiv bewegt sich auf das Publikum zu und ragt scheinbar über den oberen oder unteren Rand des Kinobildes hinaus. Die schwarze Blende verdeckt den Hintergrund. Das freigestellte Motiv bleibt vor der Blende sichtbar. Die räumliche Wirkung entsteht durch seine Lage vor der Bildebene und die sichtbare Überdeckung des Rahmens.
+
+- Das volle Bild beider Kameras bis zum Compositing erhalten. Beispielsweise einen Ausschnitt von 2,39:1 innerhalb einer Ausgabe von 16:9 anlegen. Die Kinobalken als eigene Blende erzeugen. Bereits abgeschnittene Motivteile benötigen zusätzliches Bildmaterial.
+- Erster Prototyp mit manuell animierbaren Masken für jedes Auge. Pro Auge das justierte Vollbild, darüber die schwarze Blende und darüber das freigestellte Motiv aus demselben Vollbild zusammensetzen. Beide Bildpfade müssen dieselbe Zeit, Entzerrung, Stabilisierung, Konvergenz und Skalierung verwenden. Erst danach die Stereoausgabe erzeugen.
+- Im Panel Motiv, Zeitraum, oberen oder unteren Balken, Balkenhöhe und weichen Maskenrand wählen. Masken und Korrekturen als editierbare Keyframes erhalten.
+- Später das Motiv per Klick auswählen und über die Zeit verfolgen. Die Maske anhand der Disparität auf das zweite Auge übertragen. Verdeckungen, Bewegungsunschärfe und unsichere Konturen pro Auge nachbearbeiten können.
+- Die Disparitätsvorschau soll beabsichtigte Überdeckungen der inneren Blende kennzeichnen und weiterhin vor Konflikten am tatsächlichen äußeren Bildrand warnen. Auch seitliche Anschnitte und das Tiefenbudget prüfen.
+- Als Test eine Sequenz verwenden, in der ein Vordergrundmotiv den inneren Rand überquert und wieder zurückkehrt. In beiden Augen auf flackerfreie Konturen, korrekte Verdeckung, durchgehende Tiefe und sichtbare Hintergrundreste im Balken prüfen.
+
+Status 07.12.2026 – Konzept für eine spätere experimentelle Erweiterung.
+
 ### Ziel 0.4.0-beta – native lokale Stereokorrektur (in Arbeit, 06.12.2026)
 
 Ausgangspunkt ist ECS3D Local Match in local.rs. Die [EffectCraft-Dokumentation](https://github.com/storytold/effectcraft/blob/main/docs/plugins.md) beschreibt die native Rust-API 2 mit render_v2, Ebenenzugriff und zeitlichen Abfragen. Die WASM-ABI hat eine eigene Versionszählung.

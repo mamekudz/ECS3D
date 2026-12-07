@@ -180,5 +180,12 @@
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "選択範囲の出力を測定",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "入力 → 出力 · 独立した対応点",
 	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "垂直誤差 P95 が最大のフレームへ",
-	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "奥行き調整（幅の%、＋で奥へ）"
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "奥行き調整（幅の%、＋で奥へ）",
+	"Subframe sync (frame blending)<context=\"ECS3D panel\"/>": "サブフレーム同期（フレーム合成）",
+	"Optimize keyframes together<context=\"ECS3D panel\"/>": "複数のキーフレームをまとめて最適化",
+	"Update available<context=\"ECS3D panel\"/>": "更新があります",
+	"Size (%)<context=\"ECS3D panel\"/>": "サイズ (%)",
+	"Speed (%)<context=\"ECS3D panel\"/>": "速度 (%)",
+	"Disparity / window risk<context=\"ECS3D panel\"/>": "視差と画枠",
+	"Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>": "赤：手前 · 緑：画面 · 青：奥\nオレンジ：端に注意 · 灰：不明"
 }

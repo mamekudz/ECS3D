@@ -1,6 +1,6 @@
 [package]
 name = "ecs3d-local"
-version = "0.9.0-beta"
+version = "0.10.0-beta"
 edition = "2021"
 publish = false
 

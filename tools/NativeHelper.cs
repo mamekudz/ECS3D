@@ -34,6 +34,41 @@ class Request {
 }
 
 class NativeHelper {
+    [DataContract]
+    class Release {
+        [DataMember] public string tag_name;
+        [DataMember] public bool draft;
+    }
+
+    // Keep network work off the render thread and out of the helper protocol.
+    static void CheckUpdates(object state) {
+        try {
+            string folder = AppDomain.CurrentDomain.BaseDirectory;
+            string cache = Path.Combine(folder, "ecs3d-latest.txt");
+            if (File.Exists(cache) && DateTime.UtcNow-File.GetLastWriteTimeUtc(cache)<TimeSpan.FromDays(1)) return;
+            var request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(
+                "https://api.github.com/repos/mamekudz/ECS3D/releases?per_page=10");
+            request.UserAgent = "ECS3D-update-check";
+            request.Timeout = request.ReadWriteTimeout = 5000;
+            var reader = new DataContractJsonSerializer(typeof(Release[]));
+            using (var response = request.GetResponse())
+            using (var stream = response.GetResponseStream()) {
+                foreach (Release release in (Release[])reader.ReadObject(stream)) {
+                    if (release.draft || !System.Text.RegularExpressions.Regex.IsMatch(release.tag_name ?? "",
+                        @"^v[0-9]+\.[0-9]+\.[0-9]+(-beta(\.[0-9]+)?)?$")) continue;
+                    string temp = cache+"."+Guid.NewGuid().ToString("N");
+                    try {
+                        File.WriteAllText(temp,release.tag_name);
+                        if (File.Exists(cache)) File.Replace(temp,cache,null);
+                        else File.Move(temp,cache);
+                    } finally { if (File.Exists(temp)) File.Delete(temp); }
+                    return;
+                }
+            }
+        } catch (Exception) {
+            // Offline sessions and read-only installations still render normally.
+        }
+    }
     const string Id = "de.dongleware.ecs3d.local.native";
 #if !NET
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
@@ -125,6 +160,7 @@ class NativeHelper {
         manifest["id"] = Id;
         manifest["api"] = 2;
         manifest["name"] = "ECS3D Local Match Native";
+        System.Threading.ThreadPool.QueueUserWorkItem(CheckUpdates);
         FileStream file = null;
         string line;
         try {

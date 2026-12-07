@@ -3,7 +3,7 @@
     "id": "de.dongleware.ecs3d.preview",
     "name": "ECS3D Preview",
     "category": "ECS3D",
-    "version": "0.9.0-beta",
+    "version": "0.10.0-beta",
     "author": "Meinolf Amekudzi",
     "params": [
         {
@@ -23,7 +23,8 @@
                 "Side by Side Half",
                 "Top and Bottom Half",
                 "Stereo crop",
-                "Wide angle (single eye)"
+                "Wide angle (single eye)",
+                "Disparity / window risk"
             ],
             "default": 0
         },

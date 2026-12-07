@@ -180,5 +180,12 @@
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "Mesurer la sortie sur la plage sélectionnée",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "Entrée → sortie · points indépendants",
 	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "Aller à l’erreur verticale P95 maximale",
-	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "Décalage (% de la largeur, + vers le fond)"
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "Décalage (% de la largeur, + vers le fond)",
+	"Subframe sync (frame blending)<context=\"ECS3D panel\"/>": "Synchronisation sous-image (fusion)",
+	"Optimize keyframes together<context=\"ECS3D panel\"/>": "Optimiser ensemble les images clés",
+	"Update available<context=\"ECS3D panel\"/>": "Mise à jour disponible",
+	"Size (%)<context=\"ECS3D panel\"/>": "Taille (%)",
+	"Speed (%)<context=\"ECS3D panel\"/>": "Vitesse (%)",
+	"Disparity / window risk<context=\"ECS3D panel\"/>": "Disparité / fenêtre",
+	"Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>": "Rouge : devant · Vert : écran · Bleu : derrière\nOrange : risque au bord · Gris : incertain"
 }
