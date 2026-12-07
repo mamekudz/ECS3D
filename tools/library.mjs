@@ -237,7 +237,7 @@ export async function Prepare({cli,modules,installer,python,rust,compile}) {
         "In EffectCraft, choose **Effect > Scan for Effect Helpers**, then **Window > ECS3D**. "+
         "Auto uses Direct3D 11 for dense matching when available and falls back to CPU.\n\n"+
         "For the portable WASM and panel installation, download **"+ZIP+"**.\n\n"+instructions+
-        "\nThe individual WASM downloads are for advanced installation. ECS3DAnalysis.wasm is an internal helper. Local Match is experimental. Synchronization uses a fixed offset with optional subframe interpolation. Back up projects before testing.\n");
+        "\nThe individual WASM downloads are for advanced installation. ECS3DAnalysis.wasm is an internal helper. Local Match is experimental. Synchronization supports optional subframe interpolation and experimental clock drift correction. Back up projects before testing.\n");
     const images = ["effectcraft","videos"].map(name=>"![ECS3D "+name+"](https://raw.githubusercontent.com/mamekudz/ECS3D/"+TAG+"/website/"+name+".webp)").join("\n\n");
     fs.writeFileSync(path.join(work,"pull-request.md"),"# Add ECS3D stereo video effects for EffectCraft\n\n"+
         packages.map(entry=>"- **"+entry.name+"** — "+entry.description).join("\n")+

@@ -3,7 +3,7 @@
     "id": "de.dongleware.ecs3d.preview",
     "name": "ECS3D Preview",
     "category": "ECS3D",
-    "version": "0.10.0-beta",
+    "version": "0.12.0-beta",
     "author": "Meinolf Amekudzi",
     "params": [
         {
@@ -24,7 +24,9 @@
                 "Top and Bottom Half",
                 "Stereo crop",
                 "Wide angle (single eye)",
-                "Disparity / window risk"
+                "Disparity / window risk",
+                "Depth compression / frame break (experimental SBS)",
+                "Separate field (single eye)"
             ],
             "default": 0
         },
@@ -50,21 +52,174 @@
             "id": "radial",
             "name": "Wide angle correction (%)",
             "type": "slider",
-            "min": 0, "max": 95, "default": 0, "decimals": 2
+            "min": 0,
+            "max": 95,
+            "default": 0,
+            "decimals": 2
         },
         {
             "id": "source_fraction",
             "name": "Source width (%)",
             "type": "slider",
-            "min": 1, "max": 100, "default": 100, "decimals": 5
+            "min": 1,
+            "max": 100,
+            "default": 100,
+            "decimals": 5
         },
         {
-            "id": "crop_x", "name": "Shared crop center X (%)", "type": "slider",
-            "min": -50, "max": 50, "default": 0, "decimals": 6
+            "id": "crop_x",
+            "name": "Shared crop center X (%)",
+            "type": "slider",
+            "min": -50,
+            "max": 50,
+            "default": 0,
+            "decimals": 6
         },
         {
-            "id": "crop_y", "name": "Shared crop center Y (%)", "type": "slider",
-            "min": -50, "max": 50, "default": 0, "decimals": 6
+            "id": "crop_y",
+            "name": "Shared crop center Y (%)",
+            "type": "slider",
+            "min": -50,
+            "max": 50,
+            "default": 0,
+            "decimals": 6
+        },
+        {
+            "id": "compression",
+            "name": "Depth compression (%)",
+            "type": "slider",
+            "min": 0,
+            "max": 80,
+            "default": 0,
+            "decimals": 2
+        },
+        {
+            "id": "bars",
+            "name": "Top and bottom bars (% each)",
+            "type": "slider",
+            "min": 0,
+            "max": 45,
+            "default": 0,
+            "decimals": 2
+        },
+        {
+            "id": "break_mask",
+            "name": "Frame break",
+            "type": "popup",
+            "options": [
+                "Off",
+                "Ellipse",
+                "Connected foreground inside ellipse"
+            ],
+            "default": 0
+        },
+        {
+            "id": "mask_left_x",
+            "name": "left x (%)",
+            "type": "slider",
+            "min": -50,
+            "max": 150,
+            "default": 50,
+            "decimals": 2
+        },
+        {
+            "id": "mask_right_x",
+            "name": "right x (%)",
+            "type": "slider",
+            "min": -50,
+            "max": 150,
+            "default": 50,
+            "decimals": 2
+        },
+        {
+            "id": "mask_left_y",
+            "name": "left y (%)",
+            "type": "slider",
+            "min": -50,
+            "max": 150,
+            "default": 50,
+            "decimals": 2
+        },
+        {
+            "id": "mask_right_y",
+            "name": "right y (%)",
+            "type": "slider",
+            "min": -50,
+            "max": 150,
+            "default": 50,
+            "decimals": 2
+        },
+        {
+            "id": "mask_width",
+            "name": "Mask width (%)",
+            "type": "slider",
+            "min": 1,
+            "max": 200,
+            "default": 25,
+            "decimals": 2
+        },
+        {
+            "id": "mask_height",
+            "name": "Mask height (%)",
+            "type": "slider",
+            "min": 1,
+            "max": 200,
+            "default": 45,
+            "decimals": 2
+        },
+        {
+            "id": "feather",
+            "name": "Mask feather (px)",
+            "type": "slider",
+            "min": 0,
+            "max": 100,
+            "default": 5,
+            "decimals": 2
+        },
+        {
+            "id": "center_x",
+            "name": "Optical center X offset (%)",
+            "type": "slider",
+            "min": -20,
+            "max": 20,
+            "default": 0,
+            "decimals": 3
+        },
+        {
+            "id": "center_y",
+            "name": "Optical center Y offset (%)",
+            "type": "slider",
+            "min": -20,
+            "max": 20,
+            "default": 0,
+            "decimals": 3
+        },
+        {
+            "id": "p1",
+            "name": "Tangential P1 (%)",
+            "type": "slider",
+            "min": -5,
+            "max": 5,
+            "default": 0,
+            "decimals": 3
+        },
+        {
+            "id": "p2",
+            "name": "Tangential P2 (%)",
+            "type": "slider",
+            "min": -5,
+            "max": 5,
+            "default": 0,
+            "decimals": 3
+        },
+        {
+            "id": "field",
+            "name": "Field parity",
+            "type": "slider",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "decimals": 3
         }
     ]
 }

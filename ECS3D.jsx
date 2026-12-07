@@ -42,8 +42,89 @@ function remapMotion(comp,layer,start,rate) {
     comp.frameBlending=true;
 }
 
-function CreateStereoPair(left, right, offset, motion) {
+// Estimate local clock offsets in independent windows. Reject isolated peaks
+// and keep the fixed offset when the observations cannot establish drift.
+function ClockCurve(left,right,offset,events) {
+    var guess=Math.round(offset), timing=StereoTiming(left,right,guess), fps=timing.fps;
+    var count=Math.min(9,Math.floor(timing.frames/Math.max(60,2*fps)));
+    if (count<3) return [];
+    var length=Math.min(Math.floor(timing.frames/count),Math.round(6*fps));
+    var radius=Math.min(12,Math.floor(length/6)), observations=[];
+    var active=app.project.activeItem;
+    try {
+        for (var i=0;i<count;i++) {
+            var first=Math.round((timing.frames-length)*i/(count-1));
+            var center=timing.left+first+Math.floor(length/2);
+            var audio=null, video=null;
+            if (left.hasAudio && right.hasAudio) {
+                try {
+                    var a=AudioEnvelope(left,timing.left+first,length,fps);
+                    var b=AudioEnvelope(right,timing.right+first,length,fps);
+                    audio=guess+EnvelopeOffset(a,b,-radius,radius,true);
+                } catch (ignored) {}
+            }
+            try {video=FindStereoOffset(left,right,center,guess,radius,true,events);} catch (ignored) {}
+            if (audio!==null && video!==null && Math.abs(audio-video)>1) continue;
+            var value=audio===null?video:audio;
+            if (value!==null && Math.abs(value-guess)<radius-0.5)
+                observations.push({frame:center,offset:value,audio:audio,video:video});
+        }
+    } finally {if (active && active.layers) active.openInViewer();}
+    if (observations.length<3) return [];
+    var slopes=[];
+    for (var i=0;i<observations.length;i++) {
+        for (var j=0;j<i;j++) {
+            var a=observations[j], b=observations[i];
+            slopes.push((b.offset-a.offset)/(b.frame-a.frame));
+        }
+    }
+    var slope=Quantile(slopes,0.5);
+    var intercept=Quantile(observations.map(function(p){return p.offset-slope*p.frame;}),0.5);
+    var good=observations.filter(function(p){return Math.abs(p.offset-intercept-slope*p.frame)<=0.45;});
+    if (good.length<3 || good[good.length-1].frame-good[0].frame<timing.frames*0.45 ||
+        Math.abs(slope)*timing.frames<0.2 || Math.abs(slope)>0.01) return [];
+    return good;
+}
+
+function ClockOffset(curve,frame) {
+    var i=1;
+    while (i<curve.length-1 && frame>curve[i].frame) i++;
+    var a=curve[i-1], b=curve[i];
+    return a.offset+(b.offset-a.offset)*(frame-a.frame)/(b.frame-a.frame);
+}
+
+function SeparateFields(source,order) {
+    var fps=source.frameRate*2;
+    var comp=app.project.items.addComp(source.name+" · "+order,source.width,source.height,
+        source.pixelAspect,source.duration,fps);
+    try {
+        var layer=comp.layers.add(source);
+        var effect=layer.property("ADBE Effect Parade").addProperty("ECS3D Preview");
+        effect.property(1).setValue(16);
+        var parity=effect.property(22);
+        parity.expression="(Math.floor(time*"+fps+"+0.001)+"+(order==="BFF"?1:0)+")%2";
+        var first=parity.valueAtTime(0,false), second=parity.valueAtTime(1/fps,false);
+        if (first===second || first!==(order==="BFF"?1:0)) throw Error("Field timing unavailable");
+        return comp;
+    } catch(error) {comp.remove();throw error;}
+}
+
+function CreateStereoPair(left, right, offset, motion, curve) {
     var timing = StereoTiming(left,right,offset);
+    var variable=curve && curve.length>=2;
+    if (variable) {
+        timing.left=Math.max(0,Math.ceil(-ClockOffset(curve,0)));
+        while (timing.left+ClockOffset(curve,timing.left)<0) timing.left++;
+        timing.right=timing.left+ClockOffset(curve,timing.left);
+        timing.frames=Math.floor(left.duration*timing.fps+0.0001)-timing.left;
+        var lastRight=right.duration*timing.fps-1;
+        while (timing.frames>0) {
+            var last=timing.left+timing.frames-1;
+            if (last+ClockOffset(curve,last)<=lastRight+0.00001) break;
+            timing.frames--;
+        }
+        if (timing.frames<1) throw Error("No overlapping frames");
+    }
     var duration = timing.frames/timing.fps, width = left.width;
     var names = {}, name = "ECS3D Stereo", number = 1;
     for (var i=1;i<=app.project.numItems;i++) names[app.project.item(i).name]=true;
@@ -52,12 +133,28 @@ function CreateStereoPair(left, right, offset, motion) {
     var blends=[];
     function eye(source,label,first,x) {
         var fraction=first-Math.floor(first);
-        if (fraction>0) {
+        var clock=variable && label==="Right";
+        if (fraction>0 || clock) {
             var mix=app.project.items.addComp(name+" "+label+" · subframe",width,left.height,
                 left.pixelAspect,source.duration,timing.fps);
             blends.push(mix);
             mix.comment="ECS3D.subframe.v1 "+fraction;
-            if (motion) {
+            if (clock) {
+                var raw=mix.layers.add(source);
+                remapMotion(mix,raw,fraction/timing.fps,1);
+                if (!motion) raw.frameBlendingType=4013;
+                var map=raw.property("ADBE Time Remapping");
+                var samples=[timing.left];
+                for (var n=0;n<curve.length;n++)
+                    if (curve[n].frame>timing.left && curve[n].frame<timing.left+timing.frames)
+                        samples.push(curve[n].frame);
+                samples.push(timing.left+timing.frames-1);
+                for (var n=0;n<samples.length;n++) {
+                    var frame=samples[n];
+                    map.setValueAtTime((Math.floor(first)+frame-timing.left)/timing.fps,
+                        (frame+ClockOffset(curve,frame))/timing.fps);
+                }
+            } else if (motion) {
                 remapMotion(mix,mix.layers.add(source),fraction/timing.fps,1);
             } else {
                 mix.layers.add(source);
@@ -97,7 +194,7 @@ function CreateStereoPair(left, right, offset, motion) {
 
 // Compare changes between frames. Static backgrounds and constant exposure
 // differences contribute nothing. Each candidate uses the same left frames.
-function MotionTrace(text,layer,first,last,fps) {
+function MotionTrace(text,layer,first,last,fps,events,eye) {
     var trace=[], previous=null;
     for (var frame=first;frame<=last;frame++) {
         var pixels=[], delta=[];
@@ -106,9 +203,35 @@ function MotionTrace(text,layer,first,last,fps) {
         if (previous) {
             for (var i=0;i<pixels.length;i++)
                 delta.push(pixels[i][3]-previous[i][3]);
+            if (events) {
+                // Normal optical flow from the brightness constraint on the
+                // same 8 × 5 cells. Suppress flat regions and extreme velocities.
+                var horizontal=[], vertical=[];
+                for (var j=0;j<40;j++) {
+                    var gx=(previous[j%8===7?j:j+1][3]-previous[j%8===0?j:j-1][3])/2;
+                    var gy=(previous[j>=32?j:j+8][3]-previous[j<8?j:j-8][3])/2;
+                    var factor=-delta[j]/(gx*gx+gy*gy+0.0004);
+                    horizontal.push(0.04*Clamp(factor*gx,-1,1));
+                    vertical.push(0.04*Clamp(factor*gy,-1,1));
+                }
+                delta=delta.concat(horizontal,vertical);
+            }
             trace.push(delta);
         }
         previous=pixels;
+    }
+    if (events) {
+        var energy=trace.map(function(row){
+            var sum=0;
+            for (var j=0;j<40;j++) sum+=Math.abs(row[j]);
+            return sum/40;
+        });
+        for (var i=1;i+1<energy.length;i++) {
+            var surrounding=Math.min(energy[i-1],energy[i+1]);
+            var repeated=surrounding>0.002 && energy[i]<0.05*surrounding;
+            var jump=energy[i]>0.015 && energy[i]>4*Math.max(energy[i-1],energy[i+1]);
+            if (repeated || jump) events.push({eye:eye,frame:first+i+1,kind:repeated?"repeat?":"jump?"});
+        }
     }
     return trace;
 }
@@ -254,7 +377,7 @@ function StartEyeOrder(pair) {
             }
         } finally {
             temp.remove();
-            if (!app.project.activeItem || app.project.activeItem.id!==active.id) active.openInViewer();
+            if (active && active.layers && (!app.project.activeItem || app.project.activeItem.id!==active.id)) active.openInViewer();
         }
         var vote=EyeOrderVote(StereoMatches(pixels[0],pixels[1],w,h,0.30),w/h);
         votes+=Math.abs(vote);
@@ -266,7 +389,7 @@ function StartEyeOrder(pair) {
     return {step:step};
 }
 
-function FindStereoOffset(left,right,center,guess,radius,subframe) {
+function FindStereoOffset(left,right,center,guess,radius,subframe,events) {
     guess=Math.round(guess);
     var timing=StereoTiming(left,right,guess), fps=timing.fps;
     var minimum=guess-radius, maximum=guess+radius;
@@ -283,8 +406,8 @@ function FindStereoOffset(left,right,center,guess,radius,subframe) {
         var a=temp.layers.add(left), b=temp.layers.add(right);
         var probe=temp.layers.addText("ECS3D");
         var text=probe.property("ADBE Text Properties").property("ADBE Text Document");
-        return MotionOffset(MotionTrace(text,a,first,last,fps),
-            MotionTrace(text,b,first+minimum,last+maximum,fps),minimum,subframe);
+        return MotionOffset(MotionTrace(text,a,first,last,fps,events,"L"),
+            MotionTrace(text,b,first+minimum,last+maximum,fps,events,"R"),minimum,subframe);
     } finally {
         temp.remove();
         if (!app.project.activeItem || app.project.activeItem.id!==active.id) active.openInViewer();
@@ -954,36 +1077,22 @@ function StereoMatches(left, right, w, h, horizontalRange) {
 }
 
 // AES3D selection and crossover. A fixed seed makes repeated analyses reproducible.
-function EvolveStereo(seed, points, width, enabled, error) {
+// The caller defines fitness and admissible transforms. Keep the incumbent
+// even if every proposed mutation violates a constraint.
+function SearchGeometry(initial,genes,spread,low,high,evaluate,limit) {
+    var seed=initial.key, population=[initial];
+    function rank(a,b) { return a.fitness-b.fitness; }
     var state = 42;
     function random() {
         state = state * 16807 % 2147483647;
         return state / 2147483647;
     }
-    function evaluate(key) {
-        var sum = 0;
-        var weight=0;
-        for (var i=0;i<points.length;i++) {
-            var importance=points[i].manual ? 4 : 1;
-            sum+=importance*Math.abs(error(points[i],key));
-            weight+=importance;
-        }
-        var distortion=Math.abs(key[3]-1)+0.25*(Math.abs(key[4])+Math.abs(key[5]));
-        return {key:key, vertical:sum/weight, fitness:sum/weight+Math.min(0.1,0.004*width*distortion)};
-    }
-    function rank(a, b) { return a.fitness - b.fitness; }
-    var genes = [];
-    for (var id = 1; id <= 5; id++) if (enabled(id)) genes.push(id);
-    var initial = evaluate(seed);
-    var population = [initial];
-    var spread = [0, 0.5, width / 200, 0.015, 0.025, 0.025];
-    var low = [0, -10, -width*0.12, 0.85, -0.2, -0.2];
-    var high = [0, 10, width*0.12, 1.15, 0.2, 0.2];
     var generation = 0;
-    while (genes.length && generation < 500 && population[0].vertical > 0.5) {
+    var stagnant=0, checkpoint=initial.fitness;
+    while (genes.length && generation<limit && stagnant<60 && !population[0].done) {
         var next = population.slice(0, 5);
         var radius = Math.pow(0.985, generation);
-        while (next.length < 10) {
+        while (next.length < 16) {
             var a = population[Math.floor(random()*Math.min(5,population.length))].key;
             var b = population[Math.floor(random()*Math.min(5,population.length))].key;
             var child = seed.slice();
@@ -997,10 +1106,99 @@ function EvolveStereo(seed, points, width, enabled, error) {
             next.push(evaluate(child));
         }
         population = next.sort(rank);
+        if (checkpoint-population[0].fitness>0.0001) {
+            checkpoint=population[0].fitness;
+            stagnant=0;
+        } else stagnant++;
         generation++;
     }
-    return {key:population[0].key, generations:generation,
-        beforePx:initial.vertical, afterPx:population[0].vertical};
+    return {best:population[0],generations:generation};
+}
+
+function EvolveStereo(seed, points, width, enabled, error) {
+    function evaluate(key) {
+        var sum = 0;
+        var weight=0;
+        for (var i=0;i<points.length;i++) {
+            var importance=points[i].manual ? 4 : 1;
+            sum+=importance*Math.abs(error(points[i],key));
+            weight+=importance;
+        }
+        var distortion=Math.abs(key[3]-1)+0.25*(Math.abs(key[4])+Math.abs(key[5]));
+        return {key:key, vertical:sum/weight, done:sum/weight<=0.15, fitness:sum/weight+Math.min(0.1,0.004*width*distortion)};
+    }
+    var genes = [];
+    for (var id = 1; id <= 5; id++) if (enabled(id)) genes.push(id);
+    var initial = evaluate(seed);
+    var spread = [0, 0.5, width / 200, 0.015, 0.025, 0.025];
+    var low = [0, -10, -width*0.12, 0.85, -0.2, -0.2];
+    var high = [0, 10, width*0.12, 1.15, 0.2, 0.2];
+    var search=SearchGeometry(initial,genes,spread,low,high,evaluate,500);
+    var generation=search.generations;
+    var best=search.best;
+    if (genes.length) {
+        var refined=evaluate(RefineGeometry(best.key,points,width,genes,low,high));
+        if (refined.fitness<best.fitness && SafeSmoothing(points,best.key,refined.key,width)) best=refined;
+    }
+    return {key:best.key, generations:generation,
+        beforePx:initial.vertical, afterPx:best.vertical};
+}
+
+// Damped least squares for the script path. Scale each diagonal by its
+// own curvature because degrees, pixels and perspective have different units.
+function RefineGeometry(key,points,width,axes,low,high) {
+    function loss(k) {
+        var total=0;
+        for (var i=0;i<points.length;i++) {
+            var e=VerticalError(points[i],k,width);
+            total+=(points[i].manual?4:1)*Math.sqrt(0.01+e*e);
+        }
+        return total;
+    }
+    var best=loss(key), damping=0.001;
+    for (var step=0;step<20 && damping<=1e6;step++) {
+        var matrix=[[],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0],[0,0,0,0,0,0,0]];
+        var angle=key[1]*Math.PI/180, sin=Math.sin(angle), cos=Math.cos(angle);
+        for (var n=0;n<points.length;n++) {
+            var p=points[n], d=1+key[4]*p.x+key[5]*p.y;
+            var y=width*(sin*p.x+cos*p.y), predicted=(key[3]*y+key[2])/d;
+            var error=predicted-width*p.target;
+            var jac=[0,width*key[3]*(cos*p.x-sin*p.y)*Math.PI/(180*d),
+                1/d,y/d,-predicted*p.x/d,-predicted*p.y/d];
+            var weight=(p.manual?4:1)/Math.sqrt(0.01+error*error);
+            for (var i=0;i<axes.length;i++) {
+                var row=matrix[axes[i]], factor=weight*jac[axes[i]];
+                for (var j=0;j<axes.length;j++) row[axes[j]]+=factor*jac[axes[j]];
+                row[6]-=factor*error;
+            }
+        }
+        for (var i=0;i<axes.length;i++) {
+            var id=axes[i];
+            matrix[id][id]=matrix[id][id]*(1+damping)+1e-8;
+        }
+        for (var i=0;i<axes.length;i++) {
+            var id=axes[i], pivot=matrix[id], divisor=pivot[id];
+            for (var col=1;col<=6;col++) pivot[col]/=divisor;
+            for (var j=0;j<axes.length;j++) {
+                if (i===j) continue;
+                var row=matrix[axes[j]], multiplier=row[id];
+                for (var col=1;col<=6;col++) row[col]-=multiplier*pivot[col];
+            }
+        }
+        var candidate=key.slice();
+        for (var i=0;i<axes.length;i++) {
+            var id=axes[i];
+            candidate[id]=Clamp(key[id]+matrix[id][6],low[id],high[id]);
+        }
+        var value=loss(candidate);
+        if (!(value<best)) { damping*=10; continue; }
+        key=candidate;
+        if (best-value<1e-9) break;
+        best=value;
+        damping=Math.max(1e-8,damping/3);
+    }
+    return key;
 }
 
 function VerticalError(p,k,width) {
@@ -1029,7 +1227,12 @@ function HeightStats(points,key,width) {
 
 function SafeSmoothing(points,current,candidate,width) {
     if (!points.length) return true;
-    var before=HeightStats(points,current,width),after=HeightStats(points,candidate,width);
+    return WithinHeightBudget(points,HeightStats(points,current,width),candidate,width);
+}
+
+function WithinHeightBudget(points,before,candidate,width) {
+    if (!points.length) return true;
+    var after=HeightStats(points,candidate,width);
     return after.mean<=before.mean+0.25 && after.median<=before.median+0.25 &&
         (points.length<20 || after.p95<=before.p95+0.25);
 }
@@ -1119,6 +1322,13 @@ function FitStereo(pairs, width, selected, initial, seed) {
             steps[id]*=0.72;
         }
     }
+    var axes=[];
+    for (var id=1;id<=5;id++) if (enabled(id)) axes.push(id);
+    if (axes.length) {
+        var numerical=RefineGeometry(initial,pairs,width,axes,
+            [0,-10,-width*0.12,0.85,-0.2,-0.2],[0,10,width*0.12,1.15,0.2,0.2]);
+        if (loss(numerical)<best) key=numerical;
+    }
     var errors=[], good=[];
     for (var i=0;i<pairs.length;i++) errors.push(Math.abs(error(pairs[i],key)));
     var residual=median(errors);
@@ -1196,10 +1406,21 @@ function MatchColor(points, key, enabled) {
     }
 }
 
+// Relative weights for temporal continuity, crop, depth limits, window edges
+// and horizontal shape. The vertical residual is always measured in pixels.
+var stereoGoals=[
+    [1,1,1,1,1],[4,3,1,1,1],[0.2,0.2,0.5,0.5,0.5],
+    [1,6,1,1,3],[2,1,5,5,1],[1,1,0.4,0.3,2]
+];
+function GoalWeights(options) {
+    return options.weights || stereoGoals[options.goal || 0] || stereoGoals[0];
+}
+
 function RefineStereoBalance(fit,validation,editable,width,height,options,previous,priorDepth,elapsed,focus) {
     var axes=editable.filter(function(id){return id>=1 && id<=5;});
     if (!axes.length || !fit.good.length) return;
     var original=fit.key.slice(), best=original;
+    var weights=GoalWeights(options);
     var depthEditable=editable.indexOf(6)>=0;
     var continuity=previous && elapsed>0 ? Math.exp(-elapsed/2) : 0;
     var neutral=[0,0,0,1,0,0,0];
@@ -1230,10 +1451,16 @@ function RefineStereoBalance(fit,validation,editable,width,height,options,previo
         var distortion=Math.abs(k[3]-1)+0.25*(Math.abs(k[4])+Math.abs(k[5]));
         // Convert normalized penalties to pixels. Vertical accuracy remains the primary term.
         return MeanError(fit.good,k,width)+width*(
-            (0.018*change+0.09*continuity*motion)/fit.good.length+
-            0.004*distortion+0.006*(1-100/zoom)+0.035*overflow/100);
+            (0.018*weights[4]*change+0.09*weights[0]*continuity*motion)/fit.good.length+
+            0.004*distortion+0.006*weights[1]*(1-100/zoom)+0.035*weights[2]*overflow/100+0.012*weights[3]*depth.edgeRisk/100);
     }
     var bestScore=score(original);
+    var fittedStats=HeightStats(fit.good,original,width);
+    var controlStats=HeightStats(validation,original,width);
+    function acceptable(candidate) {
+        return WithinHeightBudget(fit.good,fittedStats,candidate,width) &&
+            WithinHeightBudget(validation,controlStats,candidate,width);
+    }
     function consider(target,amount,axis) {
         var candidate=best.slice(), changed=false;
         for (var i=0;i<axes.length;i++) {
@@ -1242,8 +1469,7 @@ function RefineStereoBalance(fit,validation,editable,width,height,options,previo
             candidate[id]+=amount*(target[id]-candidate[id]);
             if (candidate[id]!==best[id]) changed=true;
         }
-        if (!changed || !SafeSmoothing(fit.good,original,candidate,width) ||
-            !SafeSmoothing(validation,original,candidate,width)) return;
+        if (!changed || !acceptable(candidate)) return;
         var value=score(candidate);
         if (value<bestScore) {best=candidate;bestScore=value;}
     }
@@ -1253,6 +1479,20 @@ function RefineStereoBalance(fit,validation,editable,width,height,options,previo
             consider(neutral,amount,axes[j]);
             if (continuity) consider(previous,amount,axes[j]);
         }
+    }
+    // Explore coupled changes near the accepted solution. The score includes
+    // crop, depth, edge risk and continuity, so it need not be differentiable.
+    if (isFinite(bestScore)) {
+        var spread=[0,12/width,0.2,0.5/width,1/width,1/width];
+        var low=[0,-10,-width*0.12,0.85,-0.2,-0.2];
+        var high=[0,10,width*0.12,1.15,0.2,0.2];
+        var evaluate=function(candidate){
+            var fitness=Infinity;
+            if (acceptable(candidate)) fitness=score(candidate);
+            return {key:candidate,fitness:fitness};
+        };
+        var search=SearchGeometry({key:best,fitness:bestScore},axes,spread,low,high,evaluate,5);
+        best=search.best.key;
     }
     fit.key=best;
 }
@@ -1266,7 +1506,7 @@ function DepthAt(points, key, width, options, editable, previous, elapsed, focus
         var disparity=100*(projected-p.leftX);
         disparities.push(disparity);
         var dx=p.leftX+0.5-focus[0], dy=p.target-focus[1];
-        samples.push({x:p.leftX+0.5, disparity:disparity, distance:dx*dx+dy*dy});
+        samples.push({x:p.leftX+0.5,y:p.target,disparity:disparity,distance:dx*dx+dy*dy});
     }
     var near=Quantile(disparities,0.05), far=Quantile(disparities,0.95);
     var low=-options.front-near, high=options.back-far;
@@ -1302,17 +1542,58 @@ function DepthAt(points, key, width, options, editable, previous, elapsed, focus
         shift+=options.offset || 0;
         key[6]=width*shift/100;
     }
-    var edge=false, bins=[], front=near+shift, back=far+shift;
+    var edge=false, edgeRisk=0, bins=[], regions=[], front=near+shift, back=far+shift;
     for (var i=0;i<17;i++) bins.push(0);
     var limit=Math.max(0.01,options.front,options.back,Math.abs(front),Math.abs(back));
     for (var i=0;i<samples.length;i++) {
         var s=samples[i], d=s.disparity+shift;
         bins[Clamp(Math.round(8+8*d/limit),0,16)]++;
-        if (d<0 && (s.x<0.1 || s.x+d/100>0.9)) edge=true;
+        var distance=Math.min(s.x+d/100,1-s.x);
+        if (d<0 && distance<0.1) {
+            edge=true;
+            var side=s.x<0.5?"L":"R", region=null;
+            for (var j=0;j<regions.length;j++) {
+                var r=regions[j];
+                if (r.side===side && Math.abs(r.y-s.y)<0.06 && Math.abs(r.depth-d)<1) {
+                    region=r;
+                    break;
+                }
+            }
+            if (!region) {
+                region={side:side,y:s.y,depth:d,count:0};
+                regions.push(region);
+            }
+            region.count++;
+            region.y+=(s.y-region.y)/region.count;
+            region.depth+=(d-region.depth)/region.count;
+            edgeRisk=Math.max(edgeRisk,-d*Clamp(1-distance/0.1,0,1));
+        }
     }
-    return {front:front,back:back,shift:shift,baseShift:baseShift===undefined ? shift : baseShift,bins:bins,limit:limit,edge:edge,
+    return {front:front,back:back,shift:shift,baseShift:baseShift===undefined ? shift : baseShift,bins:bins,limit:limit,edge:edge,edgeRisk:edgeRisk,regions:regions,
         exceeded:front < -options.front-0.001 || back > options.back+0.001,
         mask:Clamp(-front,0,10)};
+}
+
+// Associate nearby edge clusters across consecutive measurements. IDs
+// describe a risk region, not the identity of a person or object.
+function TrackEdgeRegions(quality) {
+    var previous=[], nextId=1;
+    for (var i=0;i<quality.length;i++) {
+        var q=quality[i], current=q.depth && q.depth.regions || [], used={};
+        if (q.cut) previous=[];
+        for (var j=0;j<current.length;j++) {
+            var region=current[j], best=1, id=0;
+            for (var k=0;k<previous.length;k++) {
+                var prior=previous[k];
+                if (prior.side!==region.side || used[prior.id]) continue;
+                var distance=Math.abs(prior.y-region.y)/0.12+Math.abs(prior.depth-region.depth)/2;
+                if (distance<best) {best=distance;id=prior.id;}
+            }
+            region.id=id || nextId++;
+            used[region.id]=true;
+        }
+        previous=current;
+    }
 }
 
 function WindowProperty(layer, left) {
@@ -1512,6 +1793,130 @@ function StartOutputCheck(target,range,seconds,show) {
 
 // Simultaneous neighbour updates penalize changes in velocity on irregular time grids.
 // Compare every pass with the measured baseline, so error allowances cannot accumulate.
+// Each gene mixes an entire parameter curve with its smoothed alternative.
+// Evaluate all frames of one shot together. Never interpolate across a cut.
+function EvolveShot(result,samples,width,options,baseline,filtered,start,end) {
+    if (end-start<3) return;
+    var weights=GoalWeights(options);
+    var genes=[], spread=[], low=[], high=[];
+    for (var axis=1;axis<=5;axis++) {
+        var changes=false;
+        for (var i=start;i<end;i++) if (baseline[i][axis]!==filtered[i][axis]) changes=true;
+        if (changes) genes.push(axis);
+        spread[axis]=0.5;
+        low[axis]=0;
+        high[axis]=1;
+    }
+    if (!genes.length) return;
+    function blend(i,mix) {
+        var k=baseline[i].slice();
+        for (var j=0;j<genes.length;j++) {
+            var id=genes[j];
+            k[id]+=mix[id]*(filtered[i][id]-k[id]);
+        }
+        return k;
+    }
+    var controls=samples.slice(start,end).map(function(sample,j){
+        return [HeightStats(sample.points,baseline[start+j],width),
+            HeightStats(sample.validation,baseline[start+j],width)];
+    });
+    function evaluate(mix) {
+        var cost=0, previous=null, velocity=null, priorDepth=null;
+        for (var i=start;i<end;i++) {
+            var k=blend(i,mix), sample=samples[i], limits=controls[i-start];
+            if (!WithinHeightBudget(sample.points,limits[0],k,width) ||
+                !WithinHeightBudget(sample.validation,limits[1],k,width))
+                return {key:mix,fitness:Infinity};
+            var dt=previous ? Math.max(0.001,k[0]-previous[0]) : 0;
+            var depth=DepthAt(sample.points,k,width,options,result.automaticIds[i].indexOf(6)>=0,
+                priorDepth,dt,sample.focus);
+            cost+=MeanError(sample.points,k,width)+width*0.00012*weights[3]*depth.edgeRisk;
+            cost+=width*0.00035*weights[2]*(Math.max(0,-options.front-depth.front)+Math.max(0,depth.back-options.back));
+            var scale=[0,width*Math.PI/360,1,width/2,width/4,width/4,1];
+            var crop=Math.abs(k[1])*scale[1]+Math.abs(k[2])+Math.abs(k[3]-1)*width+
+                (Math.abs(k[4])+Math.abs(k[5]))*width/4+Math.abs(k[6])/2;
+            cost+=0.006*weights[1]*crop;
+            if (previous) {
+                var speed=[];
+                for (var id=1;id<=6;id++) {
+                    speed[id]=(k[id]-previous[id])*scale[id]/dt;
+                    if (velocity) cost+=0.12*weights[0]*Math.abs(speed[id]-velocity[id]);
+                }
+                velocity=speed;
+            }
+            previous=k;
+            priorDepth=depth;
+        }
+        return {key:mix,fitness:cost};
+    }
+    var raw=evaluate([0,0,0,0,0,0]), smooth=evaluate([0,1,1,1,1,1]);
+    var initial=smooth.fitness<raw.fitness?smooth:raw;
+    var winner=SearchGeometry(initial,genes,spread,low,high,evaluate,5).best;
+    for (var i=start;i<end;i++) result.keys[i]=blend(i,winner.key);
+}
+
+// Invert the renderer's radial and tangential sampling map for measured points.
+// Coordinates are in eye widths relative to the optical centre.
+function LensPoint(x,y,model,aspect) {
+    var cx=model[1]/100, cy=model[2]*aspect/100;
+    var u=2*(x-cx), v=2*(y-cy), a=u, b=v;
+    var p=model[3]/100, q=model[4]/100;
+    for (var i=0;i<5;i++) {
+        var r=a*a+b*b;
+        var next=u-2*p*a*b-q*(r+2*a*a);
+        b=v-p*(r+2*b*b)-2*q*a*b;
+        a=next;
+    }
+    var scale=1-model[0]*(a*a+b*b)/100;
+    if (scale<0.05) return null;
+    return [cx+a/(2*Math.sqrt(scale)),cy+b/(2*Math.sqrt(scale))];
+}
+
+// Compare lens models across frames. Refit the nuisance stereo transform on
+// training matches for each frame, then rank lens models on separate points.
+function EstimateOptics(saved,width,height) {
+    var sets=[], aspect=height/width;
+    for (var i=0;i<saved.quality.length;i+=Math.max(1,Math.ceil(saved.quality.length/6))) {
+        var refs=saved.quality[i].references || [];
+        if (refs.length>=25) sets.push(refs.filter(function(_,j){return j%Math.ceil(refs.length/64)===0;}));
+    }
+    if (!sets.length) throw Error("Need at least 25 reference pairs");
+    function score(values) {
+        var left=values.slice(0,5), right=values.slice(5), total=0;
+        for (var i=0;i<sets.length;i++) {
+            var train=[], test=[];
+            for (var j=0;j<sets[i].length;j++) {
+                var r=sets[i][j], a=LensPoint(r[0],r[1],left,aspect), b=LensPoint(r[2],r[3],right,aspect);
+                if (!a || !b) return Infinity;
+                (j%4?train:test).push({x:b[0],y:b[1],target:a[1]});
+            }
+            var k=RefineGeometry([0,0,0,1,0,0],train,width,[1,2,3,4,5],
+                [0,-10,-width*0.12,0.85,-0.2,-0.2],[0,10,width*0.12,1.15,0.2,0.2]);
+            total+=MeanError(test,k,width);
+        }
+        var penalty=0;
+        for (var n=0;n<values.length;n++) penalty+=Math.abs(values[n])*[0.001,0.003,0.003,0.03,0.03][n%5];
+        return total/sets.length+penalty;
+    }
+    var model=[0,0,0,0,0,0,0,0,0,0], before=score(model), best=before;
+    for (var pass=0;pass<4;pass++) {
+        // Try shared radial changes first, then independent optical parameters.
+        for (var axis=-1;axis<10;axis++) {
+            var id=Math.max(0,axis), type=id%5, base=model.slice();
+            var step=[32,4,4,0.5,0.5][type]/Math.pow(2,pass);
+            var limit=[95,20,20,5,5][type];
+            for (var sign=-1;sign<=1;sign+=2) {
+                var candidate=base.slice();
+                candidate[id]=Clamp(base[id]+sign*step,type===0?0:-limit,limit);
+                if (axis===-1) candidate[5]=candidate[0];
+                var value=score(candidate);
+                if (value<best) {best=value;model=candidate;}
+            }
+        }
+    }
+    return {model:model,before:before,after:best,frames:sets.length};
+}
+
 function BalanceTimeline(result, samples, width, options) {
     var keys=result.keys, quality=result.quality;
     if (keys.length<3 || !options.joint) return;
@@ -1519,27 +1924,49 @@ function BalanceTimeline(result, samples, width, options) {
     for (var pass=0;pass<4;pass++) {
         var next=keys.slice();
         for (var i=1;i<keys.length-1;i++) {
-            if (quality[i].cut || quality[i+1].cut) continue;
+            if (quality[i].cut || quality[i+1].cut || quality[i].model==="original") continue;
             var left=keys[i-1], right=keys[i+1], current=keys[i];
             var dt=current[0]-left[0], span=right[0]-left[0];
             if (!(dt>0 && span>dt)) continue;
             var ids=result.automaticIds[i], sample=samples[i];
+            // Compare the actual fit against the cost of an abrupt change.
+            // All candidates in a pass see the same two neighbours.
+            var predictedKey=current.slice();
+            for (var axis=1;axis<=5;axis++) {
+                if (ids.indexOf(axis)>=0) predictedKey[axis]=left[axis]+(right[axis]-left[axis])*dt/span;
+            }
+            var cost=function(k){
+                var drift=0;
+                for (var n=0;n<sample.points.length;n++) {
+                    var p=sample.points[n];
+                    drift+=Math.abs(VerticalError(p,k,width)-VerticalError(p,predictedKey,width));
+                }
+                return MeanError(sample.points,k,width)+0.35*GoalWeights(options)[0]*drift/sample.points.length;
+            };
+            var bestCost=cost(current);
             for (var strength=0.5;strength>=0.03125;strength/=2) {
                 var candidate=current.slice();
                 for (var axis=1;axis<=5;axis++) {
                     if (ids.indexOf(axis)<0) continue;
-                    var predicted=left[axis]+(right[axis]-left[axis])*dt/span;
-                    candidate[axis]+=strength*(predicted-current[axis]);
+                    candidate[axis]+=strength*(predictedKey[axis]-current[axis]);
                 }
-                if (SafeSmoothing(sample.points,baseline[i],candidate,width) &&
+                var candidateCost=cost(candidate);
+                if (candidateCost<bestCost && SafeSmoothing(sample.points,baseline[i],candidate,width) &&
                     SafeSmoothing(sample.validation,baseline[i],candidate,width)) {
                     next[i]=candidate;
-                    break;
+                    bestCost=candidateCost;
                 }
             }
         }
         keys=next;
     }
+    var start=0;
+    for (var end=1;end<=keys.length;end++) {
+        if (end<keys.length && !quality[end].cut) continue;
+        EvolveShot(result,samples,width,options,baseline,keys,start,end);
+        start=end;
+    }
+    keys=result.keys;
     for (var i=0;i<keys.length;i++) {
         var key=keys[i], q=quality[i], sample=samples[i];
         var prior=i && !q.cut ? quality[i-1].depth : null;
@@ -1641,8 +2068,8 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
             var measured=HeightStats(points,key,right.width);
             var keep=(interpolated.mean>options.tolerance && interpolated.mean>measured.mean+0.1) ||
                 (interpolated.p95>options.tolerance && interpolated.p95>measured.p95+0.25);
-            result.interpolationChecks.push({frame:frame,error:interpolated.mean,p95:interpolated.p95,kept:keep});
             if (Math.abs(key[6]-prev[6]-fraction*(next[6]-prev[6]))>0.25) keep=true;
+            result.interpolationChecks.push({frame:frame,error:interpolated.mean,p95:interpolated.p95,kept:keep});
             if (!keep) {
                 result.keys.splice(i,1);
                 result.quality.splice(i,1);
@@ -1833,6 +2260,7 @@ function StartStereoAnalysis(interval, selection, replaceExisting, options, loca
         if (result.keys.length === frames.length) {
             BalanceTimeline(result,timelineSamples,right.width,options);
             if (options.adaptive) checkInterpolation();
+            TrackEdgeRegions(result.quality);
             var previous=ProjectAnalysis(right);
             // Retain edited pairs even when a partial analysis uses other times.
             result.editedFrames=previous && previous.editedFrames || [];
@@ -2153,11 +2581,31 @@ function ProjectAnalysis(layer, data) {
         "Size (%)<context=\"ECS3D panel\"/>": ["Size (%)","Größe (%)","Tamaño (%)","Taille (%)","サイズ (%)","크기 (%)","Размер (%)","尺寸 (%)"],
         "Speed (%)<context=\"ECS3D panel\"/>": ["Speed (%)","Tempo (%)","Velocidad (%)","Vitesse (%)","速度 (%)","속도 (%)","Скорость (%)","速度 (%)"],
         "Disparity / window risk<context=\"ECS3D panel\"/>": ["Disparity / window risk","Disparität / Fensterrisiko","Disparidad / ventana","Disparité / fenêtre","視差と画枠","시차와 화면 경계","Диспаратность и края кадра","视差与边框"],
-        "Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>": ["Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain","Rot: davor · Grün: Bildebene · Blau: dahinter\nOrange: mögliches Randproblem · Grau: unsicher","Rojo: delante · Verde: pantalla · Azul: detrás\nNaranja: riesgo lateral · Gris: incierto","Rouge : devant · Vert : écran · Bleu : derrière\nOrange : risque au bord · Gris : incertain","赤：手前 · 緑：画面 · 青：奥\nオレンジ：端に注意 · 灰：不明","빨강: 앞 · 초록: 화면 · 파랑: 뒤\n주황: 가장자리 주의 · 회색: 불확실","Красный: ближе · Зелёный: экран · Синий: дальше\nОранжевый: риск у края · Серый: неясно","红：屏前 · 绿：屏幕 · 蓝：屏后\n橙：边缘风险 · 灰：不确定"]
+        "Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>": ["Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain","Rot: davor · Grün: Bildebene · Blau: dahinter\nOrange: mögliches Randproblem · Grau: unsicher","Rojo: delante · Verde: pantalla · Azul: detrás\nNaranja: riesgo lateral · Gris: incierto","Rouge : devant · Vert : écran · Bleu : derrière\nOrange : risque au bord · Gris : incertain","赤：手前 · 緑：画面 · 青：奥\nオレンジ：端に注意 · 灰：不明","빨강: 앞 · 초록: 화면 · 파랑: 뒤\n주황: 가장자리 주의 · 회색: 불확실","Красный: ближе · Зелёный: экран · Синий: дальше\nОранжевый: риск у края · Серый: неясно","红：屏前 · 绿：屏幕 · 蓝：屏后\n橙：边缘风险 · 灰：不确定"],
+        "Optimization goal<context=\"ECS3D panel\"/>": ["Optimization goal","Optimierungsziel","Objetivo de optimización","Objectif d’optimisation","最適化の目標","최적화 목표","Цель оптимизации","优化目标"],
+        "Precision<context=\"ECS3D panel\"/>": ["Precision","Präzision","Precisión","Précision","精度","정밀도","Точность","精度"],
+        "Framing<context=\"ECS3D panel\"/>": ["Framing","Bildausschnitt","Encuadre","Cadrage","構図","구도","Кадрирование","构图"],
+        "Comfort<context=\"ECS3D panel\"/>": ["Comfort","Komfort","Confort","Confort","快適さ","편안함","Комфорт","舒适度"],
+        "Custom weights<context=\"ECS3D panel\"/>": ["Custom weights","Eigene Gewichtung","Pesos personalizados","Pondération personnalisée","重みを指定","사용자 가중치","Свои веса","自定义权重"],
+        "Stability<context=\"ECS3D panel\"/>": ["Stability","Bildruhe","Estabilidad","Stabilité","安定性","안정성","Стабильность","稳定性"],
+        "Crop<context=\"ECS3D panel\"/>": ["Crop","Beschnitt","Recorte","Recadrage","切り抜き","자르기","Обрезка","裁切"],
+        "Depth budget<context=\"ECS3D panel\"/>": ["Depth budget","Tiefenbudget","Presupuesto de profundidad","Budget de profondeur","奥行き範囲","깊이 범위","Диапазон глубины","深度范围"],
+        "Frame edge<context=\"ECS3D panel\"/>": ["Frame edge","Bildrand","Borde","Bord","画面端","화면 가장자리","Край кадра","画面边缘"],
+        "Shape fidelity<context=\"ECS3D panel\"/>": ["Shape fidelity","Formtreue","Fidelidad de forma","Respect des formes","形状保持","형태 보존","Сохранение формы","形状保真"],
+        "Quality report<context=\"ECS3D panel\"/>": ["Quality report","Qualitätsbericht","Informe de calidad","Rapport qualité","品質レポート","품질 보고서","Отчёт о качестве","质量报告"],
+        "No analysis<context=\"ECS3D panel\"/>": ["No analysis","Keine Analyse","Sin análisis","Aucune analyse","解析なし","분석 없음","Нет анализа","无分析"],
+        "Go to time<context=\"ECS3D panel\"/>": ["Go to time","Zeitpunkt anzeigen","Ir al instante","Aller à cet instant","移動","이동","Перейти","跳转"],
+        "Correct clock drift (experimental)<context=\"ECS3D panel\"/>": ["Correct clock drift (experimental)","Kameradrift ausgleichen (experimentell)","Corregir deriva (experimental)","Corriger la dérive (expérimental)","時計のずれを補正（試験）","시간 드리프트 보정 (실험)","Коррекция дрейфа (эксп.)","校正时钟漂移（实验）"],
+        "Depth compression / Pop-out (experimental)<context=\"ECS3D panel\"/>": ["Depth compression / Pop-out (experimental)","Tiefenkompression / Pop-out (experimentell)","Compresión de profundidad / Pop-out (experimental)","Compression du relief / Pop-out (expérimental)","奥行き圧縮 / 突き出し（試験）","깊이 압축 / 돌출 (실험)","Сжатие глубины / Pop-out (эксп.)","深度压缩 / 出框（实验）"],
+        "Open effect controls<context=\"ECS3D panel\"/>": ["Open effect controls","Effekteinstellungen öffnen","Abrir controles","Ouvrir les réglages","エフェクト設定を開く","효과 설정 열기","Откройте параметры эффекта","打开效果控件"],
+        "Estimate lens (experimental)<context=\"ECS3D panel\"/>": ["Estimate lens (experimental)","Objektiv schätzen (experimentell)","Estimar lente (experimental)","Estimer l’objectif (expérimental)","レンズ推定（試験）","렌즈 추정 (실험)","Оценка объектива (эксп.)","估计镜头参数（实验）"],
+        "No reliable improvement<context=\"ECS3D panel\"/>": ["No reliable improvement","Keine sichere Verbesserung","Sin mejora fiable","Aucune amélioration fiable","改善を確認できません","확실한 개선 없음","Нет уверенного улучшения","无可靠改善"],
+        "Optical center / P1 / P2<context=\"ECS3D panel\"/>": ["Optical center / P1 / P2","Optisches Zentrum / P1 / P2","Centro óptico / P1 / P2","Centre optique / P1 / P2","光学中心 / P1 / P2","광학 중심 / P1 / P2","Оптический центр / P1 / P2","光心 / P1 / P2"],
+        "Timing and output<context=\"ECS3D panel\"/>": ["Timing and output","Zeit und Ausgabe","Tiempo y salida","Temps et sortie","時間と出力","시간 및 출력","Время и вывод","时间与输出"]
     };
     // END generated i18x
     var language=panel.add("dropdownlist",undefined,["Auto"].concat(locales),{name:"panelLanguage"});
-    var installedVersion="0.10.0-beta";
+    var installedVersion="0.12.0-beta";
     var updateNotice=null, nextUpdateRead=0;
     function newerVersion(tag) {
         function parts(value) {
@@ -2206,6 +2654,26 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Zeit und Ausgabe":"Timing and output<context=\"ECS3D panel\"/>",
+        "Optisches Zentrum / P1 / P2":"Optical center / P1 / P2<context=\"ECS3D panel\"/>",
+        "Keine sichere Verbesserung":"No reliable improvement<context=\"ECS3D panel\"/>",
+        "Objektiv schätzen (experimentell)":"Estimate lens (experimental)<context=\"ECS3D panel\"/>",
+        "Effekteinstellungen öffnen":"Open effect controls<context=\"ECS3D panel\"/>",
+        "Tiefenkompression / Pop-out (experimentell)":"Depth compression / Pop-out (experimental)<context=\"ECS3D panel\"/>",
+        "Kameradrift ausgleichen (experimentell)":"Correct clock drift (experimental)<context=\"ECS3D panel\"/>",
+        "Zeitpunkt anzeigen":"Go to time<context=\"ECS3D panel\"/>",
+        "Keine Analyse":"No analysis<context=\"ECS3D panel\"/>",
+        "Qualitätsbericht":"Quality report<context=\"ECS3D panel\"/>",
+        "Formtreue":"Shape fidelity<context=\"ECS3D panel\"/>",
+        "Bildrand":"Frame edge<context=\"ECS3D panel\"/>",
+        "Tiefenbudget":"Depth budget<context=\"ECS3D panel\"/>",
+        "Beschnitt":"Crop<context=\"ECS3D panel\"/>",
+        "Bildruhe":"Stability<context=\"ECS3D panel\"/>",
+        "Eigene Gewichtung":"Custom weights<context=\"ECS3D panel\"/>",
+        "Komfort":"Comfort<context=\"ECS3D panel\"/>",
+        "Bildausschnitt":"Framing<context=\"ECS3D panel\"/>",
+        "Präzision":"Precision<context=\"ECS3D panel\"/>",
+        "Optimierungsziel":"Optimization goal<context=\"ECS3D panel\"/>",
         "Rot: davor · Grün: Bildebene · Blau: dahinter\nOrange: mögliches Randproblem · Grau: unsicher":"Red: near · Green: screen · Blue: far\nOrange: near edge risk · Gray: uncertain<context=\"ECS3D panel\"/>",
         "Disparität / Fensterrisiko":"Disparity / window risk<context=\"ECS3D panel\"/>",
         "Tempo (%)":"Speed (%)<context=\"ECS3D panel\"/>",
@@ -2414,6 +2882,7 @@ function ProjectAnalysis(layer, data) {
         if (children) for (var i=0;i<children.length;i++) _BindLabels(children[i]);
     }
     function _Language() {
+        if (panelGoals) panelGoals.refresh();
         for (var i=0;i<bindings.length;i++) bindings[i].widget.text=_Translate(bindings[i].text);
         var hint=_Translate("Strg beim Ziehen für Feinjustage halten");
         fineControl.helpTip=hint;
@@ -2712,6 +3181,16 @@ function ProjectAnalysis(layer, data) {
     var motionSync=syncTab.add("checkbox",undefined,"Pixel Motion (subframe)");
     var fractional=syncTab.add("checkbox",undefined,"Subframe-Synchronisation (Bildmischung)");
     var findOffset=syncTab.add("button",undefined,"Bewegung und vorhandenen Ton vergleichen");
+    var correctDrift=syncTab.add("button",undefined,"Kameradrift ausgleichen (experimentell)");
+    correctDrift.onClick=_Run(function(){
+        var pair=_SyncSources(), events=[];
+        var curve=ClockCurve(pair.left,pair.right,pair.offset,events);
+        if (!curve.length) return _Translate("Keine sichere Verbesserung");
+        var comp=CreateStereoPair(pair.left,pair.right,pair.offset,motionSync.value,curve);
+        _ShowPair(comp,PairOffset(comp.layer("Left"),comp.layer("Right"),pair.left.frameRate));
+        syncInfo.text=curve.map(function(p){return p.offset.toFixed(3);}).join(" → ")+" fr";
+        return syncInfo.text;
+    });
     var driftButton=syncTab.add("button",undefined,"Zeitversatz am Anfang, in der Mitte und am Ende prüfen");
     driftButton.onClick=_Run(function(){
         var pair=_SyncSources(), radius=_SourceFrame(radiusField);
@@ -2908,6 +3387,56 @@ function ProjectAnalysis(layer, data) {
         profileName.text=app.settings.getSetting("ECS3D","lastCamera");
     var saveProfile=profileRow.add("button",undefined,"Profil speichern");
     var loadProfile=profileRow.add("button",undefined,"Profil laden");
+    var opticsModel=[[0,0,0,0],[0,0,0,0]];
+    var calibrate=cinema.add("button",undefined,"Objektiv schätzen (experimentell)");
+    calibrate.onClick=_Run(function(){
+        var target=AlignmentTarget(), saved=ProjectAnalysis(target.layer);
+        if (!saved || !saved.quality) throw Error(_Translate("Keine Analyse"));
+        if (String(target.layer.containingComp.comment).indexOf("ECS3D.rectified")>=0)
+            throw Error("Use the original stereo pair");
+        var pooled={quality:saved.quality.slice()}, selected=app.project.selection || [];
+        for (var i=0;i<selected.length;i++) {
+            var comp=selected[i];
+            if (!comp.layers || comp.id===target.layer.containingComp.id ||
+                String(comp.comment).indexOf("ECS3D.rectified")>=0) continue;
+            var other=comp.layer("Right");
+            if (!other || other.width!==target.layer.width || other.height!==target.layer.height) continue;
+            var extra=ProjectAnalysis(other);
+            if (extra && extra.quality) pooled.quality=pooled.quality.concat(extra.quality);
+        }
+        var estimate=EstimateOptics(pooled,target.layer.width,target.layer.height);
+        var m=estimate.model;
+        var text=estimate.frames+" × L/R · "+estimate.before.toFixed(3)+" → "+estimate.after.toFixed(3)+
+            "\nL [%, X, Y, P1, P2] "+m.slice(0,5).join(" / ")+"\nR [%, X, Y, P1, P2] "+m.slice(5).join(" / ");
+        if (estimate.before-estimate.after<0.03) return _Translate("Keine sichere Verbesserung");
+        if (confirm(text)) {
+            lensStrength.text=String(m[0]);
+            rightStrength.text=String(m[5]);
+            opticsModel=[m.slice(1,5),m.slice(6)];
+        }
+        return text;
+    });
+    var editOptics=cinema.add("button",undefined,"Optisches Zentrum / P1 / P2");
+    editOptics.onClick=function(){
+        var box=new Window("dialog",editOptics.text);
+        var fields=["X (%)","Y (%)","P1 (%)","P2 (%)"].map(function(label,i){
+            var row=box.add("group");
+            return [_Input(row,"L "+label,opticsModel[0][i]),_Input(row,"R "+label,opticsModel[1][i])];
+        });
+        box.add("button",undefined,"OK").onClick=function(){
+            try {
+                var values=[[],[]];
+                for (var i=0;i<4;i++) for (var eye=0;eye<2;eye++) {
+                    var n=_Number(fields[i][eye].text);
+                    if (Math.abs(n)>(i<2?20:5)) throw Error(i<2?"±20 %":"±5 %");
+                    values[eye].push(n);
+                }
+                opticsModel=values;
+                box.close(1);
+            } catch(error){alert(String(error));}
+        };
+        box.show();
+    };
     function _ProfileKey() {
         var name=profileName.text.replace(/^\s+|\s+$/g,"");
         if (!name) throw Error("Enter a camera profile name.");
@@ -2916,7 +3445,7 @@ function ProjectAnalysis(layer, data) {
     saveProfile.onClick=_Run(function(){
         var values=_LensValues();
         app.settings.saveSetting("ECS3D",_ProfileKey(),JSON.stringify({
-            left:values[0],right:rightStrength.text,format:format.selection.index
+            optics:opticsModel,left:values[0],right:rightStrength.text,format:format.selection.index
         }));
         app.settings.saveSetting("ECS3D","lastCamera",profileName.text);
         return saveProfile.text+" · "+profileName.text;
@@ -2925,6 +3454,7 @@ function ProjectAnalysis(layer, data) {
         var key=_ProfileKey();
         if (!app.settings.haveSetting("ECS3D",key)) throw Error("Unknown camera profile.");
         var saved=JSON.parse(app.settings.getSetting("ECS3D",key));
+        opticsModel=saved.optics || [[0,0,0,0],[0,0,0,0]];
         lensStrength.text=String(saved.left);
         rightStrength.text=saved.right;
         format.selection=saved.format;
@@ -2940,7 +3470,7 @@ function ProjectAnalysis(layer, data) {
         var target=AlignmentTarget(), active=target.comp, source=target.layer.containingComp;
         var strengths=_LensValues(), h=source.height,w=target.layer.width;
         var width=_CinemaWidth(w,h), canvas=Math.max(w,width);
-        if (!(strengths[0] || strengths[1]) || source.pixelAspect!==1 || source.width!==2*w)
+        if (!(strengths[0] || strengths[1] || opticsModel.some(function(row){return row[2] || row[3];})) || source.pixelAspect!==1 || source.width!==2*w)
             throw Error("Select a positive correction and a square-pixel stereo pair.");
         if ((source.comment || "").indexOf("ECS3D.rectified")>=0)
             throw Error("Open the original stereo pair to change lens correction.");
@@ -2970,6 +3500,7 @@ function ProjectAnalysis(layer, data) {
                 lens.property(1).setValue(13);
                 lens.property(4).setValue(strengths[i]);
                 lens.property(5).setValue(100*w/canvas);
+                for (var axis=0;axis<4;axis++) lens.property(18+axis).setValue(opticsModel[i][axis]);
                 var input=make(side+" rectified",width);
                 input.layers.add(optics);
                 inputs.push(input);
@@ -3003,6 +3534,45 @@ function ProjectAnalysis(layer, data) {
         return status.text;
     });
     var marginZoom=_Input(cinema.add("group"),"Gemeinsamer Zoom (%)",100);
+    var depthLab=cinema.add("button",undefined,"Tiefenkompression / Pop-out (experimentell)");
+    depthLab.onClick=_Run(function(){
+        var target=AlignmentTarget(), source=target.layer.containingComp;
+        var time=target.comp.time;
+        var name=source.name+" · Depth "+Date.now();
+        var output=null, preview=null;
+        app.beginUndoGroup("ECS3D Depth");
+        try {
+            output=app.project.items.addComp(name,source.width,source.height,source.pixelAspect,
+                source.duration,1/source.frameDuration);
+            var layer=output.layers.add(source);
+            layer.name="ECS3D Depth / Frame Break";
+            var effects=layer.property("ADBE Effect Parade"), nativeDepth=null;
+            try {
+                nativeDepth=effects.addProperty("ECS3D Local Match Native");
+                nativeDepth.property(20).setValue(2);
+                nativeDepth.property(21).setValue(0);
+            } catch (unavailable) {
+                if (nativeDepth) nativeDepth.remove();
+                var effect=effects.addProperty("ECS3D Preview");
+                effect.property(1).setValue(15);
+                effect.property(8).setValue(0);
+            }
+            preview=app.project.items.addComp(name+" · Red/Cyan",source.width/2,source.height,
+                source.pixelAspect,source.duration,1/source.frameDuration);
+            var display=preview.layers.add(output);
+            display.property("ADBE Transform Group").property("ADBE Position").setValue([source.width/2,source.height/2]);
+            display.property("ADBE Effect Parade").addProperty("ECS3D Preview").property(1).setValue(1);
+            preview.time=output.time=time;
+            preview.openInViewer();
+            output.openInViewer();
+            layer.selected=true;
+            return _Translate("Effekteinstellungen öffnen");
+        } catch(error) {
+            if (preview) preview.remove();
+            if (output) output.remove();
+            throw error;
+        } finally {app.endUndoGroup();}
+    });
     var cinemaButton=cinema.add("button",undefined,"Stereo-Ausgabe vorbereiten");
     var chooseTracks=cinema.add("button",undefined,"Zwei Trackingpunkte vorschlagen");
     chooseTracks.onClick=_Run(chooseCameraPoints);
@@ -3133,6 +3703,50 @@ function ProjectAnalysis(layer, data) {
     qualityTab.margins=[10,40,10,10];
     qualityTab.orientation="column";
     qualityTab.alignChildren=["fill","top"];
+    var qualityButton=qualityTab.add("button",undefined,"Qualitätsbericht");
+    qualityButton.onClick=_Run(function(){
+        var target=AlignmentTarget(), saved=ProjectAnalysis(target.layer);
+        if (!saved || !saved.quality || !saved.quality.length) throw Error(_Translate("Keine Analyse"));
+        var dialog=new Window("dialog",_Translate("Qualitätsbericht"));
+        dialog.alignChildren=["fill","top"];
+        var summary=dialog.add("statictext",undefined,"");
+        var list=dialog.add("listbox",undefined,[]);
+        list.preferredSize=[640,300];
+        TrackEdgeRegions(saved.quality);
+        var times=[], before=0, after=0, count=0, warnings=0;
+        function number(n){return typeof n==="number" ? n.toFixed(2) : "–";}
+        for (var i=0;i<saved.quality.length;i++) {
+            var q=saved.quality[i], depth=q.depth || {}, test=q.validation || {};
+            var a=test.count?test.before:q.beforePx, b=test.count?test.after:q.afterPx;
+            var tail=test.count?test.p95:q.p95Px;
+            var time=saved.keys[i][0]+target.layer.startTime;
+            if (typeof a==="number" && typeof b==="number") {before+=a;after+=b;count++;}
+            var warning=depth.edge || depth.exceeded || tail>(saved.depthOptions && saved.depthOptions.tolerance || 2);
+            if (warning) warnings++;
+            times.push(time);
+            list.add("item",(warning?"! ":"")+time.toFixed(3)+" s   "+number(a)+" → "+number(b)+
+                " px   P95 "+number(tail)+" px   "+number(depth.front)+" … "+number(depth.back)+" %"+
+                (depth.edge?"   "+_Translate("Bildrand")+" "+(depth.regions || []).map(function(r){return r.side+r.id;}).join(","):"")+(depth.exceeded?"   "+_Translate("Tiefenbudget"):""));
+        }
+        summary.text=(count?number(before/count)+" → "+number(after/count)+" px   ":"")+"! "+warnings+" / "+times.length;
+        var clock=saved.depthOptions && saved.depthOptions.clock;
+        if (clock) {
+            dialog.add("statictext",undefined,"Sync · "+(clock.curve.length?
+                clock.curve.map(function(p){return p.offset.toFixed(2);}).join(" → ")+" fr":"fixed"));
+            if (clock.events.length) dialog.add("edittext",undefined,clock.events.map(function(e){
+                return e.eye+" #"+e.frame+" "+e.kind;
+            }).join(", "),{readonly:true});
+        }
+        list.selection=0;
+        var go=dialog.add("button",undefined,_Translate("Zeitpunkt anzeigen"));
+        go.onClick=list.onDoubleClick=function(){if(list.selection)dialog.close(1);};
+        if (dialog.show()===1 && list.selection) {
+            target.comp.openInViewer();
+            target.comp.time=times[list.selection.index];
+            read.onClick();
+        }
+        return status.text;
+    });
     var checkInterval=_Input(qualityTab.add("group"),"Intervall (Sekunden)",5);
     var autoInspect=qualityTab.add("checkbox",undefined,"Nach Bereichsanalyse automatisch prüfen");
     autoInspect.value=false;
@@ -3312,7 +3926,51 @@ function ProjectAnalysis(layer, data) {
         if (!isFinite(value) || Math.abs(value)>100) throw Error("-100 … +100 %");
         return value;
     }
+    function goalControls(parent,initial) {
+        var names=["Standard","Cinema","Präzision","Bildausschnitt","Komfort","Pop-out","Eigene Gewichtung"];
+        var labels=[_Translate("Bildruhe"),_Translate("Beschnitt"),_Translate("Tiefenbudget"),
+            _Translate("Bildrand"),_Translate("Formtreue")];
+        var saved={goal:initial.goal||0,weights:GoalWeights(initial).slice()};
+        var button=parent.add("button",undefined,"");
+        function refresh(){button.text=_Translate("Optimierungsziel")+" · "+_Translate(names[saved.goal]);}
+        button.onClick=function(){
+            var box=new Window("dialog",_Translate("Optimierungsziel"));
+            box.alignChildren=["fill","top"];
+            var preset=box.add("dropdownlist",undefined,names.map(function(name){return _Translate(name);}));
+            preset.selection=saved.goal;
+            var fields=labels.map(function(label,i){
+                return _Input(box.add("group"),label+" (0–10)",saved.weights[i]);
+            });
+            function update(){
+                var index=preset.selection.index;
+                for (var i=0;i<fields.length;i++) {
+                    if (index<6) fields[i].text=String(stereoGoals[index][i]);
+                    fields[i].enabled=index===6;
+                }
+            }
+            preset.onChange=update;
+            update();
+            var actions=box.add("group");
+            var ok=actions.add("button",undefined,"OK");
+            actions.add("button",undefined,_Translate("Abbrechen"),{name:"cancel"});
+            ok.onClick=function(){
+                try {
+                    var values=fields.map(function(field){return _Bound(field,10);});
+                    saved={goal:preset.selection.index,weights:values};
+                    refresh();
+                    box.close(1);
+                } catch(error){alert(String(error));}
+            };
+            box.show();
+        };
+        refresh();
+        return {refresh:refresh,read:function(){return saved;},restore:function(value){
+            saved={goal:value.goal||0,weights:GoalWeights(value).slice()};
+            refresh();
+        }};
+    }
     function convergenceControls(dialog) {
+        var goals=goalControls(dialog,panelGoals.read());
         var box=dialog.add("panel",undefined,_Translate("Konvergenz"));
         box.orientation="column";
         box.alignChildren=["fill","top"];
@@ -3337,14 +3995,18 @@ function ProjectAnalysis(layer, data) {
         mode.onChange();
         var temporal=box.add("checkbox",undefined,_Translate("Keyframes gemeinsam optimieren"));
         temporal.value=joint.value;
+        var windowMask=box.add("checkbox",undefined,_Translate("Floating Window automatisch setzen"));
+        windowMask.value=floating.value;
         function readOptions(){
-            return {joint:temporal.value,mode:mode.selection.index,front:_Bound(near,100),back:_Bound(far,100),
+            return {goal:goals.read().goal,weights:goals.read().weights,joint:temporal.value,window:windowMask.value,mode:mode.selection.index,front:_Bound(near,100),back:_Bound(far,100),
                 x:_Bound(x,100),y:_Bound(y,100),offset:readDepthOffset(offset),
                 smooth:_Bound(smoothing,3600),weight:_Bound(priority,100)};
         }
         readOptions.restore=function(saved){
+            goals.restore(saved);
             mode.selection=saved.mode;
             temporal.value=saved.joint!==false;
+            windowMask.value=saved.window===undefined ? floating.value : !!saved.window;
             near.text=String(saved.front);
             far.text=String(saved.back);
             x.text=String(saved.x);
@@ -3357,7 +4019,7 @@ function ProjectAnalysis(layer, data) {
         return readOptions;
     }
     function _DepthOptions() {
-        return {mode:depthMode.selection.index,offset:readDepthOffset(depthOffset),front:_Bound(front,100),back:_Bound(back,100),
+        return {goal:panelGoals.read().goal,weights:panelGoals.read().weights,mode:depthMode.selection.index,offset:readDepthOffset(depthOffset),front:_Bound(front,100),back:_Bound(back,100),
             weight:_Bound(weight,100),smooth:_Bound(smooth,3600),x:_Bound(focusX,100),y:_Bound(focusY,100),
             joint:joint.value,geometrySmooth:_Bound(geometrySmooth,3600),tolerance:_Bound(tolerance,100),validateGeometry:validateGeometry.value,
             wasm:wasmAnalysis.value,fine:fine.value,adaptive:adaptive.value,window:floating.value,
@@ -3786,6 +4448,7 @@ function ProjectAnalysis(layer, data) {
     };
     var tolerance=_Input(raster,"Fehler (px)",2);
     tolerance.helpTip="Bei adaptiver Analyse Zwischenpunkte behalten, wenn der interpolierte Fehler diesen Wert überschreitet und die Korrektur hilft.";
+    var panelGoals=goalControls(geometry,{});
     var joint=geometry.add("checkbox",undefined,"Keyframes gemeinsam optimieren");
     joint.value=true;
     var geometrySmooth=_Input(geometry.add("group"),"Geometrie glätten (Sekunden)",0);
@@ -4197,6 +4860,12 @@ function ProjectAnalysis(layer, data) {
     }
     function _ShowAnalysis(saved) {
         data = saved;
+        if (saved && saved.quality) {
+            var flagged=saved.quality.filter(function(q){
+                return q.depth && (q.depth.edge || q.depth.exceeded) || q.p95Px>2;
+            }).length;
+            qualityButton.text=_Translate("Qualitätsbericht")+" · ! "+flagged+" / "+saved.quality.length;
+        }
         apply.enabled = !!saved;
         source.text = saved ? _Translate("Justagepunkte im Projekt") + ": " + saved.keys.length : _Translate("Keine Projektanalyse");
     }
@@ -4330,6 +4999,7 @@ function ProjectAnalysis(layer, data) {
                 return box;
             }
             var sync=option("Automatisch synchronisieren",!inputs.length);
+            var assistantOptics=opticsModel;
             var delivery=deliveryControls(dialog);
             var subframe=option("Subframe-Synchronisation (Bildmischung)",fractional.value);
             var convergence=convergenceControls(dialog);
@@ -4354,7 +5024,7 @@ function ProjectAnalysis(layer, data) {
             }
             profiles.add("button",undefined,_Translate("Profil speichern")).onClick=function(){
                 try {
-                    var settings={sync:sync.value,delivery:delivery.read(),subframe:subframe.value,color:color.value,
+                    var settings={optics:assistantOptics,sync:sync.value,delivery:delivery.read(),subframe:subframe.value,color:color.value,
                         crop:crop.value,steady:steady.value,lens:lens.value,left:strength.text,
                         right:other.text,aspect:aspect.selection.index,convergence:convergence()};
                     app.settings.saveSetting("ECS3D",assistantKey(),JSON.stringify(settings));
@@ -4365,6 +5035,7 @@ function ProjectAnalysis(layer, data) {
                 try {
                     var saved=JSON.parse(app.settings.getSetting("ECS3D",assistantKey()));
                     sync.value=saved.sync;
+                    assistantOptics=saved.optics || [[0,0,0,0],[0,0,0,0]];
                     delivery.load(saved.delivery);
                     subframe.value=saved.subframe;
                     color.value=saved.color;
@@ -4388,9 +5059,9 @@ function ProjectAnalysis(layer, data) {
                     if (!inputs[0] || !inputs[1]) throw Error(_Translate("Beide Videos auswählen."));
                     var a=lens.value?_Bound(strength,95):0;
                     var b=lens.value && /\S/.test(other.text)?_Bound(other,95):a;
-                    if (lens.value && !(a || b)) throw Error(_Translate("Entzerrung größer als 0 einstellen."));
+                    if (lens.value && !(a || b || assistantOptics.some(function(row){return row[2] || row[3];}))) throw Error(_Translate("Entzerrung größer als 0 einstellen."));
                     var settings={inputs:inputs,delivery:delivery.read(),subframe:subframe.value,convergence:convergence(),offset:offset,sync:sync.value,color:color.value,crop:crop.value,
-                        steady:steady.value,lens:[a,b],aspect:aspect.selection.index};
+                        steady:steady.value,optics:lens.value?assistantOptics:null,lens:[a,b],aspect:aspect.selection.index};
                     dialog.close(1);
                     try { startQuick(settings); }
                     catch (error) { _Finish(String(error),false); }
@@ -4406,12 +5077,15 @@ function ProjectAnalysis(layer, data) {
     function createQuickJob(options){
         var depth=_DepthOptions(), analysisJob, preview, pair, stage=0, output={};
         var report={sync:null,zoom:null};
+        var savedOptics=opticsModel;
+        var useLens=options.lens[0] || options.lens[1] || (options.optics && options.optics.some(function(row){return row[2] || row[3];}));
         var savedLens=[lensStrength.text,rightStrength.text], savedFormat=format.selection.index;
         var savedStabilize=stabilize.value;
         depth.mode=1;
         depth.offset=0;
         if (options.convergence) {
-            ["mode","front","back","weight","smooth","x","y","offset","joint"].forEach(function(name){
+            depth.weights=null;
+            ["mode","front","back","weight","smooth","x","y","offset","joint","window","goal","weights"].forEach(function(name){
                 if (options.convergence[name]!==undefined) depth[name]=options.convergence[name];
             });
         }
@@ -4423,6 +5097,11 @@ function ProjectAnalysis(layer, data) {
         function prepare(){
             var left=importEye(options.inputs[0]), right=importEye(options.inputs[1]);
             var offset=options.offset;
+            if (options.delivery && options.delivery.fields) {
+                left=SeparateFields(left,options.delivery.fields);
+                right=SeparateFields(right,options.delivery.fields);
+                offset*=2;
+            }
             if (options.sync) {
                 var probe=CreateStereoPair(left,right,Math.round(offset));
                 try {
@@ -4432,12 +5111,19 @@ function ProjectAnalysis(layer, data) {
                     offset=_SyncSources().offset;
                 } finally { probe.remove(); }
             }
+            var events=[];
+            var curve=options.delivery && options.delivery.drift ? ClockCurve(left,right,offset,events) : [];
+            if (options.delivery && options.delivery.drift) depth.clock={curve:curve,events:events};
+            report.frameEvents=events;
+            report.clock=curve;
+            pair=CreateStereoPair(left,right,offset,options.delivery && options.delivery.motion,curve);
+            if (curve.length) offset=PairOffset(pair.layer("Left"),pair.layer("Right"),left.frameRate);
             report.offset=offset;
-            pair=CreateStereoPair(left,right,offset,options.delivery && options.delivery.motion);
             _ShowPair(pair,offset);
             view.selection=0;
             swap.value=false;
-            if (options.lens[0] || options.lens[1]) {
+            if (useLens) {
+                opticsModel=options.optics || [[0,0,0,0],[0,0,0,0]];
                 lensStrength.text=String(options.lens[0]);
                 rightStrength.text=String(options.lens[1]);
                 format.selection=options.aspect;
@@ -4464,18 +5150,18 @@ function ProjectAnalysis(layer, data) {
                 ShowStereoCurves();
                 if (options.crop) report.zoom=CropStereo(AlignmentTarget(),0,pair.duration,!!options.dynamicCrop);
                 report.measurements=state.result.quality.map(function(q,i){
-                    return {time:state.result.keys[i][0],pairs:q.pairs,p95:q.p95Px,engine:q.engine,
-                        validation:q.validation,depthExceeded:q.depth.exceeded,edgeConflict:q.depth.edge};
+                    return {time:state.result.keys[i][0],before:q.beforePx,after:q.afterPx,front:q.depth.front,back:q.depth.back,pairs:q.pairs,p95:q.p95Px,engine:q.engine,
+                        regions:q.depth.regions,validation:q.validation,depthExceeded:q.depth.exceeded,edgeConflict:q.depth.edge};
                 });
                 read.onClick();
                 _RevealKeys();
                 stage++;
                 return {percent:90,label:options.steady?trackCamera.text:preview.name};
             }
-            if (stage===3 && (options.steady || (options.aspect && !options.lens[0] && !options.lens[1]))) {
+            if (stage===3 && (options.steady || (options.aspect && !useLens))) {
                 lensStrength.text="0";
                 rightStrength.text="";
-                format.selection=options.lens[0] || options.lens[1]?0:options.aspect;
+                format.selection=useLens?0:options.aspect;
                 stabilize.value=options.steady;
                 preview.openInViewer();
                 prepareCinema(output);
@@ -4498,6 +5184,7 @@ function ProjectAnalysis(layer, data) {
             return {done:true,quickResult:result.name,anaglyph:result,sbs:stereo,report:report};
         }
         return {step:step,finish:function(success){
+            opticsModel=savedOptics;
             lensStrength.text=savedLens[0];
             rightStrength.text=savedLens[1];
             format.selection=savedFormat;
@@ -4506,28 +5193,48 @@ function ProjectAnalysis(layer, data) {
         }};
     }
     var batchFormats=["original","1.85","2.35","2.39"];
-    function deliveryControls(dialog){
-        var row=dialog.add("group");
-        var scale=_Input(row,_Translate("Größe (%)"),"100");
-        var fps=_Input(row,"FPS (0 = auto)","0");
-        var speed=_Input(row,_Translate("Tempo (%)"),"100");
-        var motion=dialog.add("checkbox",undefined,"Pixel Motion (subframe / FPS)");
-        motion.value=motionSync.value;
-        return {
-            load:function(value){
-                if (!value) return;
-                scale.text=String(value.scale);
-                fps.text=String(value.fps);
-                speed.text=String(value.speed);
-                motion.value=!!value.motion;
-            },
-            read:function(){
-                var size=_Number(scale.text), rate=_Number(fps.text), tempo=_Number(speed.text);
-                if (!(size>=1 && size<=800 && (rate===0 || rate>=1 && rate<=120) && tempo>=1 && tempo<=1000))
-                    throw Error("Scale 1–800 %, FPS 0 / 1–120, speed 1–1000 %");
-                return {scale:size,fps:rate,speed:tempo,motion:motion.value};
-            }
+    function deliveryControls(parent){
+        var saved={scale:100,fps:0,speed:100,motion:motionSync.value,drift:false,fields:""};
+        var button=parent.add("button",undefined,"");
+        function refresh(){
+            button.text=_Translate("Zeit und Ausgabe")+" · "+saved.scale+" % · "+
+                (saved.fps || "Auto")+" fps · "+saved.speed+" %"+(saved.fields?" · "+saved.fields:"");
+        }
+        button.onClick=function(){
+            var dialog=new Window("dialog",_Translate("Zeit und Ausgabe"));
+            dialog.alignChildren=["fill","top"];
+            var fields=dialog.add("dropdownlist",undefined,["Progressive","Interlaced · TFF","Interlaced · BFF"]);
+            fields.selection=saved.fields==="TFF"?1:saved.fields==="BFF"?2:0;
+            var drift=dialog.add("checkbox",undefined,_Translate("Kameradrift ausgleichen (experimentell)"));
+            drift.value=saved.drift;
+            var motion=dialog.add("checkbox",undefined,"Pixel Motion (subframe / FPS)");
+            motion.value=saved.motion;
+            var scale=_Input(dialog.add("group"),_Translate("Größe (%)"),saved.scale);
+            var fps=_Input(dialog.add("group"),"FPS (0 = auto)",saved.fps);
+            var speed=_Input(dialog.add("group"),_Translate("Tempo (%)"),saved.speed);
+            var actions=dialog.add("group");
+            var ok=actions.add("button",undefined,"OK");
+            actions.add("button",undefined,_Translate("Abbrechen"),{name:"cancel"});
+            ok.onClick=function(){
+                try {
+                    var size=_Number(scale.text), rate=_Number(fps.text), tempo=_Number(speed.text);
+                    if (!(size>=1 && size<=800 && (rate===0 || rate>=1 && rate<=120) && tempo>=1 && tempo<=1000))
+                        throw Error("Scale 1–800 %, FPS 0 / 1–120, speed 1–1000 %");
+                    saved={scale:size,fps:rate,speed:tempo,motion:motion.value,drift:drift.value,
+                        fields:["","TFF","BFF"][fields.selection.index]};
+                    refresh();
+                    dialog.close(1);
+                } catch(error){alert(String(error));}
+            };
+            dialog.show();
         };
+        refresh();
+        return {load:function(value){
+            if (!value) return;
+            saved={scale:value.scale || 100,fps:value.fps || 0,speed:value.speed || 100,
+                motion:!!value.motion,drift:!!value.drift,fields:value.fields || ""};
+            refresh();
+        },read:function(){return saved;}};
     }
     function deliveryComp(source,settings){
         if (!settings || settings.scale===100 && !settings.fps && settings.speed===100) return source;
@@ -4545,7 +5252,7 @@ function ProjectAnalysis(layer, data) {
     function batchOptions(item){
         return {inputs:[{fileToImport:new File(item.left)},{fileToImport:new File(item.right)}],
             offset:item.offset==="auto"?0:item.offset,sync:item.offset==="auto",color:item.color,
-            delivery:item.delivery,crop:true,subframe:!!item.subframe,convergence:item.convergence,steady:item.steady,lens:item.lens,aspect:batchFormats.indexOf(item.format),
+            optics:item.optics,delivery:item.delivery,crop:true,subframe:!!item.subframe,convergence:item.convergence,steady:item.steady,lens:item.lens,aspect:batchFormats.indexOf(item.format),
             interval:item.interval,adaptive:item.adaptive,dynamicCrop:item.dynamicCrop};
     }
     function queueVideo(result,viewName,path,bitrate){
@@ -4744,7 +5451,7 @@ function ProjectAnalysis(layer, data) {
                 var target=new Folder(folder.fsName+"/"+name);
                 if (target.exists) throw Error(target.fsName+" – "+_Translate("Bereits vorhanden"));
                 jobs.push({name:name,delivery:delivery.read(),subframe:subframe.value,convergence:convergence(),left:left.fsName,right:right.fsName,offset:sync.value?"auto":0,
-                    interval:seconds,lens:[a,b],format:batchFormats[aspect.selection.index],color:color.value,
+                    interval:seconds,optics:(a || b)?opticsModel:null,lens:[a,b],format:batchFormats[aspect.selection.index],color:color.value,
                     steady:steady.value,adaptive:adaptive.value,dynamicCrop:dynamic.value,views:views,bitrate:bitrate});
             }
             return {output:folder.fsName,project:project.value,jobs:jobs};
@@ -4911,6 +5618,7 @@ function ProjectAnalysis(layer, data) {
             fine.value=!!options.fine;
             validateGeometry.value=!!options.validateGeometry;
             adaptive.value=!!options.adaptive;
+            panelGoals.restore(options);
             joint.value=options.joint!==false;
             geometrySmooth.text=String(options.geometrySmooth || 0);
             tolerance.text=String(options.tolerance===undefined ? 2 : options.tolerance);

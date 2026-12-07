@@ -51,7 +51,10 @@ fn locate(p: vec2i, backwards: bool) -> vec3f {
 @compute @workgroup_size(8,8)
 fn main(@builtin(global_invocation_id) id: vec3u) {
     if id.x>=g.columns || id.y>=g.rows { return; }
-    let p=clamp(vec2i(id.xy*g.spacing),vec2i(3,2),vec2i(i32(g.width)-4,i32(g.height)-3));
+    var p=clamp(vec2i(id.xy*g.spacing),vec2i(3,2),vec2i(i32(g.width)-4,i32(g.height)-3));
+    if g.spacing==0u {
+        p=clamp(vec2i(id.xy)*4+vec2i(2),vec2i(3),vec2i(i32(g.width)-4,i32(g.height)-4));
+    }
     let forward=locate(p,false);
     var confidence=0.0;
     if forward.z>0 {

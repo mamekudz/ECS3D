@@ -20,7 +20,7 @@ const fields = Object.entries(SOURCE);
 const features = [
     "alignHighlight","batchHighlight","perspectiveHighlight","convergenceHighlight","timeHighlight","syncHighlight","depthHighlight","colorHighlight",
     "lensHighlight","motionHighlight","cropHighlight","qualityHighlight","inspectionHighlight",
-    "outputHighlight","nativeHighlight","accessHighlight"
+    "windowHighlight","depthHighlight","outputHighlight","nativeHighlight","accessHighlight"
 ];
 const releasesUrl = REPO+"/releases";
 const directDownloads = process.env.ECS3D_RELEASE_UNAVAILABLE !== "1";
@@ -59,6 +59,12 @@ function readmeHighlights(locale,t) {
         t.evolutionPoints,
         t.evolutionScore,
         t.evolutionSelection,
+        "#### "+t.goalTitle,
+        t.goalExample,
+        t.shotWorkflow,
+        t.sync,
+        t.calibration,
+        t.depthLab,
         "<!-- end highlights "+locale+" -->"
     ].join("\n\n");
 }
@@ -138,10 +144,16 @@ function _Page(locale, translations, localPackages, available) {
     const schema = {
         "@context":"https://schema.org", "@graph":[
             {"@type":"SoftwareApplication", "@id":SITE+"#software", name:"ECS3D",
-                url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:["Windows","macOS","Linux"],
+                url:SITE, alternateName:"EffectCraft Stereo 3D", description:raw.title+". "+raw.summary,
+                softwareVersion:VERSION, operatingSystem:["Windows","macOS","Linux"],
+                softwareHelp:{"@type":"CreativeWork",name:raw.manuals+" · "+raw.language,
+                    inLanguage:locale,url:SITE+"manual/"+locale+".pdf"},
+                screenshot:[SITE+"before.webp",SITE+"after.webp",SITE+"effectcraft.webp"],
                 applicationCategory:"MultimediaApplication", softwareRequirements:"EffectCraft",
                 author:{"@type":"Person",name:"Meinolf Amekudzi"}, image, sameAs:REPO,
-                downloadUrl:directDownloads ? DOWNLOAD : releasesUrl, inLanguage:LOCALES, featureList:features.slice(0,5).map(key=>raw[key])},
+                downloadUrl:directDownloads ? DOWNLOAD : releasesUrl, inLanguage:LOCALES, featureList:features.map(key=>raw[key])},
+            {"@type":"SoftwareSourceCode",name:"ECS3D",codeRepository:REPO,
+                targetProduct:{"@id":SITE+"#software"},programmingLanguage:["Rust","JavaScript"]},
             {"@type":"WebPage",url,inLanguage:locale,name:"ECS3D – "+raw.title,about:{"@id":SITE+"#software"}},
             ...(url===SITE ? [] : [{"@type":"BreadcrumbList",itemListElement:[
                 {"@type":"ListItem",position:1,name:"ECS3D",item:SITE},
@@ -176,7 +188,7 @@ function _Page(locale, translations, localPackages, available) {
 <html lang="${locale}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
-<meta name="description" content="${t.summary}">
+<meta name="description" content="${title}. ${t.summary}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${url}">
 ${alternate}
@@ -193,10 +205,10 @@ ${verification}
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<","\\u003c")}</script>
 </head><body>
 <header><a class="brand" href="${base}"><img width="37" height="42" src="${base}s3d_logo.png" alt="">ECS3D</a>
-<nav><a href="#manuals">${t.manuals}</a><a href="#faq">FAQ</a><a href="${REPO}">GitHub</a>
+<nav><a href="#demo">Demo</a><a href="#manuals">${t.manuals}</a><a href="#faq">FAQ</a><a href="${REPO}">GitHub</a>
 <details><summary>${t.language}</summary><div class="languages">${languages}</div></details></nav></header>
 <main>
-<section class="hero"><div><small>ECS3D / ${VERSION}</small><h1><span class="sr">ECS3D – </span>${t.title}</h1><p>${t.summary}</p>
+<section class="hero"><div><small>${VERSION}</small><h1>ECS3D · ${t.title}</h1><p>${t.summary}</p>
 <div class="actions"><a id="primary-download" href="${primary}">${t.download} · ${direct ? "ZIP" : "GitHub Releases"}</a><a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
 <section id="quick-start"><h2>${t.quickStart}</h2>
 <p>${escape(t.quickPair).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>
@@ -207,8 +219,10 @@ ${verification}
 <section id="highlights"><h2>${t.highlights}</h2>
 <ul class="highlights">${highlights(features)}</ul></section>
 <section id="evolution"><h2>${t.evolutionTitle}</h2>
-<p>${t.evolutionPoints}</p><p>${t.evolutionScore}</p><p>${t.evolutionSelection}</p></section>
-<section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
+<p>${t.evolutionPoints}</p><p>${t.evolutionScore}</p><p>${t.evolutionSelection}</p>
+<h3>${t.goalTitle}</h3><p>${t.goalExample}</p><p>${t.shotWorkflow}</p>
+<p>${t.calibration}</p><p>${t.depthLab}</p></section>
+<section id="demo"><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
 ${panel}
 <div class="pair">${compare}</div>
 <p>${t.measurement} · <strong>1.826 → 1.719 px</strong> · <a href="${REPO}/blob/main/tools/check_alignment.py">Python</a></p>

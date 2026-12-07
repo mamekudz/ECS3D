@@ -3,7 +3,7 @@
     "id": "de.dongleware.ecs3d.local",
     "name": "ECS3D Local Match",
     "category": "ECS3D",
-    "version": "0.10.0-beta",
+    "version": "0.12.0-beta",
     "author": "Meinolf Amekudzi",
     "params": [
         {

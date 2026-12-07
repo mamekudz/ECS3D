@@ -49,6 +49,8 @@ void main(uint3 id : SV_DispatchThreadID) {
     uint row=id.y+firstRow;
     if (id.x>=columns || row>=rows) return;
     int2 p=clamp(int2(id.x,row)*int(stridePixels),int2(3,2),int2(width,height)-int2(4,3));
+    // Zero spacing selects centered depth samples instead of the Local Match lattice.
+    if (stridePixels==0) p=clamp(int2(id.x,row)*4+2,int2(3,3),int2(width,height)-4);
     float3 forward=locate(p,false);
     float confidence=0;
     if (forward.z>0) {

@@ -406,6 +406,19 @@ CLI-Test mit simuliertem Alt+Strg, numerischem Offset und Wiederherstellung übe
 
 ## Weiterentwicklung
 
+### 0.12.0-beta – Zielprofile, Zeitverlauf und experimentelle Bildgestaltung
+
+- Assistent, Panel und Stapelverarbeitung verwenden gemeinsame Gewichte. Die Sequenzsuche kombiniert pro Geometrieparameter die gemessene und die geglättete Kurve innerhalb erkannter Schnitte. Die Konvergenz folgt der gewählten Tiefenvorgabe. Der Qualitätsbericht springt zu Messzeiten und ordnet benachbarte Randrisiken einander zu.
+- Die optionale Driftkorrektur prüft lokale Audio- und Bewegungssignale einschließlich normalem optischem Fluss. Unsichere Daten führen zum festen Versatz. Wiederholungen und Sprünge sind Prüfhinweise aus Stichproben. TFF/BFF nutzt einfache Halbbildinterpolation mit doppelter Bildrate.
+- Objektivschätzung aus vorhandenen Messpunkten, optional über weitere ausgewählte Originalpaare. Relative Vergrößerung über die Geometrieskalierung. Kalibrierung vor Übernahme prüfen.
+- Erster Frame-Break-Prototyp im Kamera-Reiter. Eigene SBS-Komposition mit Effektparametern für Tiefenkompression, Balken, animierbare Ellipsenpositionen und optional zusammenhängenden Vordergrund. Offene Arbeiten sind zeitstabile dichte Masken, freie Konturen, Verdeckungsrekonstruktion und automatische Verfolgung des freigestellten Motivs. Der Modus benötigt das volle Ausgangsbild.
+
+### 0.11.0-beta – natürliche Auslese und numerische Feinjustage
+
+Die Zielfunktion legt fest, welche Korrektur bevorzugt wird. Numerische Lösungen konkurrieren schon vor der Ausreißerfilterung mit der bisherigen Startlösung. Die Hauptsuche erhält bis zu fünf Kandidaten und bewertet je Generation insgesamt 16 Varianten. Abbruch bei 0,15 px mittlerem Höhenfehler, 60 Generationen ohne Verbesserung über 0,0001 oder 500 Generationen. Die gekoppelte Feinjustage passt die Dämpfung an. Im Panel bewertet eine zweite kurze Suche auch Beschnitt, Tiefenbudget, Randrisiko und zeitliche Änderungen. Die optionale gemeinsame Optimierung berücksichtigt beide Nachbarn und erkannte Schnitte.
+
+Vergleich mit `node tools/benchmark-alignment.mjs 4b7c792`. Die fünf Teilmengen stammen aus bereits gefilterten Referenzen. Ergebnisse gelten für den Geometrieschritt im Skript. Bildruhe, Synchronisation und Fensterverletzungen zusätzlich am Film prüfen. Bei geänderten Beispieldaten die Tabelle im README erneut messen. Keine weltweite Alleinstellung behaupten.
+
 ### Konzept für später – Stereo Pop-out über die Kinobalken (Frame Break)
 
 Filmidee aus *Bunker of the Dead*, mit *Ghostbusters* als visueller Referenz. Ein Motiv bewegt sich auf das Publikum zu und ragt scheinbar über den oberen oder unteren Rand des Kinobildes hinaus. Die schwarze Blende verdeckt den Hintergrund. Das freigestellte Motiv bleibt vor der Blende sichtbar. Die räumliche Wirkung entsteht durch seine Lage vor der Bildebene und die sichtbare Überdeckung des Rahmens.

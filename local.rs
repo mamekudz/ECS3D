@@ -327,6 +327,8 @@ pub unsafe extern "C" fn ec_render(pixels:*mut f32,width:usize,height:usize,para
 
 #[cfg(not(target_arch="wasm32"))]
 mod native_flow;
+#[cfg(not(target_arch="wasm32"))]
+mod native_depth;
 #[cfg(ecs_portable)]
 mod portable_gpu;
 
@@ -343,6 +345,8 @@ unsafe fn render(pixels:*mut f32,width:usize,height:usize,params:*const f64,coun
  if width%2!=0 || w<7 || height<5{return 0;}
  let frame=std::slice::from_raw_parts_mut(pixels.cast::<Pixel>(),width*height);
  let p=std::slice::from_raw_parts(params,count);
+ #[cfg(not(target_arch="wasm32"))]
+ if p.get(19)==Some(&1.) && count>=31 {return native_depth::render(frame,width,height,p);}
  let vertical=p.get(11).copied().unwrap_or(0.) as f32*0.01;
  let density=p.get(12).copied().unwrap_or(0.) as usize;
  let protection=p.get(13).copied().unwrap_or(0.) as f32*0.01;

@@ -53,7 +53,33 @@ try {
     console.log("Native and WASM Local Match agree within 0.00001.");
 
     const controls = replies[1].effects[0].manifest.params;
-    assert.deepEqual(controls.slice(-4).map(p=>p.id),["denseFlow","occlusion","temporal","processor"]);
+    assert.deepEqual(controls.slice(15,19).map(p=>p.id),["denseFlow","occlusion","temporal","processor"]);
+    assert.equal(controls[19].id,"depthMode");
+    const stereo=pixels.slice();
+    for(let y=0;y<height;y++) {
+        for(let x=0;x<width/2-4;x++) {
+            const i=(y*width+x)*4;
+            stereo.set(pixels.subarray(i,i+4),i+(width/2+4)*4);
+        }
+    }
+    for(const processor of process.argv.includes("--gpu")?[1,2]:[1,0]) {
+        const flat=controls.map(p=>p.default);
+        flat[18]=processor;
+        flat[19]=1;
+        flat[20]=50;
+        flat[21]=15;
+        fs.writeFileSync(frames,Buffer.from(stereo.buffer));
+        const messages=[requests[0],{...render,frame:{...frame,offset:0},flat},{op:"shutdown"}];
+        const response=execFileSync(helper,["--effectcraft-helper"],{
+            input:messages.map(m=>JSON.stringify(m)).join("\n")+"\n",encoding:"utf8",timeout:30000
+        });
+        assert.match(response,/"op":"done"/);
+        const bytes=fs.readFileSync(frames);
+        const result=new Float32Array(bytes.buffer,bytes.byteOffset,stereo.length);
+        assert.deepEqual(Array.from(result.slice(0,4)),[0,0,0,1]);
+        const center=(32*width+42)*4;
+        assert(Math.abs(result[center]-stereo[center-4])<0.08);
+    }
     const neighbor = pixels.slice();
     for (let y=1;y<height;y++) {
         const start=(y*width+width/2)*4;

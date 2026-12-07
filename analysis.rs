@@ -281,6 +281,10 @@ fn fit(points:&[Pair],width:f64,mask:u32,initial:Key,seed:Option<Key>) -> Option
             steps[id]*=0.72;
         }
     }
+    if !genes.is_empty() {
+        let numerical=spatial_candidate(points,width,mask,initial);
+        if loss(&numerical)<best { key=numerical; }
+    }
     let error=residual(&key,width);
     let middle=median(points.iter().map(&error).collect());
     if middle>width*0.005 { return None; }
@@ -303,11 +307,13 @@ fn fit(points:&[Pair],width:f64,mask:u32,initial:Key,seed:Option<Key>) -> Option
     let low=[0.,-10.,-width*0.12,0.85,-0.2,-0.2];
     let high=[0.,10.,width*0.12,1.15,0.2,0.2];
     let mut generations=0;
-    while !genes.is_empty() && generations<500 && vertical(&population[0].1)>0.5 {
+    let mut stagnant=0;
+    let mut checkpoint=population[0].0;
+    while !genes.is_empty() && generations<500 && stagnant<60 && vertical(&population[0].1)>0.15 {
         let mut next:Vec<_>=population.iter().take(5).copied().collect();
         let radius=0.985_f64.powi(generations as i32);
         let parents=population.len().min(5) as f64;
-        while next.len()<10 {
+        while next.len()<16 {
             let a=population[(random()*parents) as usize].1;
             let b=population[(random()*parents) as usize].1;
             let mut child=key;
@@ -321,6 +327,12 @@ fn fit(points:&[Pair],width:f64,mask:u32,initial:Key,seed:Option<Key>) -> Option
             next.push((fitness(&child),child));
         }
         next.sort_by(|a,b|a.0.total_cmp(&b.0));
+        if checkpoint-next[0].0>0.0001 {
+            checkpoint=next[0].0;
+            stagnant=0;
+        } else {
+            stagnant+=1;
+        }
         population=next;
         generations+=1;
     }
@@ -347,7 +359,8 @@ fn spatial_candidate(good:&[Pair],width:f64,mask:u32,mut key:Key)->Key {
     let mut best=score(&key);
     // Solve the coupled rotation, scale and perspective increments together.
     // Damping keeps nearly collinear feature sets from producing huge steps.
-    for _ in 0..12 {
+    let mut damping=0.001;
+    for _ in 0..20 {
         let mut normal=[[0.;7];6];
         let (sin,cos)=key[1].to_radians().sin_cos();
         for (p,weight) in good.iter().zip(&weights) {
@@ -363,7 +376,7 @@ fn spatial_candidate(good:&[Pair],width:f64,mask:u32,mut key:Key)->Key {
                 normal[i][6]-=w*jac[i]*e;
             }
         }
-        for &i in &genes { normal[i][i]=normal[i][i]*1.001+1e-8; }
+        for &i in &genes { normal[i][i]=normal[i][i]*(1.+damping)+1e-8; }
         for &i in &genes {
             let pivot=normal[i][i];
             for j in i..=6 { normal[i][j]/=pivot; }
@@ -376,8 +389,14 @@ fn spatial_candidate(good:&[Pair],width:f64,mask:u32,mut key:Key)->Key {
         let mut candidate=key;
         for &id in &genes { candidate[id]=(key[id]+normal[id][6]).clamp(low[id],high[id]); }
         let value=score(&candidate);
-        if !value.is_finite() || value>=best { break; }
+        if !value.is_finite() || value>=best {
+            damping*=10.;
+            if damping>1e6 { break; }
+            continue;
+        }
+        damping=(damping/3.).max(1e-8);
         key=candidate;
+        if best-value<1e-9 { break; }
         best=value;
     }
     key

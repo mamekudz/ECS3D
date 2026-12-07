@@ -1,4 +1,8 @@
 {
+	"Enable an automatic floating window in the assistant, saved profiles and batch jobs.<context=\"release info\"/>": "도우미, 프로필 및 일괄 작업에서 자동 플로팅 윈도우를 설정할 수 있습니다.",
+	"Use native CPU or GPU matching for experimental depth compression and pop-out masks.<context=\"release info\"/>": "실험적 깊이 압축과 돌출 마스크에 네이티브 CPU 또는 GPU 연산을 사용합니다.",
+	"Choose a goal for each shot, review critical frames and follow foreground regions at the edges. Experimental tools cover camera drift, lens estimation, depth compression and pop-out.<context=\"release info\"/>": "장면별 목표를 선택하고 문제 시점과 가장자리 전경을 추적합니다. 시간 드리프트 보정, 렌즈 추정, 깊이 압축과 돌출은 실험 기능입니다.",
+	"Stereo alignment inspired by natural selection combines numerical precision with flexible goals for depth, framing and motion.<context=\"release info\"/>": "자연선택을 본뜬 스테레오 정렬은 수치 계산의 정밀도와 깊이, 구도, 움직임에 대한 유연한 평가를 결합합니다.",
 	"Subframe sync with optional Pixel Motion, joint keyframe optimization and a color-coded disparity preview with edge warnings. Save assistant profiles and set output size, frame rate and speed for individual pairs or batches. The native helper checks for updates.<context=\"release info\"/>": "선택적 Pixel Motion 서브프레임 동기화, 키프레임 공동 최적화, 화면 가장자리 경고가 있는 색상 시차 미리보기를 추가했습니다. 프로필을 저장하고 개별 또는 일괄 출력 크기, 프레임률과 속도를 설정할 수 있습니다. 네이티브 도우미가 업데이트를 확인합니다.",
 	"Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.<context=\"release info\"/>": "개별 또는 일괄 처리 전에 수렴을 선택하고 전경이나 피사체를 화면에 맞춘 뒤 깊이를 조정합니다.",
 	"Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.<context=\"release info\"/>": "진화형 스테레오 정렬은 깊이를 나타내는 수평 시차를 고려해 회전, 높이, 배율과 원근을 조정합니다.",

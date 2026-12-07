@@ -6,7 +6,7 @@
     "install": "Install",
     "manuals": "Manuals",
     "alignment": "Stereo alignment",
-    "sync": "Open both recordings. Match an event by frame number or estimate the offset from motion. Check both ends for drift. The synchronized copy uses a constant whole-frame offset.",
+    "sync": "Timing and output accepts progressive footage or separates TFF/BFF fields at twice the frame rate. Check field order in motion. Optional drift correction compares audio and image motion in several windows. If the evidence is weak, ECS3D keeps a fixed offset. Review suspected repeats and jumps manually.",
     "geometry": "Select a shot and the parameters to adjust. ECS3D matches features, corrects vertical shift, rotation, scale and perspective, and matches RGB brightness and contrast.",
     "keys": "Set convergence independently. EffectCraft interpolates between keys. Protect existing keys, adjust one frame by hand or rerun analysis on the selected range.",
     "before": "Before",
@@ -26,9 +26,9 @@
     "highlights": "Highlights",
     "released": "Included in",
     "development": "Additional features in the development build",
-    "alignHighlight": "Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.",
+    "alignHighlight": "Stereo alignment inspired by natural selection combines numerical precision with flexible goals for depth, framing and motion.",
     "timeHighlight": "Synchronize two recordings by motion or frame number",
-    "depthHighlight": "Adjust convergence and fine-tune alignment with interpolated keyframes",
+    "depthHighlight": "Use native CPU or GPU matching for experimental depth compression and pop-out masks.",
     "colorHighlight": "Match color, brightness and contrast between cameras",
     "outputHighlight": "Create side-by-side, top/bottom, row or column interleaved and anaglyph views",
     "accessHighlight": "Use the panel and manuals in eight languages. The code is MIT licensed.",
@@ -54,5 +54,11 @@
     "evolutionTitle": "How evolutionary stereo alignment works",
     "evolutionPoints": "ECS3D finds matching points in both views and rejects outliers. Each candidate combines rotation, vertical shift, scale and horizontal and vertical perspective. The aim is to bring matching points to the same height. Their horizontal separation carries depth information.",
     "evolutionScore": "For example, three absolute height errors of 3, 1 and 2 pixels average 2 pixels. A second correction gives 0.4, 0.6 and 0.8, averaging 0.6 pixels. It wins even with the maximum penalty of 0.1 pixels for scale and perspective distortion.",
-    "evolutionSelection": "Each generation keeps up to five leading candidates. ECS3D combines their settings and adds progressively smaller random changes until it has ten candidates to score. The search stops when the leading mean error reaches 0.5 pixels or less, or after 500 generations."
+    "evolutionSelection": "You define what makes a good stereo shot. ECS3D searches for the settings. A numerical solution can seed the population and improve a descendant later. Up to five leading candidates pass on their settings. Mixing them and adding small random changes produces 16 candidates per generation. The main search stops at a mean vertical error of 0.15 pixels or less, after 60 generations without meaningful progress, or at 500 generations. Adaptive damping controls numerical fine adjustment.",
+    "goalTitle": "Why this matters",
+    "goalExample": "Imagine two corrections that align the flamingos equally well. One crops more of the picture or leaves a nearby bird cut off at the edge. The panel can favor the other by scoring crop, changes in horizontal disparity, depth limits, foreground near the edges and motion. Joint optimization also weighs alignment against jumps between neighboring keyframes within a shot. A developer can add a measurable goal by changing the score while reusing the same search. The artist sets depth, subject and editable parameters in the panel.",
+    "shotWorkflow": "In the assistant or batch dialog, choose Standard, Cinema, Precision, Framing, Comfort, Pop-out or custom weights. The five weights control stability, crop, depth limits, edge risk and shape preservation. Joint optimization compares entire correction curves between detected cuts. Choose convergence separately. Open Quality report to jump to a measurement. L/R numbers link nearby edge regions across measurements. They can change when objects overlap.",
+    "calibration": "In Camera, estimate lens parameters from an analyzed original pair. You can select additional matching pairs in the project. Review the proposal, save the camera profile and run rectification and analysis again. Optical center and tangential P1/P2 are estimates. Relative magnification is fitted by stereo scale.",
+    "depthLab": "Depth compression / Pop-out creates a separate full side-by-side composition and a red/cyan view. Select the depth layer and adjust the effect controls. Start with low compression. For a frame break, add bars and animate the ellipse separately for each eye. The connected foreground mode selects nearby matching regions inside the ellipse. Keep the full source image. Check both eyes for holes, flicker, stretched edges and clipping at the outer frame. Under Convergence, enable Automatic floating window (batch JSON: convergence.window = true). Foreground disparity drives opposing side masks up to 10%. Edit both Linear Wipe tracks independently. Scan effect helpers and create a new Depth composition. Auto tries the GPU and falls back to the CPU. The matching methods can differ at edges. The helper can reuse depth maps for an unchanged input frame. Restore Full after a Half preview before exporting. SANY test, one frame in seconds (WASM / native CPU / RTX 4080 Laptop GPU) — 12.85 / 0.71 / 0.80.",
+    "windowHighlight": "Enable an automatic floating window in the assistant, saved profiles and batch jobs."
 }

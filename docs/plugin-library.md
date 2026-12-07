@@ -1,5 +1,29 @@
 # EffectCraft Plug-in Library submission
 
+## Follow-up draft for [issue #4466](https://github.com/storytold/effectcraft/issues/4466)
+
+Thanks for considering ECS3D. Here is a stereo alignment example from *Bunker of the Dead*. In the red/cyan view, look at the vertical separation of matching edges. Horizontal separation carries the depth.
+
+| Before alignment | After alignment |
+| --- | --- |
+| ![Before](https://mamekudz.github.io/ECS3D/before.webp) | ![After](https://mamekudz.github.io/ECS3D/after.webp) |
+
+The publishing guide points to `storytold/effectcraft-plugins`, which currently returns 404 for me. Where should I submit a catalog PR? ECS3D includes several WASM effects and a JSX panel. Would you prefer individual effect entries linking to the full bundle, or is there a review path for the complete plugin?
+
+[Demo projects](https://github.com/mamekudz/ECS3D/tree/main/examples) · [Installation and manuals](https://mamekudz.github.io/ECS3D/) · [Downloads](https://github.com/mamekudz/ECS3D/releases)
+
+## Community post draft
+
+**I built an open-source stereo 3D alignment plugin for EffectCraft**
+
+I originally wrote AE S3D for my work on the stereoscopic feature *Bunker of the Dead*. Its successor, ECS3D, brings that workflow to EffectCraft.
+
+One problem I wanted to solve was how to align two cameras while keeping control of depth. ECS3D measures matching points, tries different combinations of corrections and keeps the best candidates. You can inspect the result as a red/cyan anaglyph and adjust the generated keyframes yourself.
+
+The repository includes a film example and footage of flamingos recorded with two unsynchronized Sanyo cameras. I’d particularly welcome feedback from people working with independent cameras. Where does the alignment hold up, and where do you still need to intervene?
+
+[Examples and manuals](https://mamekudz.github.io/ECS3D/) · [Source](https://github.com/mamekudz/ECS3D) · [Downloads](https://github.com/mamekudz/ECS3D/releases)
+
 ## Reproduce the release
 
 Use a clean checkout of the release tag on Windows, Node.js 22.16 or later, Python 3.11+, EffectCraft 0.26.0 and rustc 1.100.1 with the wasm32-unknown-unknown target. Install the project dependencies with `npm install`. Set EFFECTCRAFT_HOME if needed. Set ECS3D_PYTHON to the Python executable when it is outside PATH.

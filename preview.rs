@@ -51,21 +51,26 @@ fn crop_stereo(frame: &mut [[f32;4]], width: usize, height: usize, zoom: f64, sh
 
 // Inverse radial projection on a padded, isolated eye. Fit both axes at
 // their midpoints, where the required source extent is greatest.
-fn rectify(frame: &mut [[f32;4]], width: usize, height: usize, strength: f64, fraction: f64) {
+fn rectify(frame: &mut [[f32;4]], width: usize, height: usize, strength: f64, fraction: f64, optics: [f64;4]) {
     let source = frame.to_vec();
     let radius = width as f64 * fraction / 2.0;
     let aspect = height as f64 / (2.0 * radius);
     let fit = (1.0-strength).sqrt() / fraction;
     let scale = fit.max((1.0-strength*aspect*aspect).max(0.0).sqrt());
-    let cx = (width as f64-1.0)/2.0;
-    let cy = (height as f64-1.0)/2.0;
+    let cx = (width as f64-1.0)/2.0+2.*radius*optics[0];
+    let cy = (height as f64-1.0)/2.0+height as f64*optics[1];
     for y in 0..height {
         let dy = y as f64-cy;
         for x in 0..width {
             let dx = x as f64-cx;
             let divisor = (scale*scale+strength*(dx*dx+dy*dy)/(radius*radius)).sqrt();
-            let u = (cx+dx/divisor).clamp(0.0,2.0*cx);
-            let v = (cy+dy/divisor).clamp(0.0,2.0*cy);
+            let nx=dx/(radius*divisor);
+            let ny=dy/(radius*divisor);
+            let r2=nx*nx+ny*ny;
+            let tx=2.*optics[2]*nx*ny+optics[3]*(r2+2.*nx*nx);
+            let ty=optics[2]*(r2+2.*ny*ny)+2.*optics[3]*nx*ny;
+            let u=(cx+radius*(nx+tx)).clamp(0.,(width-1) as f64);
+            let v=(cy+radius*(ny+ty)).clamp(0.,(height-1) as f64);
             let left = u as usize;
             let right = (left+1).min(width-1);
             let top = v as usize*width;
@@ -80,81 +85,38 @@ fn rectify(frame: &mut [[f32;4]], width: usize, height: usize, strength: f64, fr
     }
 }
 
-// Compare small patches along an epipolar line. Normalization tolerates
-// different exposure. Reject weak texture and competing matches.
-fn correspondence(gray: &[f32], stride: usize, eye: usize, x: usize, y: usize,
-                  radius: usize) -> Option<usize> {
-    let w = stride/2;
-    let other = w-eye;
-    let mut reference = [0.;49];
-    let mut sum = 0.;
-    for (k,value) in reference.iter_mut().enumerate() {
-        *value = gray[(y-3+k/7)*stride+eye+x-3+k%7];
-        sum += *value;
-    }
-    let mut energy = 0.;
-    for value in &mut reference {
-        *value -= sum/49.;
-        energy += *value * *value;
-    }
-    if energy < 0.002 { return None; }
-    let first = x.saturating_sub(radius).max(3);
-    let last = (x+radius).min(w-4);
-    let mut scores = Vec::with_capacity(last-first+1);
-    let mut best = (0.,x);
-    for candidate in first..=last {
-        let (mut total,mut square,mut dot) = (0.,0.,0.);
-        for row in 0..7 {
-            let start = (y-3+row)*stride+other+candidate-3;
-            for col in 0..7 {
-                let value = gray[start+col];
-                total += value;
-                square += value*value;
-                dot += value*reference[row*7+col];
-            }
-        }
-        let variance = square-total*total/49.;
-        let score = if variance>0.002 { dot/(energy*variance).sqrt() } else { 0. };
-        scores.push(score);
-        if score>best.0 { best=(score,candidate); }
-    }
-    if best.0<0.78 || scores.iter().enumerate().any(|(i,s)|
-        (first+i).abs_diff(best.1)>2 && *s>best.0-0.055) { return None; }
-    Some(best.1)
-}
+include!("depth.rs");
 
 fn disparity(frame: &mut [[f32;4]], stride: usize, height: usize, swap: bool) {
-    let w = stride/2;
-    let left = if swap { w } else { 0 };
-    let gray: Vec<f32> = frame.iter().map(|p| 0.213*p[0]+0.715*p[1]+0.072*p[2]).collect();
-    let radius = (w/16).max(8);
-    let margin = (w/50).max(8);
-    for top in (0..height).step_by(8) {
-        for start in (0..w).step_by(8) {
-            let mut tint = [0.;3];
-            if w>=7 && height>=7 {
-                let x = (start+3).min(w-4);
-                let y = (top+3).min(height-4);
-                if let Some(right) = correspondence(&gray,stride,left,x,y,radius) {
-                    if correspondence(&gray,stride,w-left,right,y,radius)
-                        .is_some_and(|back| back.abs_diff(x)<=1) {
-                        tint = if x.abs_diff(right)<=1 { [0.,0.65,0.] }
-                            else if right>x { [0.,0.18,0.85] }
-                            else if right<margin || x+margin>=w { [1.,0.55,0.] }
-                            else { [0.85,0.,0.] };
-                    }
-                }
-            }
-            for y in top..(top+8).min(height) {
-                for x in start..(start+8).min(w) {
-                    let i = y*stride+x;
-                    let base = gray[i+left].clamp(0.,1.)*0.42;
-                    frame[i] = [(base+tint[0]).min(1.),(base+tint[1]).min(1.),
-                                (base+tint[2]).min(1.),1.];
-                }
-            }
+    let w=stride/2;
+    let left=if swap {w} else {0};
+    let gray=luminance(frame);
+    let grid=DepthGrid::measure(&gray,stride,height,left);
+    let margin=(w/50).max(8) as f32;
+    for y in 0..height {
+        for x in 0..w {
+            let tint=match grid.offsets[grid.index(x,y)] {
+                None=>[0.;3],
+                Some(d) if d.abs()<=0.75=>[0.,0.65,0.],
+                Some(d) if d>0.=>[0.,0.18,0.85],
+                Some(d) if x as f32+d<margin || (w-x) as f32<=margin=>[1.,0.55,0.],
+                _=>[0.85,0.,0.],
+            };
+            let i=y*stride+x;
+            let base=gray[i+left].clamp(0.,1.)*0.42;
+            frame[i]=[(base+tint[0]).min(1.),(base+tint[1]).min(1.),(base+tint[2]).min(1.),1.];
         }
     }
+}
+
+// Experimental full-width SBS pass. Both views move toward their midpoint.
+// Keep the full frame available behind the independently animated letterbox mask.
+fn depth_effect(frame:&mut [[f32;4]],stride:usize,height:usize,p:&[f64]) {
+    let grids=(p[7]>0. || (p[8]>0. && p[9]==2.)).then(|| {
+        let gray=luminance(frame);
+        [0,stride/2].map(|eye|DepthGrid::measure(&gray,stride,height,eye))
+    });
+    apply_depth(frame,stride,height,p,grids.as_ref());
 }
 
 // The preview composition crops the left half of the full stereo layer.
@@ -165,11 +127,33 @@ pub unsafe extern "C" fn ec_render(pixels: *mut f32, width: usize, height: usize
     let mode = *params as usize;
     let swap = *params.add(1) > 0.5;
     let frame = std::slice::from_raw_parts_mut(pixels.cast::<[f32;4]>(), width * height);
+    if mode == 15 {
+        if count<22 {return 1;}
+        let parity=(*params.add(21)>0.5) as usize;
+        if height<2 {return 0;}
+        for y in (1-parity..height).step_by(2) {
+            let above=if y==0 {1} else {y-1};
+            let below=if y+1==height {above} else {y+1};
+            for x in 0..width {
+                for c in 0..4 {
+                    frame[y*width+x][c]=(frame[above*width+x][c]+frame[below*width+x][c])*0.5;
+                }
+            }
+        }
+        return 0;
+    }
+    if mode == 14 {
+        if count<17 || width%2!=0 {return 1;}
+        depth_effect(frame,width,height,std::slice::from_raw_parts(params,count));
+        return 0;
+    }
     if mode == 13 { disparity(frame,width,height,swap); return 0; }
     if mode == 12 {
         if count < 5 { return 1; }
+        let mut optics=[0.;4];
+        if count>=21 {for i in 0..4 {optics[i]=*params.add(17+i)/100.;}}
         rectify(frame,width,height,(*params.add(3)/100.0).clamp(0.0,0.95),
-            (*params.add(4)/100.0).clamp(0.01,1.0));
+            (*params.add(4)/100.0).clamp(0.01,1.0),optics);
         return 0;
     }
     if mode == 11 {
@@ -274,4 +258,50 @@ fn depth_sign_swap_window_and_unknown() {
     disparity(&mut source,128,8,false);
     assert_eq!(source[0][0],source[0][1]);
     assert_eq!(source[0][1],source[0][2]);
+}
+
+#[test]
+fn separate_fields_and_frame_break_preserve_each_eye() {
+    let mut frame=vec![[0.;4];32*16];
+    for y in 0..16 {
+        for x in 0..32 {frame[y*32+x]=[(y%2) as f32,(x/16) as f32,1.,1.];}
+    }
+    for parity in [0.,1.] {
+        let mut image=frame.clone();
+        let mut params=[0.;22];
+        params[0]=15.;
+        params[21]=parity;
+        unsafe {ec_render(image.as_mut_ptr().cast(),32,16,params.as_ptr(),22,0.,1.);}
+        assert!(image.iter().all(|p|p[0]==parity as f32));
+    }
+    let mut params=[0.;22];
+    params[8]=25.;
+    params[9]=1.;
+    params[10]=25.;
+    params[11]=75.;
+    params[14]=30.;
+    params[15]=50.;
+    depth_effect(&mut frame,32,16,&params);
+    assert_eq!(frame[4][2],1.);
+    assert_eq!(frame[12][2],0.);
+    assert_eq!(frame[20][2],0.);
+    assert_eq!(frame[28][1],1.);
+    assert_eq!(frame[8*32][2],1.);
+}
+
+#[test]
+fn compression_reduces_disparity_on_a_textured_plane() {
+    let mut frame=vec![[0.;4];256*32];
+    for y in 0..32 {
+        for x in 0..128 {
+            let v=((x*37+y*73+x*y*17+x*x*13)%101) as f32/101.;
+            frame[y*256+x]=[v,v,v,1.];
+            if x>=4 {frame[y*256+128+x-4]=[v,v,v,1.];}
+        }
+    }
+    let mut params=[0.;22];
+    params[7]=50.;
+    depth_effect(&mut frame,256,32,&params);
+    let other=correspondence(&luminance(&frame),256,0,64,16,8).unwrap();
+    assert!((other-62.).abs()<0.3);
 }

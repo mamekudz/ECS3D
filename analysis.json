@@ -3,7 +3,7 @@
     "id": "de.dongleware.ecs3d.analysis",
     "name": "ECS3D Analysis",
     "category": "ECS3D",
-    "version": "0.10.0-beta",
+    "version": "0.12.0-beta",
     "author": "Meinolf Amekudzi",
     "params": [
         {

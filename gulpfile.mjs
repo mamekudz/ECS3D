@@ -60,7 +60,7 @@ export async function nativePlugin() {
         execFileSync("cl.exe",["/nologo","/c","/O2","/MT","/Fo"+object,"tools/gpu.cpp"],{env,stdio:"inherit"});
     });
     const dll=path.join(output,"ECS3DLocal.dll");
-    await buildIfChanged("Local Match",["local.rs","native_flow.rs","local.json",object,env.ECS3D_SHADER],recipe+version,[dll],()=>{
+    await buildIfChanged("Local Match",["local.rs","depth.rs","native_depth.rs","native_flow.rs","local.json",object,env.ECS3D_SHADER],recipe+version,[dll],()=>{
         execFileSync(rust, ["--crate-type","cdylib","-O","--cfg","ecs_gpu","local.rs",
             "-C","target-feature=+crt-static","-C","link-arg="+object,"-l","d3d11","-l","dxgi","-o",dll],{env,stdio:"inherit"});
     });
@@ -315,7 +315,7 @@ async function Plugin() {
         if (probe.status === 0 && existsSync(probe.stdout.trim())) {
             const version=execFileSync(command,[...prefix,"-vV"],{encoding:"utf8"});
             for (const item of modules) {
-                await buildIfChanged(item.name,[item.source,item.manifest],version+_CompileWasm.toString(),
+                await buildIfChanged(item.name,[item.source,item.manifest,...(item.name==="ECS3DPreview.wasm"?["depth.rs"]:[])],version+_CompileWasm.toString(),
                     [item.output],()=>_CompileWasm(command,prefix,import.meta.dirname,[item]));
             }
             return;
@@ -416,7 +416,7 @@ const modules = [
     output: path.join(root, name),
     installed: path.join(profile, "Plug-ins", name)
 }));
-const sources = [path.join(root, "package.json"), panelSource,
+const sources = [path.join(root,"depth.rs"), path.join(root, "package.json"), panelSource,
     ...modules.flatMap(item => [item.source, item.manifest])];
 
 function _Hash(file) {
@@ -660,7 +660,9 @@ async function buildPanelLanguages(checkOnly) {
         "    };",
         "    // END generated i18x"
     ].join("\n").replaceAll("\n", source.includes("\r\n") ? "\r\n" : "\n");
-    const updated = source.replace(block, () => generated);
+    const version = (await _ReadJson("package.json")).version;
+    const updated = source.replace(block, () => generated)
+        .replace(/var installedVersion="[^"]+";/, 'var installedVersion="'+version+'";');
     if (updated === source) return;
     if (checkOnly) throw new Error("Run gulp panelLanguages to refresh ECS3D.jsx");
     await writeFile(panelSource, updated);

@@ -6,6 +6,9 @@ on:
       - local.rs
       - local.json
       - native_flow.rs
+      - native_depth.rs
+      - depth.rs
+      - preview.json
       - portable_gpu.rs
       - Cargo.toml
       - tools/match.wgsl

@@ -8,15 +8,17 @@
 
 <!-- current release -->
 
-## Release highlights · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+## Release highlights · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- Subframe sync with optional Pixel Motion, joint keyframe optimization and a color-coded disparity preview with edge warnings. Save assistant profiles and set output size, frame rate and speed for individual pairs or batches. The native helper checks for updates.
+- Choose a goal for each shot, review critical frames and follow foreground regions at the edges. Experimental tools cover camera drift, lens estimation, depth compression and pop-out.
+- Enable an automatic floating window in the assistant, saved profiles and batch jobs.
+- Use native CPU or GPU matching for experimental depth compression and pop-out masks.
 
 <!-- end current release -->
 
 <!-- download Download -->
 
-**[Download · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[Download · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -50,19 +52,21 @@ Batch processing lets you review L/R pairs, choose an output folder and export s
 
 ### Highlights
 
-- Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues. [How evolutionary stereo alignment works](#evolution-en-US)
+- Stereo alignment inspired by natural selection combines numerical precision with flexible goals for depth, framing and motion. [How evolutionary stereo alignment works](#evolution-en-US)
 - Process multiple stereo pairs and export editable projects, MP4 videos and quality reports
 - Correct horizontal and vertical perspective differences between the two cameras.
 - Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.
 - Synchronize two recordings by motion or frame number
 - Compare audio and motion, check for drift and estimate left/right eye order
-- Adjust convergence and fine-tune alignment with interpolated keyframes
+- Use native CPU or GPU matching for experimental depth compression and pop-out masks.
 - Match color, brightness and contrast between cameras
 - Correct wide-angle distortion per eye and save camera profiles for widescreen output up to 2.39:1
 - Stabilize both eyes with a shared translation, rotation and scale
 - Fit both views to a common crop, fixed or animated
 - Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error
 - Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.
+- Enable an automatic floating window in the assistant, saved profiles and batch jobs.
+- Use native CPU or GPU matching for experimental depth compression and pop-out masks.
 - Create side-by-side, top/bottom, row or column interleaved and anaglyph views
 - Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU. The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
 - Use the panel and manuals in eight languages. The code is MIT licensed.
@@ -75,9 +79,32 @@ ECS3D finds matching points in both views and rejects outliers. Each candidate c
 
 For example, three absolute height errors of 3, 1 and 2 pixels average 2 pixels. A second correction gives 0.4, 0.6 and 0.8, averaging 0.6 pixels. It wins even with the maximum penalty of 0.1 pixels for scale and perspective distortion.
 
-Each generation keeps up to five leading candidates. ECS3D combines their settings and adds progressively smaller random changes until it has ten candidates to score. The search stops when the leading mean error reaches 0.5 pixels or less, or after 500 generations.
+You define what makes a good stereo shot. ECS3D searches for the settings. A numerical solution can seed the population and improve a descendant later. Up to five leading candidates pass on their settings. Mixing them and adding small random changes produces 16 candidates per generation. The main search stops at a mean vertical error of 0.15 pixels or less, after 60 generations without meaningful progress, or at 500 generations. Adaptive damping controls numerical fine adjustment.
+
+#### Why this matters
+
+Imagine two corrections that align the flamingos equally well. One crops more of the picture or leaves a nearby bird cut off at the edge. The panel can favor the other by scoring crop, changes in horizontal disparity, depth limits, foreground near the edges and motion. Joint optimization also weighs alignment against jumps between neighboring keyframes within a shot. A developer can add a measurable goal by changing the score while reusing the same search. The artist sets depth, subject and editable parameters in the panel.
+
+In the assistant or batch dialog, choose Standard, Cinema, Precision, Framing, Comfort, Pop-out or custom weights. The five weights control stability, crop, depth limits, edge risk and shape preservation. Joint optimization compares entire correction curves between detected cuts. Choose convergence separately. Open Quality report to jump to a measurement. L/R numbers link nearby edge regions across measurements. They can change when objects overlap.
+
+Timing and output accepts progressive footage or separates TFF/BFF fields at twice the frame rate. Check field order in motion. Optional drift correction compares audio and image motion in several windows. If the evidence is weak, ECS3D keeps a fixed offset. Review suspected repeats and jumps manually.
+
+In Camera, estimate lens parameters from an analyzed original pair. You can select additional matching pairs in the project. Review the proposal, save the camera profile and run rectification and analysis again. Optical center and tangential P1/P2 are estimates. Relative magnification is fitted by stereo scale.
+
+Depth compression / Pop-out creates a separate full side-by-side composition and a red/cyan view. Select the depth layer and adjust the effect controls. Start with low compression. For a frame break, add bars and animate the ellipse separately for each eye. The connected foreground mode selects nearby matching regions inside the ellipse. Keep the full source image. Check both eyes for holes, flicker, stretched edges and clipping at the outer frame. Under Convergence, enable Automatic floating window (batch JSON: convergence.window = true). Foreground disparity drives opposing side masks up to 10%. Edit both Linear Wipe tracks independently. Scan effect helpers and create a new Depth composition. Auto tries the GPU and falls back to the CPU. The matching methods can differ at edges. The helper can reuse depth maps for an unchanged input frame. Restore Full after a Half preview before exporting. SANY test, one frame in seconds (WASM / native CPU / RTX 4080 Laptop GPU) — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights en-US -->
+
+#### Comparing the solvers
+
+Run `node tools/benchmark-alignment.mjs 4b7c792` to compare the previous panel solver, numerical refinement alone and the current hybrid solver. Each run fits four fifths of the saved reference pairs and measures the remaining fifth, rotating through all five groups.
+
+| Demo | Reference pairs | v0.10 mean | Numerical only | v0.11 hybrid |
+| --- | ---: | ---: | ---: | ---: |
+| SANY | 1,511 | 1.379 px | 0.222 px | 0.223 px |
+| CHD | 815 | 1.160 px | 1.165 px | 1.160 px |
+
+These figures measure vertical error on previously matched points in the script solver. Numerical refinement alone performed well on SANY. The evolutionary search also lets ECS3D evaluate framing and depth in a second pass. Judging those choices and motion stability requires reviewing the resulting sequence.
 
 Check [GitHub Releases](https://github.com/mamekudz/ECS3D/releases) for published EXE and ZIP packages. See [installation and updates](#installation-and-updates).
 
@@ -108,6 +135,9 @@ Save the following as `batch.local.json` in the project root. Add one entry per 
       "left": "examples/SANY/SANY0012.mp4",
       "right": "examples/SANY/SANY0013.mp4",
       "offset": "auto",
+      "subframe": true,
+      "convergence": {"goal": 1, "joint": true},
+      "delivery": {"scale": 100, "fps": 0, "speed": 100, "motion": true, "drift": false},
       "interval": 3,
       "views": ["sbs", "anaglyph"]
     }
@@ -115,7 +145,16 @@ Save the following as `batch.local.json` in the project root. Add one entry per 
 }
 ```
 
-Paths are relative to the queue file. Set `ECS3D_BATCH` to select a different file. Use an integer frame offset to override synchronization. The interval is in seconds. Optional settings include `color`, `adaptive`, `dynamicCrop` (all default to false), H.264 `bitrate` in kbit/s and `lens` as two correction strengths from 0 to 95. With lens correction enabled, `format` accepts `"original"`, `"1.85"`, `"2.35"` or `"2.39"`.
+Paths are relative to the queue file. Set `ECS3D_BATCH` to select a different file. A numeric offset in source frames can include decimals. The interval is in seconds. Optional settings include `color`, `adaptive`, `dynamicCrop` (all default to false), H.264 `bitrate` in kbit/s and `lens` as two correction strengths from 0 to 95. With lens correction enabled, `format` accepts `"original"`, `"1.85"`, `"2.35"` or `"2.39"`.
+
+| Job option | Values |
+| --- | --- |
+| `convergence.goal` | 0 Standard, 1 Cinema, 2 Precision, 3 Framing, 4 Comfort, 5 Pop-out, 6 Custom |
+| `convergence.weights` | Five multipliers from 0 to 10 for stability, crop, depth budget, edge risk and shape. Explicit weights override the preset. |
+| `delivery.fields` | Omit for progressive sources. Use `TFF` or `BFF` for field separation. |
+| `delivery.scale`, `delivery.speed`, `delivery.fps` | Size and speed in percent. Zero fps follows the working composition. |
+| `delivery.motion`, `delivery.drift` | Enable Pixel Motion or experimental variable time alignment. Inspect the clock samples and possible frame anomalies in the report. |
+| `optics` | Two arrays, left then right, each containing optical center X/Y offsets and tangential P1/P2 in percent. |
 
 Each completed job produces an editable project, a measurement report and the requested MP4 files. An empty `views` array produces the project and report only. Keep the source clips available. Review synchronization and high residual errors in `report.json`. Camera tracking is a separate interactive step. Rerunning skips completed jobs with matching inputs and settings. Use a new name to render again after a software update.
 
@@ -156,7 +195,7 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 <!-- download Download -->
 
-**[Download · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[Download · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### Installation and updates
 
@@ -182,7 +221,7 @@ In Effect Controls select Flow sampling → Every analysis pixel. Matching proce
 
 **Start with two videos.** In **Videos**, open the left clip first, then the right. Use matching dimensions, pixel aspect and constant frame rate. ECS3D creates a full side-by-side composition. Synchronize before adjusting geometry.
 
-Enter the source frame numbers of the same event (counting from zero). Alternatively, move the playhead to distinctive motion and compare motion. The search uses the entered difference as its starting point and proposes a whole-frame offset. The default radius is ±24 frames. Create the synchronized copy to apply it. For example, left 100 and right 103 skips three frames at the start of the right clip. The new composition uses the overlapping source footage and fresh controls. Existing edits stay in the original composition. Check the result near both ends for drift.
+Enter the source frame numbers of the same event (counting from zero). Alternatively, move the playhead to distinctive motion and compare motion. The search uses the entered difference as its starting point and proposes an offset, optionally with subframe precision. The default radius is ±24 frames. Create the synchronized copy to apply it. For example, left 100 and right 103 skips three frames at the start of the right clip. The new composition uses the overlapping source footage and fresh controls. Existing edits stay in the original composition. Check the result near both ends for drift.
 
 Global stereo matching, evolutionary alignment and color matching now run in Rust/WASM with automatic JSX fallback.
 
@@ -247,9 +286,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights de-DE -->
 
-### Auf einen Blick · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+### Auf einen Blick · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- Subframe-Synchronisation mit optionalem Pixel Motion, gemeinsame Keyframe-Optimierung und farbige Disparitätsvorschau mit Randwarnungen. Assistentenprofile speichern und Ausgabegröße, Bildrate und Tempo für einzelne Paare oder Stapel einstellen. Der native Helfer prüft auf Updates.
+- Optimierungsziel je Einstellung wählen, kritische Zeitpunkte prüfen und Vordergrundbereiche am Rand verfolgen. Experimentell sind Driftkorrektur, Objektivschätzung, Tiefenkompression und Pop-out.
+- Das automatische Schwebefenster lässt sich im Assistenten, in Profilen und für Stapelaufträge aktivieren.
+- Tiefenkompression und Pop-out-Masken nutzen experimentell die native CPU- oder GPU-Berechnung.
 
 ### Schnellstart
 
@@ -271,19 +312,21 @@ Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und ex
 
 ### Auf einen Blick
 
-- Evolutionäre Stereojustage optimiert Rotation, Höhenversatz, Skalierung und Perspektive und berücksichtigt die horizontale Tiefeninformation. [So funktioniert der evolutionäre Algorithmus](#evolution-de-DE)
+- Stereojustage nach dem Prinzip der natürlichen Auslese verbindet mathematische Präzision mit flexiblen Zielen für Tiefe, Bildausschnitt und Bewegung. [So funktioniert der evolutionäre Algorithmus](#evolution-de-DE)
 - Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen
 - Horizontale und vertikale Perspektivunterschiede zwischen den Kameras korrigieren.
 - Konvergenz vor der Einzel- oder Stapelverarbeitung wählen. Vordergrund oder Motiv auf die Bildebene legen und die Szene nach vorne oder hinten verschieben.
 - Zwei Aufnahmen anhand von Bewegung oder Bildnummer synchronisieren
 - Ton und Bewegung vergleichen, Zeitdrift prüfen und Augenfolge abschätzen
-- Konvergenz und Justage mit interpolierten Keyframes nachbearbeiten
+- Tiefenkompression und Pop-out-Masken nutzen experimentell die native CPU- oder GPU-Berechnung.
 - Farbe, Helligkeit und Kontrast beider Kameras angleichen
 - Weitwinkel je Auge entzerren und Kameraprofile für Breitbild bis 2,39:1 speichern
 - Beide Augen mit identischer Verschiebung, Drehung und Skalierung stabilisieren
 - Gemeinsamen Bildausschnitt fest oder dynamisch berechnen
 - Justage mit Subpixelmessungen verfeinern, Messpunktpaare bearbeiten und verbleibende Höhenfehler messen
 - Höhenfehler vor und nach der Korrektur im gewählten Bereich messen und zum geprüften Bild mit dem höchsten 95. Perzentil springen.
+- Das automatische Schwebefenster lässt sich im Assistenten, in Profilen und für Stapelaufträge aktivieren.
+- Tiefenkompression und Pop-out-Masken nutzen experimentell die native CPU- oder GPU-Berechnung.
 - Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
 - Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU. Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
 - Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
@@ -296,7 +339,19 @@ ECS3D sucht in beiden Bildern dieselben Motivpunkte und sortiert Ausreißer aus.
 
 Ein Beispiel mit drei Messpunkten. Nach der ersten Korrektur betragen die absoluten Höhenfehler 3, 1 und 2 Pixel, im Mittel also 2 Pixel. Eine zweite Variante erreicht 0,4, 0,6 und 0,8 Pixel, im Mittel 0,6 Pixel. Sie gewinnt selbst dann, wenn ECS3D für Skalierung und perspektivische Verzerrung den maximalen Zuschlag von 0,1 Pixel ansetzt.
 
-Wie bei der natürlichen Auslese bilden die besten Varianten die nächste Generation. ECS3D übernimmt bis zu fünf davon, kombiniert ihre Einstellungen und verändert einzelne Werte zufällig, bis wieder zehn Varianten zur Bewertung vorliegen. Die Änderungen werden mit jeder Generation kleiner. Die Suche endet, sobald der beste Kandidat im Mittel höchstens 0,5 Pixel Höhenfehler erreicht oder 500 Generationen durchlaufen sind.
+Du gibst das Ziel vor. ECS3D sucht die passenden Einstellungen. Eine mathematische Lösung kann bereits die Ausgangswerte liefern. Später kann die numerische Feinjustage auch einen Nachkommen verbessern. Bis zu fünf der besten Varianten vererben ihre Eigenschaften. Durch Kombination und kleine zufällige Änderungen entstehen insgesamt 16 Kandidaten pro Generation. Die Hauptsuche endet bei höchstens 0,15 Pixel mittlerem Höhenfehler, nach 60 Generationen ohne nennenswerten Fortschritt oder spätestens nach 500 Generationen. Eine adaptive Dämpfung regelt die Schrittweite der Feinjustage.
+
+#### Warum sich das Ziel flexibel anpassen lässt
+
+Angenommen, zwei Korrekturen bringen die Flamingos gleich gut auf dieselbe Höhe. Eine schneidet mehr vom Bild ab oder lässt einen nahen Vogel am seitlichen Bildrand aus dem Bild ragen. ECS3D kann die andere Variante bevorzugen. Dazu bewertet das Panel auch Beschnitt, Veränderung der horizontalen Disparität, Tiefengrenzen, Vordergrund am Bildrand und Bewegung. Die gemeinsame Optimierung benachbarter Keyframes wägt innerhalb einer Einstellung Genauigkeit und Bildruhe ab. Für ein neues messbares Ziel kann der Entwickler die Bewertung erweitern und dieselbe Suche weiterverwenden. Im Panel bestimmst du unter anderem Tiefenbereich, Motiv und freigegebene Parameter.
+
+Wähle im Assistenten oder in der Stapelverarbeitung Standard, Cinema, Präzision, Bildausschnitt, Komfort, Pop-out oder eigene Gewichte. Die fünf Gewichte steuern Bildruhe, Beschnitt, Tiefengrenzen, Randrisiko und Formtreue. Die gemeinsame Optimierung vergleicht ganze Korrekturkurven zwischen erkannten Schnitten. Stelle die Konvergenz separat ein. Im Qualitätsbericht kannst du Messzeitpunkte direkt anspringen. L/R-Nummern verbinden benachbarte Randbereiche über mehrere Messungen. Bei Überdeckungen kann die Zuordnung wechseln.
+
+Unter „Zeit und Ausgabe“ kannst du Vollbilder verwenden oder Halbbilder mit doppelter Bildrate trennen. TFF beginnt oben, BFF unten. Prüfe die Reihenfolge an einer Bewegung. Die optionale Driftkorrektur vergleicht Ton und Bildbewegung in mehreren Zeitfenstern. Bei unsicheren Messungen bleibt der Versatz konstant. Hinweise auf Wiederholungen und Sprünge bitte am Material prüfen.
+
+Unter Kamera kannst du das Objektiv anhand eines analysierten Originalpaars schätzen lassen. Weitere passende Paare kannst du im Projekt markieren. Prüfe den Vorschlag, speichere das Kameraprofil und starte die Entzerrung mit anschließender Analyse erneut. Optisches Zentrum und tangentiale Verzeichnung P1/P2 sind Schätzwerte. Die Stereoskalierung gleicht unterschiedliche Abbildungsgrößen aus.
+
+„Tiefenkompression / Pop-out“ erzeugt eine eigene Side-by-Side-Komposition in voller Breite und eine Rot-Cyan-Ansicht. Wähle die Tiefenebene und öffne die Effekteinstellungen. Beginne mit geringer Kompression. Für einen Rahmenübertritt blende Kinobalken ein und animiere die Ellipsenposition für jedes Auge. Der zusammenhängende Vordergrundmodus wählt passende Bereiche innerhalb der Ellipse aus. Nutze das volle Ausgangsbild. Prüfe beide Augen auf Lücken, Flackern, gedehnte Kanten und Anschnitte am äußeren Bildrand. Unter Konvergenz „Floating Window automatisch setzen“ wählen (Stapel-JSON: convergence.window = true). Die Vordergrundparallaxe bestimmt die gegenläufigen Seitenmasken bis 10 %. Beide Linear-Wipe-Spuren lassen sich unabhängig bearbeiten. Effekthelfer suchen lassen und eine neue Tiefenkomposition erstellen. Auto versucht die GPU und wechselt bei Bedarf zur CPU. An Kanten können die Ergebnisse abweichen. Bei identischem Eingangsbild kann der Helfer die Tiefenkarten wiederverwenden. Nach einer Vorschau mit Half vor dem Export wieder Full wählen. SANY-Test, ein Einzelbild in Sekunden (WASM / native CPU / RTX 4080 Laptop GPU) — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights de-DE -->
 
@@ -308,7 +363,7 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 <!-- download Herunterladen -->
 
-**[Herunterladen · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[Herunterladen · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### Installation und Aktualisierung
 
@@ -338,7 +393,7 @@ Wähle in den Effektsteuerungen Flow sampling → Every analysis pixel. Matching
 2. Für einen automatischen Vorschlag den Abspielkopf auf eine deutliche Bewegung setzen und **Bewegung am Abspielkopf vergleichen** wählen. Die Suche prüft standardmäßig ±24 Frames um die eingetragene Differenz. Bei größeren Abständen zunächst grob von Hand vorjustieren. Bei uneindeutiger Bewegung eine andere Stelle wählen.
 3. Den Vorschlag prüfen, gegebenenfalls korrigieren und **Synchronisierte Kopie aus Quellen erstellen** wählen. Die neue Komposition enthält die gemeinsame Laufzeit und frische Regler. Bisherige Effekte und Schlüssel bleiben in der Ausgangskomposition. Bei zwei Tonspuren ist links aktiv.
 
-Die Synchronisation verwendet einen konstanten Versatz in ganzen Frames. Bei längeren Aufnahmen Anfang und Ende auf zeitliche Drift prüfen.
+Optional sind Subframe-Synchronisation und eine zeitlich variable Driftkorrektur verfügbar. Bei längeren Aufnahmen Anfang und Ende auf zeitliche Drift prüfen.
 
 Punktsuche, evolutionäre Justage und Farbabgleich laufen in Rust/WASM. Bei Bedarf übernimmt automatisch JSX.
 
@@ -404,9 +459,11 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 <!-- highlights es-ES -->
 
-### Funciones destacadas · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+### Funciones destacadas · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- Sincronización subfotograma con Pixel Motion opcional, optimización conjunta de fotogramas clave y vista de disparidad con avisos en los bordes. Guarda perfiles y ajusta tamaño, frecuencia y velocidad por par o lote. El asistente nativo busca actualizaciones.
+- Elige el objetivo por toma, revisa los instantes críticos y sigue las zonas cercanas en los bordes. Son experimentales la deriva, la estimación de lente, la compresión de profundidad y el efecto Pop-out.
+- Activa la ventana flotante automática en el asistente, los perfiles y los lotes.
+- La compresión de profundidad y las máscaras emergentes admiten cálculo nativo por CPU o GPU en modo experimental.
 
 ### Inicio rápido
 
@@ -428,19 +485,21 @@ En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo
 
 ### Funciones destacadas
 
-- La alineación estereoscópica evolutiva ajusta rotación, altura, escala y perspectiva conservando las diferencias horizontales de profundidad. [Cómo funciona el algoritmo evolutivo](#evolution-es-ES)
+- El ajuste estéreo inspirado en la selección natural combina precisión numérica y objetivos flexibles de profundidad, encuadre y movimiento. [Cómo funciona el algoritmo evolutivo](#evolution-es-ES)
 - Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes
 - Corrige las diferencias de perspectiva horizontal y vertical entre las cámaras.
 - Elige la convergencia antes de procesar un par o un lote. Sitúa el primer plano o el sujeto en la pantalla y desplaza la escena.
 - Sincronización por movimiento o número de fotograma
 - Comparar audio y movimiento, detectar deriva y estimar el orden de las vistas
-- Ajuste de convergencia y alineación con fotogramas clave interpolados
+- La compresión de profundidad y las máscaras emergentes admiten cálculo nativo por CPU o GPU en modo experimental.
 - Igualación de color, brillo y contraste entre cámaras
 - Corregir la distorsión por ojo y guardar perfiles para formatos de hasta 2,39:1
 - Estabilizar ambas vistas con el mismo desplazamiento, rotación y escala
 - Calcular un recorte común fijo o dinámico
 - Afinar la alineación con precisión subpíxel, editar correspondencias y medir el error vertical residual
 - Mide el error vertical antes y después de la corrección y salta al fotograma analizado con el mayor percentil 95.
+- Activa la ventana flotante automática en el asistente, los perfiles y los lotes.
+- La compresión de profundidad y las máscaras emergentes admiten cálculo nativo por CPU o GPU en modo experimental.
 - Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
 - La GPU opcional usa Direct3D 11 en Windows, Metal en macOS y Vulkan en Linux. Auto recurre a la CPU si es necesario. El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
 - Panel y manuales en ocho idiomas. Código con licencia MIT.
@@ -453,7 +512,19 @@ ECS3D empareja puntos de ambas imágenes y descarta valores atípicos. Cada cand
 
 Por ejemplo, tres errores verticales absolutos de 3, 1 y 2 píxeles promedian 2. Otra corrección da 0,4, 0,6 y 0,8, con una media de 0,6. Gana incluso con la penalización máxima de 0,1 píxeles por escala y perspectiva.
 
-Cada generación conserva hasta cinco de las mejores variantes. ECS3D combina sus parámetros y aplica cambios aleatorios cada vez menores hasta reunir diez candidatos para evaluar. La búsqueda termina cuando el mejor alcanza un error medio de 0,5 píxeles o menos, o tras 500 generaciones.
+Tú defines el objetivo y ECS3D busca los ajustes. Una solución matemática puede iniciar la población y el ajuste numérico puede mejorar un descendiente. Hasta cinco variantes transmiten sus parámetros. Las combinaciones y pequeñas mutaciones producen 16 candidatos por generación. La búsqueda principal termina con un error medio de hasta 0,15 píxeles, tras 60 generaciones sin progreso apreciable o al llegar a 500. La amortiguación adaptativa regula el ajuste fino.
+
+#### Ventajas de elegir el objetivo
+
+Si dos variantes alinean igual de bien los flamencos, una puede recortar más imagen o cortar un ave cercana en el borde. El panel valora el recorte, los cambios de disparidad horizontal, los límites de profundidad, el primer plano en los bordes y el movimiento. La optimización conjunta equilibra precisión y estabilidad entre fotogramas clave de una misma toma. El desarrollador puede añadir criterios medibles a la puntuación y reutilizar la búsqueda. Tú eliges profundidad, sujeto y parámetros editables.
+
+En el asistente o por lotes elige Standard, Cinema, Precisión, Encuadre, Confort, Pop-out o pesos propios para estabilidad, recorte, profundidad, bordes y forma. La optimización conjunta compara curvas entre cortes detectados. Ajusta la convergencia aparte. El informe permite saltar a cada medición. Los números L/R enlazan regiones próximas y pueden cambiar con las oclusiones.
+
+Tiempo y salida admite vídeo progresivo o separa campos TFF/BFF al doble de frecuencia. Comprueba el orden en movimiento. La corrección de deriva compara audio y movimiento en varios intervalos. Si faltan datos fiables, conserva el desfase fijo. Revisa posibles repeticiones y saltos.
+
+En Cámara estima la lente de un par original analizado. Puedes seleccionar otros pares compatibles. Revisa la propuesta, guarda el perfil y repite la rectificación y el análisis. El centro óptico y P1/P2 son estimaciones. La escala compensa diferencias de aumento.
+
+Compresión de profundidad / Pop-out crea composiciones paralela y anaglifa. Ajusta el efecto en la capa de profundidad. Empieza con poca compresión. Añade bandas y anima la elipse por ojo. El modo conectado selecciona primer plano dentro de ella. Conserva la imagen completa y revisa huecos, parpadeos, deformaciones y cortes en los bordes. Activa la ventana flotante en Convergencia (JSON: convergence.window = true). La disparidad del primer plano controla dos máscaras laterales opuestas de hasta el 10 %. Edita cada pista Linear Wipe por separado. Busca los auxiliares de efectos y crea una nueva composición de profundidad. Auto usa la GPU si está disponible y recurre a la CPU si falla. Los bordes pueden variar. Se reutilizan mapas si la entrada sigue igual. Tras la vista previa Half, vuelve a Full antes de exportar. Prueba SANY, un fotograma en segundos (WASM / CPU nativa / RTX 4080 Laptop GPU) — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights es-ES -->
 
@@ -465,7 +536,7 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 <!-- download Descargar -->
 
-**[Descargar · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[Descargar · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### Instalación y actualización
 
@@ -552,9 +623,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights fr-FR -->
 
-### Points forts · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+### Points forts · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- Synchronisation sous-image avec Pixel Motion en option, optimisation conjointe des images clés et aperçu coloré de la disparité avec alertes aux bords. Enregistrez les profils et réglez taille, cadence et vitesse par paire ou par lot. Le module natif recherche les mises à jour.
+- Choisissez un objectif par plan, examinez les instants critiques et suivez les zones proches des bords. La dérive, l’estimation optique, la compression du relief et le Pop-out sont expérimentaux.
+- Activez la fenêtre flottante automatique dans l’assistant, les profils et les lots.
+- La compression de profondeur et les masques de jaillissement proposent un calcul natif expérimental sur CPU ou GPU.
 
 ### Démarrage rapide
 
@@ -576,19 +649,21 @@ Le traitement par lots permet de vérifier les paires et de choisir le dossier e
 
 ### Points forts
 
-- L’alignement stéréoscopique évolutif ajuste rotation, décalage vertical, échelle et perspective en tenant compte de la disparité horizontale. [Comment fonctionne l’algorithme évolutionnaire](#evolution-fr-FR)
+- Inspiré de la sélection naturelle, le réglage stéréo associe précision numérique et objectifs souples de profondeur, de cadrage et de mouvement. [Comment fonctionne l’algorithme évolutionnaire](#evolution-fr-FR)
 - Traiter plusieurs paires par lots et produire des projets modifiables, des vidéos MP4 et des rapports
 - Corrigez les écarts de perspective horizontale et verticale entre les caméras.
 - Choisissez la convergence avant le traitement individuel ou par lot. Placez le premier plan ou le sujet sur l’écran et décalez la scène.
 - Synchronisation par mouvement ou numéro d’image
 - Comparer son et mouvement, vérifier la dérive et estimer l’ordre des vues
-- Réglage de la convergence et de l’alignement par images clés interpolées
+- La compression de profondeur et les masques de jaillissement proposent un calcul natif expérimental sur CPU ou GPU.
 - Harmonisation des couleurs, de la luminosité et du contraste
 - Corriger le grand-angle par vue et enregistrer des profils jusqu’au format 2,39:1
 - Stabiliser les deux vues avec les mêmes déplacements, rotation et échelle
 - Calculer un cadrage commun fixe ou animé
 - Affiner l’alignement au sous-pixel, modifier les correspondances et mesurer l’écart vertical résiduel
 - Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé.
+- Activez la fenêtre flottante automatique dans l’assistant, les profils et les lots.
+- La compression de profondeur et les masques de jaillissement proposent un calcul natif expérimental sur CPU ou GPU.
 - Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
 - Le calcul GPU facultatif utilise Direct3D 11 sous Windows, Metal sous macOS et Vulkan sous Linux. Auto utilise le processeur si nécessaire. Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
 - Panneau et manuels en huit langues. Code sous licence MIT.
@@ -601,7 +676,19 @@ ECS3D associe les points des deux vues et écarte les valeurs aberrantes. Chaque
 
 Par exemple, trois écarts verticaux absolus de 3, 1 et 2 pixels donnent une moyenne de 2 pixels. Une autre correction donne 0,4, 0,6 et 0,8, soit 0,6 en moyenne. Elle gagne même avec la pénalité maximale de 0,1 pixel pour les déformations d’échelle et de perspective.
 
-À chaque génération, ECS3D conserve jusqu’à cinq des meilleures solutions, combine leurs paramètres et introduit des variations aléatoires de plus en plus petites pour obtenir dix solutions à évaluer. La recherche cesse quand la meilleure atteint une erreur moyenne de 0,5 pixel ou moins, ou après 500 générations.
+Vous fixez le but et ECS3D cherche les réglages. Une solution mathématique peut initialiser la population. Un affinage numérique peut ensuite améliorer un descendant. Jusqu’à cinq variantes transmettent leurs paramètres. Les croisements et de petites mutations donnent 16 candidats par génération. La recherche principale cesse à une erreur moyenne de 0,15 pixel ou moins, après 60 générations sans progrès sensible ou au bout de 500 générations. Un amortissement adaptatif règle le pas de l’affinage.
+
+#### Un objectif adaptable
+
+Deux corrections peuvent aussi bien aligner les flamants, mais l’une risque de rogner davantage l’image ou de couper un oiseau proche au bord du cadre. Le panneau évalue le recadrage, les variations de disparité horizontale, les limites de profondeur, le premier plan aux bords et le mouvement. L’optimisation conjointe équilibre précision et stabilité entre images clés du même plan. Le développeur peut ajouter un critère mesurable au score et réutiliser la recherche. Vous choisissez la profondeur, le sujet et les paramètres modifiables.
+
+Dans l’assistant ou par lot, choisissez Standard, Cinema, Précision, Cadrage, Confort, Pop-out ou vos propres poids pour stabilité, recadrage, profondeur, bords et formes. L’optimisation conjointe compare les courbes entre coupes détectées. Réglez la convergence séparément. Le rapport permet de rejoindre chaque mesure. Les numéros L/R relient les zones proches et peuvent changer lors des occultations.
+
+Temps et sortie accepte le progressif ou sépare les trames TFF/BFF à cadence double. Vérifiez leur ordre sur un mouvement. La correction de dérive compare son et mouvement sur plusieurs intervalles. Si les indices sont faibles, le décalage reste fixe. Vérifiez les répétitions et sauts signalés.
+
+Dans Caméra, estimez l’optique sur une paire originale analysée. Sélectionnez éventuellement d’autres paires compatibles. Vérifiez la proposition, enregistrez le profil et relancez correction et analyse. Le centre optique et P1/P2 sont estimés. L’échelle compense les écarts de grossissement.
+
+Compression du relief / Pop-out crée une composition côte à côte et une vue anaglyphe. Réglez l’effet du calque de profondeur. Commencez doucement. Ajoutez des bandes et animez l’ellipse par œil. Le mode connexe sélectionne le premier plan dans l’ellipse. Gardez l’image entière et vérifiez les trous, scintillements, déformations et coupes aux bords. Activez la fenêtre flottante dans Convergence (JSON: convergence.window = true). La disparité du premier plan pilote deux masques latéraux opposés jusqu’à 10 %. Chaque piste Linear Wipe reste modifiable séparément. Lancez la détection des modules auxiliaires et créez une composition de profondeur. Auto essaie le GPU puis le CPU en cas d’échec. Les contours peuvent varier. Les cartes sont réutilisables si l’image reste identique. Après un aperçu Half, repassez à Full avant l’export. Essai SANY, une image en secondes (WASM / CPU natif / RTX 4080 Laptop GPU) — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights fr-FR -->
 
@@ -613,7 +700,7 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 <!-- download Télécharger -->
 
-**[Télécharger · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[Télécharger · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### Installation et mise à jour
 
@@ -700,9 +787,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ja-JP -->
 
-### 主な機能 · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+### 主な機能 · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- Pixel Motion に対応したサブフレーム同期、キーフレームの同時最適化、画面端の警告付き視差表示を追加。アシスタント設定を保存し、個別または一括で出力サイズ、フレームレート、速度を指定できます。ネイティブヘルパーが更新を確認します。
+- カットごとに目標を選び、問題のある時点と端の前景を確認できます。時計のずれ補正、レンズ推定、奥行き圧縮、突き出しは試験機能です。
+- アシスタント、プロファイル、バッチで自動フローティングウィンドウを設定できます。
+- 試験的な奥行き圧縮と飛び出しマスクにネイティブ CPU または GPU を使用できます。
 
 ### クイックスタート
 
@@ -724,19 +813,21 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 ### 主な機能
 
-- 進化的なステレオ位置合わせでは、奥行きを示す水平視差を考慮して回転、上下ずれ、倍率、遠近を調整します。 [進化的アルゴリズムの仕組み](#evolution-ja-JP)
+- 自然選択に着想を得たステレオ調整で、数値計算の精度と、奥行き・構図・動きに応じた柔軟な評価を組み合わせます。 [進化的アルゴリズムの仕組み](#evolution-ja-JP)
 - 複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力
 - 左右のカメラ間の水平方向と垂直方向の遠近差を補正します。
 - 個別処理や一括処理の前に輻輳を選択し、前景または被写体を画面上に合わせて奥行きを調整できます。
 - 動きやフレーム番号で左右の映像を同期
 - 音声と動きを比較し、同期ずれと左右の順序を確認
-- キーフレーム補間で輻輳と位置合わせを微調整
+- 試験的な奥行き圧縮と飛び出しマスクにネイティブ CPU または GPU を使用できます。
 - 左右の色、明るさ、コントラストを統一
 - 左右別の広角補正とカメラ設定の保存、最大2.39:1のワイド出力
 - 共通の移動、回転、拡大率で左右を安定化
 - 左右共通の固定または動的クロップ
 - サブピクセル照合で位置を調整し、対応点の編集と上下ずれの測定を行う
 - 指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。
+- アシスタント、プロファイル、バッチで自動フローティングウィンドウを設定できます。
+- 試験的な奥行き圧縮と飛び出しマスクにネイティブ CPU または GPU を使用できます。
 - 左右、上下、行・列交互、アナグリフ表示
 - GPU は Windows で Direct3D 11、macOS で Metal、Linux で Vulkan を使用します。Auto は必要に応じて CPU に切り替えます。 Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
 - パネルとマニュアルは8言語対応。コードはMITライセンス。
@@ -749,7 +840,19 @@ ECS3D は左右の対応点を探し、外れ値を除きます。各候補は�
 
 例えば、上下のずれの絶対値が 3、1、2 画素なら平均は 2 画素です。別の候補が 0.4、0.6、0.8 なら平均は 0.6 画素です。倍率と遠近補正による歪みに最大 0.1 画素を加算しても、後者が優れています。
 
-各世代で上位最大 5 候補を残し、設定を組み合わせてランダムに変化させ、計 10 候補を評価します。変化幅は世代ごとに小さくなります。最良候補の平均誤差が 0.5 画素以下になるか、500 世代に達すると終了します。
+目標を決めると ECS3D が設定を探します。数値解を初期候補に使い、その子孫も数値計算で微調整できます。上位最大 5 候補の設定を組み合わせ、小さな突然変異を加えて各世代で計 16 候補を評価します。主探索は平均誤差が 0.15 画素以下になった場合、60 世代にわたり目立った改善がない場合、または 500 世代に達した場合に終了します。微調整の幅は減衰係数で自動調節します。
+
+#### 目標を柔軟に設定できる利点
+
+フラミンゴの高さが同じ精度でそろっても、片方の案では切り抜きが大きくなったり、手前の鳥が画面端で切れたりします。パネルは切り抜き、水平視差の変化、奥行きの範囲、端の前景、動きも評価します。同じカット内のキーフレームをまとめて調整し、精度と安定性のバランスを取ります。開発者は評価基準を追加して探索処理を再利用できます。利用者は奥行き、被写体、調整対象を選べます。
+
+アシスタントと一括処理で標準、Cinema、精度、構図、快適さ、Pop-out または独自の重みを選べます。安定性、切り抜き、奥行き、端、形状を評価し、検出したカット間で曲線を比較します。輻輳は別に設定します。品質レポートから測定時点へ移動できます。端の領域を結ぶ L/R 番号は重なりで変わる場合があります。
+
+時間と出力ではプログレッシブ素材を使うか、TFF/BFF のフィールドを倍のフレームレートに分離します。動きで順序を確認してください。ずれ補正は複数区間の音と動きを比較し、信頼度が低い場合は固定オフセットを使います。重複や飛びの候補を確認してください。
+
+カメラで解析済みの元映像からレンズを推定します。互換性のある他のペアも選択できます。提案を確認し、プロファイルを保存して補正と解析を再実行します。光学中心と P1/P2 は推定値です。倍率差はスケールで補正します。
+
+奥行き圧縮 / Pop-out は左右並列と赤青の確認用コンポジションを作ります。深度レイヤーの圧縮を弱めから調整します。帯を追加し、左右別に楕円を動かします。連結モードでは楕円内の前景を選びます。元画像全体を残し、穴、ちらつき、歪み、端の切れを確認してください。 輻輳設定で自動フローティングウィンドウを有効にします（JSON: convergence.window = true）。前景の視差に応じて左右の縁を最大 10% マスクします。各 Linear Wipe は個別に編集できます。 エフェクトヘルパーを検索して新しい奥行きコンポジションを作成します。Auto は GPU を試し、利用できない場合は CPU に切り替えます。輪郭に差が出る場合があります。同じ入力画像の奥行きマップは再利用できます。Half で確認した後は書き出し前に Full に戻してください。 SANY の 1 フレームの処理時間（秒、WASM / ネイティブ CPU / RTX 4080 Laptop GPU） — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights ja-JP -->
 
@@ -761,7 +864,7 @@ ECS3D は左右の対応点を探し、外れ値を除きます。各候補は�
 
 <!-- download ダウンロード -->
 
-**[ダウンロード · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[ダウンロード · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### インストールと更新
 
@@ -848,9 +951,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ko-KR -->
 
-### 주요 기능 · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+### 주요 기능 · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- 선택적 Pixel Motion 서브프레임 동기화, 키프레임 공동 최적화, 화면 가장자리 경고가 있는 색상 시차 미리보기를 추가했습니다. 프로필을 저장하고 개별 또는 일괄 출력 크기, 프레임률과 속도를 설정할 수 있습니다. 네이티브 도우미가 업데이트를 확인합니다.
+- 장면별 목표를 선택하고 문제 시점과 가장자리 전경을 추적합니다. 시간 드리프트 보정, 렌즈 추정, 깊이 압축과 돌출은 실험 기능입니다.
+- 도우미, 프로필 및 일괄 작업에서 자동 플로팅 윈도우를 설정할 수 있습니다.
+- 실험적 깊이 압축과 돌출 마스크에 네이티브 CPU 또는 GPU 연산을 사용합니다.
 
 ### 빠른 시작
 
@@ -872,19 +977,21 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 ### 주요 기능
 
-- 진화형 스테레오 정렬은 깊이를 나타내는 수평 시차를 고려해 회전, 높이, 배율과 원근을 조정합니다. [진화 알고리즘의 원리](#evolution-ko-KR)
+- 자연선택을 본뜬 스테레오 정렬은 수치 계산의 정밀도와 깊이, 구도, 움직임에 대한 유연한 평가를 결합합니다. [진화 알고리즘의 원리](#evolution-ko-KR)
 - 여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성
 - 두 카메라 사이의 수평 및 수직 원근 차이를 보정합니다.
 - 개별 또는 일괄 처리 전에 수렴을 선택하고 전경이나 피사체를 화면에 맞춘 뒤 깊이를 조정합니다.
 - 움직임 또는 프레임 번호로 두 영상 동기화
 - 음성과 움직임 비교, 동기화 오차 확인 및 좌우 순서 추정
-- 키프레임 보간으로 수렴과 정렬 미세 조정
+- 실험적 깊이 압축과 돌출 마스크에 네이티브 CPU 또는 GPU 연산을 사용합니다.
 - 두 카메라의 색상, 밝기, 대비 일치
 - 눈별 광각 보정, 카메라 프로필 저장 및 최대 2.39:1 와이드 출력
 - 동일한 이동, 회전, 배율로 양쪽 영상 안정화
 - 양쪽에 공통으로 적용할 고정 또는 동적 자르기
 - 서브픽셀 정합, 대응점 편집 및 잔여 수직 오차 측정
 - 선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다.
+- 도우미, 프로필 및 일괄 작업에서 자동 플로팅 윈도우를 설정할 수 있습니다.
+- 실험적 깊이 압축과 돌출 마스크에 네이티브 CPU 또는 GPU 연산을 사용합니다.
 - 좌우, 상하, 행·열 교차 및 애너글리프 출력
 - 선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다. Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
 - 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
@@ -897,7 +1004,19 @@ ECS3D는 좌우 영상의 대응점을 찾아 이상치를 제거합니다. 각 
 
 예를 들어 수직 오차의 절댓값이 3, 1, 2픽셀이면 평균은 2픽셀입니다. 다른 후보의 오차가 0.4, 0.6, 0.8이면 평균은 0.6픽셀입니다. 배율과 원근 왜곡에 최대 0.1픽셀을 더해도 두 번째 후보가 우수합니다.
 
-매 세대마다 상위 후보를 최대 5개 유지하고 설정을 조합해 무작위 변화를 주어 총 10개 후보를 평가합니다. 변화 폭은 점차 줄어듭니다. 최우수 후보의 평균 오차가 0.5픽셀 이하가 되거나 500세대에 도달하면 종료합니다.
+사용자가 목표를 정하면 ECS3D가 설정을 찾습니다. 수치 해를 초기 후보로 사용하고 이후 자손도 수치적으로 미세 조정할 수 있습니다. 상위 최대 5개 후보의 설정을 조합하고 작은 돌연변이를 더해 세대마다 총 16개 후보를 평가합니다. 평균 오차가 0.15픽셀 이하이거나 60세대 동안 뚜렷한 개선이 없거나 500세대에 도달하면 주 탐색을 종료합니다. 적응형 감쇠로 미세 조정 폭을 제어합니다.
+
+#### 목표를 유연하게 정하는 장점
+
+두 후보가 홍학의 높이를 똑같이 맞춰도 한쪽은 화면을 더 많이 자르거나 가까운 새가 가장자리에서 잘릴 수 있습니다. 패널은 잘림, 수평 시차 변화, 깊이 한계, 가장자리 전경과 움직임을 평가합니다. 같은 장면의 키프레임을 함께 최적화해 정밀도와 안정성의 균형을 맞춥니다. 개발자는 평가 기준을 추가하면서 탐색 방식을 재사용할 수 있습니다. 사용자는 깊이, 피사체와 조정할 항목을 선택합니다.
+
+마법사와 일괄 처리에서 표준, Cinema, 정밀도, 구도, 편안함, Pop-out 또는 사용자 가중치를 선택합니다. 안정성, 잘림, 깊이, 가장자리와 형태를 평가하고 감지된 컷 사이의 곡선을 비교합니다. 수렴은 별도로 설정합니다. 품질 보고서에서 측정 시점으로 이동합니다. 가장자리 영역을 연결하는 L/R 번호는 가려짐에 따라 바뀔 수 있습니다.
+
+시간 및 출력에서 프로그레시브 영상을 사용하거나 TFF/BFF 필드를 두 배 프레임률로 분리합니다. 움직임으로 순서를 확인하세요. 드리프트 보정은 여러 구간의 소리와 움직임을 비교하고 신뢰도가 낮으면 고정 오프셋을 유지합니다. 반복 및 건너뜀 표시를 확인하세요.
+
+카메라에서 분석한 원본 쌍으로 렌즈를 추정합니다. 호환되는 다른 쌍도 선택할 수 있습니다. 제안을 확인하고 프로필을 저장한 뒤 보정과 분석을 다시 실행하세요. 광학 중심과 P1/P2는 추정치입니다. 배율 차이는 스케일로 보정합니다.
+
+깊이 압축 / 돌출은 좌우 병렬 및 적청 확인용 컴포지션을 만듭니다. 깊이 레이어에서 약한 압축부터 시작하세요. 검은 띠를 추가하고 눈마다 타원을 애니메이션합니다. 연결 모드는 타원 안의 전경을 선택합니다. 원본 전체를 유지하고 빈틈, 깜박임, 왜곡과 가장자리 잘림을 확인하세요. 수렴 설정에서 자동 플로팅 윈도우를 켭니다(JSON: convergence.window = true). 전경 시차에 따라 양쪽 가장자리를 최대 10%까지 가립니다. 각 Linear Wipe 트랙을 따로 편집할 수 있습니다. 효과 도우미를 검색하고 새 깊이 컴포지션을 만듭니다. Auto는 GPU를 먼저 시도하고 실패하면 CPU를 사용합니다. 경계에서 결과가 다를 수 있습니다. 입력이 같으면 깊이 맵을 재사용할 수 있습니다. Half로 미리 본 뒤 내보내기 전에 Full로 되돌리세요. SANY 한 프레임 처리 시간(초, WASM / 네이티브 CPU / RTX 4080 Laptop GPU) — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights ko-KR -->
 
@@ -909,7 +1028,7 @@ ECS3D는 좌우 영상의 대응점을 찾아 이상치를 제거합니다. 각 
 
 <!-- download 다운로드 -->
 
-**[다운로드 · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[다운로드 · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### 설치 및 업데이트
 
@@ -996,9 +1115,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ru-RU -->
 
-### Основные возможности · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+### Основные возможности · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- Субкадровая синхронизация с возможностью включить Pixel Motion, совместная оптимизация ключевых кадров и цветная карта диспаратности с предупреждениями у краёв. Сохраняйте профили мастера и задавайте размер, частоту кадров и скорость для пары или пакета. Нативный модуль проверяет обновления.
+- Выбирайте цель для каждого плана, проверяйте проблемные моменты и следите за передним планом у границ. Коррекция дрейфа, оценка оптики, сжатие глубины и Pop-out экспериментальны.
+- Автоматическое плавающее окно доступно в мастере, профилях и пакетных заданиях.
+- Экспериментальное сжатие глубины и маски выхода за рамку поддерживают нативные расчёты на CPU и GPU.
 
 ### Быстрый старт
 
@@ -1020,19 +1141,21 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Основные возможности
 
-- Эволюционная стереоюстировка корректирует поворот, высоту, масштаб и перспективу с учётом горизонтального параллакса. [Как работает эволюционный алгоритм](#evolution-ru-RU)
+- Стереовыравнивание по принципу естественного отбора сочетает точность численных методов с гибкой оценкой глубины, кадрирования и движения. [Как работает эволюционный алгоритм](#evolution-ru-RU)
 - Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов
 - Коррекция горизонтальных и вертикальных различий перспективы между камерами.
 - Перед обработкой пары или пакета выберите конвергенцию. Совместите передний план или объект с плоскостью экрана и сместите сцену по глубине.
 - Синхронизация по движению или номеру кадра
 - Сравнение звука и движения, проверка дрейфа и оценка порядка ракурсов
-- Настройка сведения и выравнивания с интерполяцией ключевых кадров
+- Экспериментальное сжатие глубины и маски выхода за рамку поддерживают нативные расчёты на CPU и GPU.
 - Согласование цвета, яркости и контраста двух камер
 - Раздельная коррекция широкоугольных объективов и профили камер для форматов до 2,39:1
 - Общая стабилизация с одинаковым сдвигом, поворотом и масштабом
 - Общее фиксированное или динамическое кадрирование
 - Уточнение совмещения с субпиксельной точностью, правка пар точек и измерение остаточного вертикального смещения
 - Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем.
+- Автоматическое плавающее окно доступно в мастере, профилях и пакетных заданиях.
+- Экспериментальное сжатие глубины и маски выхода за рамку поддерживают нативные расчёты на CPU и GPU.
 - Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
 - Для ускорения на GPU используются Direct3D 11 в Windows, Metal в macOS и Vulkan в Linux. В режиме Auto при необходимости используется ЦП. Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
 - Панель и руководства на восьми языках. Код под лицензией MIT.
@@ -1045,7 +1168,19 @@ ECS3D находит соответствующие точки двух изоб
 
 Например, абсолютные ошибки по высоте в 3, 1 и 2 пикселя дают среднее значение 2. У второго варианта ошибки равны 0,4, 0,6 и 0,8, в среднем 0,6 пикселя. Он выигрывает даже при максимальном штрафе 0,1 пикселя за искажения масштаба и перспективы.
 
-В каждом поколении ECS3D сохраняет до пяти лучших вариантов, комбинирует их параметры и вносит случайные изменения, пока не наберётся десять вариантов для оценки. Размах изменений постепенно уменьшается. Поиск заканчивается, когда средняя ошибка лучшего варианта не превышает 0,5 пикселя или прошло 500 поколений.
+Вы задаёте цель, а ECS3D ищет параметры. Численное решение может стать начальным вариантом. Позже численный метод уточняет и его потомков. До пяти лучших вариантов передают свои параметры. Комбинации и небольшие мутации дают 16 кандидатов в каждом поколении. Основной поиск завершается при средней ошибке до 0,15 пикселя, после 60 поколений без заметного улучшения или по достижении 500 поколений. Адаптивное демпфирование регулирует шаг уточнения.
+
+#### Гибкий выбор цели
+
+Два варианта могут одинаково хорошо выровнять фламинго, но один сильнее обрезает кадр или отсекает близкую птицу у края. Панель учитывает обрезку, изменения горизонтального параллакса, пределы глубины, передний план у краёв и движение. Совместная оптимизация ключевых кадров одного плана сочетает точность с плавностью. Разработчик может добавить измеримый критерий оценки и сохранить алгоритм поиска. Вы выбираете глубину, объект и доступные параметры.
+
+В мастере и пакетной обработке доступны Standard, Cinema, точность, кадрирование, комфорт, Pop-out и свои веса для стабильности, обрезки, глубины, краёв и формы. Оптимизация сравнивает кривые между обнаруженными склейками. Конвергенция задаётся отдельно. Из отчёта можно перейти к замеру. Номера L/R связывают близкие области у краёв и могут меняться при перекрытиях.
+
+В настройках времени и вывода выберите прогрессивное видео или разделите поля TFF/BFF с удвоением частоты. Проверьте порядок по движению. Коррекция дрейфа сравнивает звук и движение на нескольких участках. При слабых данных сохраняется постоянный сдвиг. Проверьте возможные повторы и скачки.
+
+На вкладке камеры оцените оптику по исходной проанализированной паре. Можно выделить другие совместимые пары. Проверьте результат, сохраните профиль и повторите коррекцию и анализ. Центр и P1/P2 оцениваются приближённо. Разницу увеличения компенсирует масштаб.
+
+Сжатие глубины / Pop-out создаёт стереопару бок о бок и анаглиф. Начните со слабого сжатия в эффекте слоя глубины. Добавьте полосы и анимируйте эллипс для каждого глаза. Режим связной области выделяет передний план внутри эллипса. Сохраните полный кадр и проверьте пробелы, мерцание, искажения и обрезку по краям. Включите плавающее окно в настройках конвергенции (JSON: convergence.window = true). Параллакс переднего плана задаёт встречные боковые маски до 10 %. Дорожки Linear Wipe можно менять независимо. Выполните поиск помощников эффектов и создайте новую композицию глубины. Auto пробует GPU и при сбое использует CPU. Результаты на границах могут различаться. Для одинакового кадра карты глубины можно использовать повторно. После просмотра в режиме Half верните Full перед экспортом. Тест SANY, один кадр в секундах (WASM / нативный CPU / RTX 4080 Laptop GPU) — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights ru-RU -->
 
@@ -1057,7 +1192,7 @@ ECS3D находит соответствующие точки двух изоб
 
 <!-- download Скачать -->
 
-**[Скачать · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[Скачать · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### Установка и обновление
 
@@ -1144,9 +1279,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights zh-CN -->
 
-### 主要功能 · [ECS3D v0.10.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.10.0-beta)
+### 主要功能 · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
 
-- 支持亚帧同步、可选 Pixel Motion、关键帧联合优化和带边缘警告的彩色视差预览。可保存向导配置，为单对或批量处理设置输出尺寸、帧率和速度。原生助手会检查更新。
+- 为每个镜头选择目标，查看关键时刻并跟踪边缘前景。漂移校正、镜头估计、深度压缩和出框均为实验功能。
+- 可在助手、配置文件和批处理任务中启用自动浮动窗口。
+- 实验性深度压缩和出框蒙版支持原生 CPU 或 GPU 计算。
 
 ### 快速入门
 
@@ -1168,19 +1305,21 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 主要功能
 
-- 进化式立体校准在考虑水平视差的同时调整旋转、垂直偏移、缩放和透视。 [进化算法的工作原理](#evolution-zh-CN)
+- 受自然选择启发的立体校准将数值精度与深度、构图和运动等灵活目标相结合。 [进化算法的工作原理](#evolution-zh-CN)
 - 批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告
 - 校正两台相机之间的水平和垂直透视差异。
 - 单对或批量处理前可选择会聚模式，将前景或主体置于屏幕平面，再前后移动场景。
 - 根据运动或帧号同步两段视频
 - 对比声音和运动，检查同步漂移并估计左右眼顺序
-- 通过关键帧插值微调会聚和对齐
+- 实验性深度压缩和出框蒙版支持原生 CPU 或 GPU 计算。
 - 匹配两台相机的颜色、亮度和对比度
 - 分别校正双眼广角畸变，保存相机配置，支持最高 2.39:1 宽银幕
 - 对双眼应用相同的平移、旋转和缩放以稳定画面
 - 计算双眼共用的固定或动态裁剪区域
 - 通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差
 - 测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。
+- 可在助手、配置文件和批处理任务中启用自动浮动窗口。
+- 实验性深度压缩和出框蒙版支持原生 CPU 或 GPU 计算。
 - 支持左右、上下、行交错、列交错和红青立体
 - 可选 GPU 加速在 Windows 上使用 Direct3D 11，在 macOS 上使用 Metal，在 Linux 上使用 Vulkan。Auto 会在需要时切换到 CPU。 Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
 - 面板和手册支持八种语言，代码采用 MIT 许可证。
@@ -1193,7 +1332,19 @@ ECS3D 在左右图像中寻找对应点并剔除异常值。每个候选方案�
 
 例如，三个点的垂直绝对误差为 3、1、2 像素，平均为 2 像素。另一方案的误差为 0.4、0.6、0.8，平均为 0.6 像素。即使加上缩放和透视变形的最高惩罚值 0.1 像素，第二个方案仍然更优。
 
-每代最多保留五个最佳方案，组合其参数并加入逐渐减小的随机变化，凑齐十个方案再评分。当最佳方案的平均误差不超过 0.5 像素或达到 500 代时，搜索结束。
+你设定目标，ECS3D 搜索参数。数值解可以成为初始候选方案，后代也可通过数值方法微调。每代保留最多五个最佳方案，组合参数并加入小幅随机变异，共评估 16 个候选方案。平均误差降至 0.15 像素以内、连续 60 代无显著改善或达到 500 代时，主搜索结束。自适应阻尼控制微调步长。
+
+#### 灵活设定目标的好处
+
+两种方案都能同样准确地对齐火烈鸟，但其中一种可能裁去更多画面，或让近处的鸟被画面边缘截断。面板会评估裁切、水平视差变化、深度限制、边缘前景和运动。联合优化在同一镜头的相邻关键帧间平衡精度与稳定性。开发者可在评分中加入新的可测量目标并沿用原有搜索方法。用户可选择深度、主体和可调整参数。
+
+向导和批处理中可选标准、Cinema、精度、构图、舒适度、Pop-out 或自定义权重，分别控制稳定性、裁切、深度、边缘和形状。联合优化比较检测到的切镜之间的整条曲线。会聚需另行设置。点击质量报告中的测量点可跳转。L/R 编号关联相邻边缘区域，遮挡时可能变化。
+
+在时间与输出中使用逐行素材，或按 TFF/BFF 顺序分离场并将帧率加倍。通过运动检查场序。漂移校正比较多个区间的声音和运动，证据不足时保留固定偏移。请检查疑似重复和跳帧。
+
+在相机中根据已分析的原始立体对估计镜头参数，也可选择其他匹配的立体对。检查建议、保存配置并重新校正和分析。光心和 P1/P2 为估计值，放大率差异通过缩放校正。
+
+深度压缩 / 出框会创建左右并排和红青预览合成。在深度图层中从低压缩量开始。添加黑边并分别为左右眼设置椭圆位置动画。连通模式选择椭圆内相连的前景。保留完整原图，检查空洞、闪烁、变形和外框裁切。 在会聚设置中启用自动浮动窗口（JSON: convergence.window = true）。前景视差控制两侧方向相反的蒙版，最大为 10%。两个 Linear Wipe 轨道可独立编辑。 扫描效果助手并新建深度合成。Auto 优先尝试 GPU，失败时使用 CPU。边缘结果可能不同。输入画面相同时可复用深度图。使用 Half 预览后，请在导出前恢复 Full。 SANY 单帧测试，单位为秒（WASM / 原生 CPU / RTX 4080 Laptop GPU） — 12.85 / 0.71 / 0.80.
 
 <!-- end highlights zh-CN -->
 
@@ -1205,7 +1356,7 @@ ECS3D 在左右图像中寻找对应点并剔除异常值。每个候选方案�
 
 <!-- download 下载 -->
 
-**[下载 · ECS3D 0.10.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.10.0-beta/ECS3D-v0.10.0-beta-Windows-x64-Setup.exe)
+**[下载 · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
 
 ### 安装与更新
 
