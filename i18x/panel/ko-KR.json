@@ -118,7 +118,6 @@
 	"Show pair<context=\"ECS3D panel\"/>": "쌍 표시",
 	"Save pair<context=\"ECS3D panel\"/>": "쌍 저장",
 	"Refit geometry at this point<context=\"ECS3D panel\"/>": "현재 지점 기하 재계산",
-	"Interval (s)<context=\"ECS3D panel\"/>": "간격 (초)",
 	"Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>": "2단계 탐색 (80, 160 px)",
 	"Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>": "검증점에 따라 단순한 보정 우선",
 	"Detect cuts and large changes<context=\"ECS3D panel\"/>": "장면 전환과 큰 변화 감지",
@@ -180,5 +179,6 @@
 	"Check<context=\"ECS3D panel\"/>": "검사",
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "선택 구간의 출력 측정",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "입력 → 출력 · 독립 대응점",
-	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "수직 오차 P95가 가장 큰 프레임으로"
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "수직 오차 P95가 가장 큰 프레임으로",
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "깊이 이동(너비 %, +는 뒤로)"
 }

@@ -286,9 +286,14 @@ fn fit(points:&[Pair],width:f64,mask:u32,initial:Key,seed:Option<Key>) -> Option
     if middle>width*0.005 { return None; }
     let good:Vec<_>=points.iter().copied().filter(|p|error(p)<=(middle*3.).max(3.)).collect();
     if good.len()<8 { return None; }
-    let fitness=|k:&Key| good.iter().map(residual(k,width)).sum::<f64>()/good.len() as f64;
-    let seed_error=fitness(&key);
-    let mut population=vec![(seed_error,key)];
+    let vertical=|k:&Key| good.iter().map(residual(k,width)).sum::<f64>()/good.len() as f64;
+    // Match the panel fallback. Bound the preference for simpler transforms in pixels.
+    let fitness=|k:&Key| {
+        let distortion=(k[3]-1.).abs()+0.25*(k[4].abs()+k[5].abs());
+        vertical(k)+(0.004*width*distortion).min(0.1)
+    };
+    let seed_error=vertical(&key);
+    let mut population=vec![(fitness(&key),key)];
     let mut state=42u32;
     let mut random=|| {
         state=state.wrapping_mul(1664525).wrapping_add(1013904223);
@@ -298,7 +303,7 @@ fn fit(points:&[Pair],width:f64,mask:u32,initial:Key,seed:Option<Key>) -> Option
     let low=[0.,-10.,-width*0.12,0.85,-0.2,-0.2];
     let high=[0.,10.,width*0.12,1.15,0.2,0.2];
     let mut generations=0;
-    while !genes.is_empty() && generations<500 && population[0].0>0.5 {
+    while !genes.is_empty() && generations<500 && vertical(&population[0].1)>0.5 {
         let mut next:Vec<_>=population.iter().take(5).copied().collect();
         let radius=0.985_f64.powi(generations as i32);
         let parents=population.len().min(5) as f64;

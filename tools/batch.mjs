@@ -43,6 +43,17 @@ export async function processQueue(file,cli,panel,plugins) {
             const {name,offset="auto",interval=5,lens=[0,0],format="original",color=false,steady=false,
                 adaptive=false,dynamicCrop=false,views=["sbs"],bitrate=16000}=item;
             const aspect=["original","1.85","2.35","2.39"].indexOf(format);
+            if (item.convergence!==undefined) {
+                const settings=item.convergence;
+                if (!settings || typeof settings!=="object" || Array.isArray(settings))
+                    throw Error("Invalid convergence settings");
+                const limits={mode:3,front:100,back:100,weight:100,x:100,y:100,smooth:3600,offset:100};
+                for (const [key,value] of Object.entries(settings)) {
+                    if (!Object.hasOwn(limits,key) || !Number.isFinite(value) ||
+                        value<(key==="offset" ? -100 : 0) || value>limits[key] ||
+                        (key==="mode" && !Number.isInteger(value))) throw Error("Invalid convergence setting: "+key);
+                }
+            }
             if (typeof name!=="string" || !/^[\p{L}\p{N}_-][\p{L}\p{N} _.-]*$/u.test(name) ||
                 /[. ]$/.test(name) || !(offset==="auto" || Number.isInteger(offset)) ||
                 !Number.isFinite(interval) || interval<=0 || !Number.isInteger(bitrate) || bitrate<=0 ||
@@ -69,7 +80,8 @@ export async function processQueue(file,cli,panel,plugins) {
             }
             staging=await mkdtemp(path.join(destination,".ecs3d-"));
             const outputs=views.map(view=>({view,path:path.join(staging,view+".mp4")}));
-            const request={left,right,offset,interval,lens,format,color,steady,adaptive,dynamicCrop,bitrate,plugins,outputs};
+            const request={left,right,offset,interval,lens,format,color,steady,adaptive,dynamicCrop,bitrate,plugins,outputs,
+                convergence:item.convergence};
             const script=path.join(staging,"job.jsx"),project=path.join(staging,name+".ecproj");
             await writeFile(script,"var ecs3dBatchJob="+JSON.stringify(request)+";\n"+source);
             const result=await run(cli,["--empty","--save-as",project,"script",script]);

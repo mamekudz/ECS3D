@@ -26,7 +26,7 @@
     "highlights": "Highlights",
     "released": "Included in",
     "development": "Additional features in the development build",
-    "alignHighlight": "Automatically correct vertical offset, rotation, scale and perspective",
+    "alignHighlight": "Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.",
     "timeHighlight": "Synchronize two recordings by motion or frame number",
     "depthHighlight": "Adjust convergence and fine-tune alignment with interpolated keyframes",
     "colorHighlight": "Match color, brightness and contrast between cameras",
@@ -47,5 +47,7 @@
     "quickTracking": "Tracking runs in the background. Its counter starts at zero for this stage. Cancel stops tracking. If tracking ends early, check the two points on stationary details. The assistant returns to the aligned preview if available. Save the project after review.",
     "manualWorkflow": "Manual adjustments",
     "quickManual": "Turn off Compact view to show the tabs. ECS3D remembers this choice. Open Videos, then Analysis. Use the work area for selective changes. Missing linked preview controls are restored when read. Save to retain the repair. For Local Match, inspect moving edges and reflections in each eye and reduce detail transfer if outlines double.",
-    "quickBatch": "Batch processing lets you review L/R pairs, choose an output folder and export side-by-side or red/cyan MP4 files. Panel exports require script write access and an empty render queue. Each optional project copy includes the whole open project. For separate projects, copy the µGulp JSON into batch.local.json and run Process stereo queue. Set steady to true for shared stabilization."
+    "quickBatch": "Batch processing lets you review L/R pairs, choose an output folder and export side-by-side or red/cyan MP4 files. Panel exports require script write access and an empty render queue. Each optional project copy includes the whole open project. For separate projects, copy the µGulp JSON into batch.local.json and run Process stereo queue. Set steady to true for shared stabilization.",
+    "perspectiveHighlight": "Correct horizontal and vertical perspective differences between the two cameras.",
+    "convergenceHighlight": "Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back."
 }

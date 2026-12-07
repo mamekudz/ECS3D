@@ -118,7 +118,6 @@
 	"Show pair<context=\"ECS3D panel\"/>": "Afficher la paire",
 	"Save pair<context=\"ECS3D panel\"/>": "Enregistrer la paire",
 	"Refit geometry at this point<context=\"ECS3D panel\"/>": "Réajuster la géométrie ici",
-	"Interval (s)<context=\"ECS3D panel\"/>": "Intervalle (s)",
 	"Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>": "Recherche en deux passes (80 et 160 px)",
 	"Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>": "Privilégier la géométrie simple selon les points de contrôle",
 	"Detect cuts and large changes<context=\"ECS3D panel\"/>": "Détecter les coupes et changements importants",
@@ -180,5 +179,6 @@
 	"Check<context=\"ECS3D panel\"/>": "Contrôle",
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "Mesurer la sortie sur la plage sélectionnée",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "Entrée → sortie · points indépendants",
-	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "Aller à l’erreur verticale P95 maximale"
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "Aller à l’erreur verticale P95 maximale",
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "Décalage (% de la largeur, + vers le fond)"
 }

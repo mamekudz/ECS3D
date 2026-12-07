@@ -18,7 +18,7 @@ const route = locale => locale === "en-US" ? "" : locale.slice(0, 2) + "/";
 const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const fields = Object.entries(SOURCE);
 const features = [
-    "alignHighlight","timeHighlight","syncHighlight","depthHighlight","colorHighlight",
+    "alignHighlight","perspectiveHighlight","convergenceHighlight","timeHighlight","syncHighlight","depthHighlight","colorHighlight",
     "lensHighlight","motionHighlight","cropHighlight","qualityHighlight","inspectionHighlight",
     "outputHighlight","batchHighlight","nativeHighlight","accessHighlight"
 ];

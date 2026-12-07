@@ -1,6 +1,18 @@
 [
     {
         "main": 0,
+        "minor": 9,
+        "revision": 0,
+        "date": "2026-12-07 10:16",
+        "beta": true,
+        "info": [
+            "Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.<context=\"release info\"/>",
+            "Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.<context=\"release info\"/>",
+            "ECS3D combines and varies the best corrections over up to 500 generations. It measures vertical error at matching points and favors less distortion. The panel then weighs crop, changes in disparity and motion since the preceding keyframe. Detected cuts reset this comparison. Automatic convergence uses the near and far limits. If the scene exceeds the depth budget, shifting convergence alone cannot fit both limits.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
         "minor": 8,
         "revision": 0,
         "date": "2026-12-07 07:32",

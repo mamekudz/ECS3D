@@ -8,16 +8,15 @@
 
 <!-- current release -->
 
-## Release highlights · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+## Release highlights · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- Native Local Match supports macOS (Intel and Apple Silicon) and Linux x64.
-- The release task collects PKG, DEB and Linux archive downloads.
-- The website suggests a download for your operating system.
-- Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU.
+- Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.
+- Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.
+- ECS3D combines and varies the best corrections over up to 500 generations. It measures vertical error at matching points and favors less distortion. The panel then weighs crop, changes in disparity and motion since the preceding keyframe. Detected cuts reset this comparison. Automatic convergence uses the near and far limits. If the scene exceeds the depth budget, shifting convergence alone cannot fit both limits.
 
 <!-- end current release -->
 
-<!-- download Download --> **[Download · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -49,7 +48,9 @@ Batch processing lets you review L/R pairs, choose an output folder and export s
 
 ### Highlights
 
-- Automatically correct vertical offset, rotation, scale and perspective
+- Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.
+- Correct horizontal and vertical perspective differences between the two cameras.
+- Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.
 - Synchronize two recordings by motion or frame number
 - Compare audio and motion, check for drift and estimate left/right eye order
 - Adjust convergence and fine-tune alignment with interpolated keyframes
@@ -141,7 +142,7 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 [Website](https://mamekudz.github.io/ECS3D/) · [Install](https://mamekudz.github.io/ECS3D/#install) · [Word](docs/manual/en-US.docx)
 
-<!-- download Download --> **[Download · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Installation and updates
 
@@ -232,12 +233,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights de-DE -->
 
-### Auf einen Blick · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+### Auf einen Blick · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- Natives Local Match für macOS (Intel und Apple Silicon) und Linux x64.
-- Der Release-Task übernimmt PKG, DEB und Linux-Archiv.
-- Die Website empfiehlt den passenden Download für dein Betriebssystem.
-- Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU.
+- Konvergenz vor der Einzel- oder Stapelverarbeitung wählen. Vordergrund oder Motiv auf die Bildebene legen und die Szene nach vorne oder hinten verschieben.
+- Evolutionäre Stereojustage optimiert Rotation, Höhenversatz, Skalierung und Perspektive und berücksichtigt die horizontale Tiefeninformation.
+- ECS3D kombiniert und variiert die besten Korrekturen über bis zu 500 Generationen. Es misst den Höhenfehler an Punktpaaren und bevorzugt geringe Verzerrungen. Anschließend berücksichtigt das Panel Beschnitt, Änderungen der horizontalen Disparität und Sprünge zum vorherigen Keyframe. Bei erkannten Schnitten beginnt der Vergleich neu. Die automatische Konvergenz berücksichtigt Nah- und Ferngrenze. Übersteigt der Tiefenumfang das Budget, kann eine Verschiebung allein beide Grenzen nicht einhalten.
 
 ### Schnellstart
 
@@ -257,7 +257,9 @@ Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und ex
 
 ### Auf einen Blick
 
-- Höhenversatz, Drehung, Maßstab und Perspektive automatisch korrigieren
+- Evolutionäre Stereojustage optimiert Rotation, Höhenversatz, Skalierung und Perspektive und berücksichtigt die horizontale Tiefeninformation.
+- Horizontale und vertikale Perspektivunterschiede zwischen den Kameras korrigieren.
+- Konvergenz vor der Einzel- oder Stapelverarbeitung wählen. Vordergrund oder Motiv auf die Bildebene legen und die Szene nach vorne oder hinten verschieben.
 - Zwei Aufnahmen anhand von Bewegung oder Bildnummer synchronisieren
 - Ton und Bewegung vergleichen, Zeitdrift prüfen und Augenfolge abschätzen
 - Konvergenz und Justage mit interpolierten Keyframes nachbearbeiten
@@ -280,7 +282,7 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 [Website](https://mamekudz.github.io/ECS3D/de/) · [Installation](https://mamekudz.github.io/ECS3D/de/#install) · [Word](docs/manual/de-DE.docx)
 
-<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Installation und Aktualisierung
 
@@ -376,12 +378,11 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 <!-- highlights es-ES -->
 
-### Funciones destacadas · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+### Funciones destacadas · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- Local Match nativo para macOS (Intel y Apple Silicon) y Linux x64.
-- La publicación incluye PKG, DEB y el archivo para Linux.
-- La web recomienda la descarga según el sistema.
-- La GPU opcional usa Direct3D 11 en Windows, Metal en macOS y Vulkan en Linux. Auto recurre a la CPU si es necesario.
+- Elige la convergencia antes de procesar un par o un lote. Sitúa el primer plano o el sujeto en la pantalla y desplaza la escena.
+- La alineación estereoscópica evolutiva ajusta rotación, altura, escala y perspectiva conservando las diferencias horizontales de profundidad.
+- ECS3D combina y modifica las mejores soluciones durante hasta 500 generaciones. Evalúa el error vertical y la distorsión. El panel considera el recorte, la disparidad y los saltos entre fotogramas clave hasta detectar un corte. La convergencia automática tiene en cuenta los límites cercano y lejano. Si la profundidad excede el intervalo, un desplazamiento no basta para cumplir ambos límites.
 
 ### Inicio rápido
 
@@ -401,7 +402,9 @@ En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo
 
 ### Funciones destacadas
 
-- Corrección automática de altura, rotación, escala y perspectiva
+- La alineación estereoscópica evolutiva ajusta rotación, altura, escala y perspectiva conservando las diferencias horizontales de profundidad.
+- Corrige las diferencias de perspectiva horizontal y vertical entre las cámaras.
+- Elige la convergencia antes de procesar un par o un lote. Sitúa el primer plano o el sujeto en la pantalla y desplaza la escena.
 - Sincronización por movimiento o número de fotograma
 - Comparar audio y movimiento, detectar deriva y estimar el orden de las vistas
 - Ajuste de convergencia y alineación con fotogramas clave interpolados
@@ -424,7 +427,7 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 [Sitio web](https://mamekudz.github.io/ECS3D/es/) · [Instalación](https://mamekudz.github.io/ECS3D/es/#install) · [Word](docs/manual/es-ES.docx)
 
-<!-- download Descargar --> **[Descargar · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download Descargar --> **[Descargar · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Instalación y actualización
 
@@ -511,12 +514,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights fr-FR -->
 
-### Points forts · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+### Points forts · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- Local Match natif pour macOS (Intel et Apple Silicon) et Linux x64.
-- La publication regroupe le PKG, le DEB et l’archive Linux.
-- Le site propose le téléchargement adapté au système.
-- Le calcul GPU facultatif utilise Direct3D 11 sous Windows, Metal sous macOS et Vulkan sous Linux. Auto utilise le processeur si nécessaire.
+- Choisissez la convergence avant le traitement individuel ou par lot. Placez le premier plan ou le sujet sur l’écran et décalez la scène.
+- L’alignement stéréoscopique évolutif ajuste rotation, décalage vertical, échelle et perspective en tenant compte de la disparité horizontale.
+- ECS3D combine et modifie les meilleures corrections sur 500 générations au maximum. Il évalue l’erreur verticale et la déformation. Le panneau tient compte du recadrage, de la disparité et des variations entre images clés jusqu’à la prochaine coupe détectée. La convergence automatique tient compte des limites proche et lointaine. Si la profondeur dépasse cet intervalle, un décalage seul ne suffit pas.
 
 ### Démarrage rapide
 
@@ -536,7 +538,9 @@ Le traitement par lots permet de vérifier les paires et de choisir le dossier e
 
 ### Points forts
 
-- Correction automatique du décalage vertical, de la rotation, de l’échelle et de la perspective
+- L’alignement stéréoscopique évolutif ajuste rotation, décalage vertical, échelle et perspective en tenant compte de la disparité horizontale.
+- Corrigez les écarts de perspective horizontale et verticale entre les caméras.
+- Choisissez la convergence avant le traitement individuel ou par lot. Placez le premier plan ou le sujet sur l’écran et décalez la scène.
 - Synchronisation par mouvement ou numéro d’image
 - Comparer son et mouvement, vérifier la dérive et estimer l’ordre des vues
 - Réglage de la convergence et de l’alignement par images clés interpolées
@@ -559,7 +563,7 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 [Site web](https://mamekudz.github.io/ECS3D/fr/) · [Installation](https://mamekudz.github.io/ECS3D/fr/#install) · [Word](docs/manual/fr-FR.docx)
 
-<!-- download Télécharger --> **[Télécharger · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download Télécharger --> **[Télécharger · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Installation et mise à jour
 
@@ -646,12 +650,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ja-JP -->
 
-### 主な機能 · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+### 主な機能 · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- macOS（Intel、Apple Silicon）と Linux x64 向けのネイティブ Local Match。
-- リリース時に PKG、DEB、Linux アーカイブを収集します。
-- サイトでは OS に合うダウンロードを推奨します。
-- GPU は Windows で Direct3D 11、macOS で Metal、Linux で Vulkan を使用します。Auto は必要に応じて CPU に切り替えます。
+- 個別処理や一括処理の前に輻輳を選択し、前景または被写体を画面上に合わせて奥行きを調整できます。
+- 進化的なステレオ位置合わせでは、奥行きを示す水平視差を考慮して回転、上下ずれ、倍率、遠近を調整します。
+- 最大500世代にわたり良好な補正値を組み合わせて変化させ、対応点の上下誤差と歪みを評価します。さらに切り抜き量、視差の変化、前のキーフレームとの差を考慮します。カットを検出すると比較をリセットします。自動輻輳は手前と奥の制限を考慮します。奥行きが許容範囲を超える場合、水平移動だけでは両方の制限を満たせません。
 
 ### クイックスタート
 
@@ -671,7 +674,9 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 ### 主な機能
 
-- 上下ずれ、回転、倍率、遠近を自動補正
+- 進化的なステレオ位置合わせでは、奥行きを示す水平視差を考慮して回転、上下ずれ、倍率、遠近を調整します。
+- 左右のカメラ間の水平方向と垂直方向の遠近差を補正します。
+- 個別処理や一括処理の前に輻輳を選択し、前景または被写体を画面上に合わせて奥行きを調整できます。
 - 動きやフレーム番号で左右の映像を同期
 - 音声と動きを比較し、同期ずれと左右の順序を確認
 - キーフレーム補間で輻輳と位置合わせを微調整
@@ -694,7 +699,7 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 [ウェブサイト](https://mamekudz.github.io/ECS3D/ja/) · [インストール](https://mamekudz.github.io/ECS3D/ja/#install) · [Word](docs/manual/ja-JP.docx)
 
-<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### インストールと更新
 
@@ -781,12 +786,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ko-KR -->
 
-### 주요 기능 · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+### 주요 기능 · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- macOS(Intel 및 Apple Silicon)와 Linux x64용 네이티브 Local Match.
-- 릴리스 작업에서 PKG, DEB 및 Linux 압축 파일을 모읍니다.
-- 웹사이트가 운영체제에 맞는 다운로드를 추천합니다.
-- 선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다.
+- 개별 또는 일괄 처리 전에 수렴을 선택하고 전경이나 피사체를 화면에 맞춘 뒤 깊이를 조정합니다.
+- 진화형 스테레오 정렬은 깊이를 나타내는 수평 시차를 고려해 회전, 높이, 배율과 원근을 조정합니다.
+- 최대 500세대에 걸쳐 좋은 보정값을 조합하고 변형하며 대응점의 수직 오차와 왜곡을 평가합니다. 패널은 잘리는 영역, 시차 변화와 이전 키프레임과의 차이를 고려합니다. 장면 전환을 감지하면 비교를 초기화합니다. 자동 수렴은 근거리와 원거리 한계를 고려합니다. 깊이가 허용 범위를 넘으면 수평 이동만으로 두 한계를 모두 지킬 수 없습니다.
 
 ### 빠른 시작
 
@@ -806,7 +810,9 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 ### 주요 기능
 
-- 수직 오차, 회전, 배율, 원근 자동 보정
+- 진화형 스테레오 정렬은 깊이를 나타내는 수평 시차를 고려해 회전, 높이, 배율과 원근을 조정합니다.
+- 두 카메라 사이의 수평 및 수직 원근 차이를 보정합니다.
+- 개별 또는 일괄 처리 전에 수렴을 선택하고 전경이나 피사체를 화면에 맞춘 뒤 깊이를 조정합니다.
 - 움직임 또는 프레임 번호로 두 영상 동기화
 - 음성과 움직임 비교, 동기화 오차 확인 및 좌우 순서 추정
 - 키프레임 보간으로 수렴과 정렬 미세 조정
@@ -829,7 +835,7 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 [웹사이트](https://mamekudz.github.io/ECS3D/ko/) · [설치](https://mamekudz.github.io/ECS3D/ko/#install) · [Word](docs/manual/ko-KR.docx)
 
-<!-- download 다운로드 --> **[다운로드 · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download 다운로드 --> **[다운로드 · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### 설치 및 업데이트
 
@@ -916,12 +922,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ru-RU -->
 
-### Основные возможности · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+### Основные возможности · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- Нативный Local Match для macOS (Intel и Apple Silicon) и Linux x64.
-- При публикации собираются PKG, DEB и архив Linux.
-- Сайт предлагает загрузку для вашей ОС.
-- Для ускорения на GPU используются Direct3D 11 в Windows, Metal в macOS и Vulkan в Linux. В режиме Auto при необходимости используется ЦП.
+- Перед обработкой пары или пакета выберите конвергенцию. Совместите передний план или объект с плоскостью экрана и сместите сцену по глубине.
+- Эволюционная стереоюстировка корректирует поворот, высоту, масштаб и перспективу с учётом горизонтального параллакса.
+- ECS3D комбинирует и изменяет лучшие варианты до 500 поколений, оценивая вертикальную ошибку и искажения. Панель учитывает обрезку, изменение параллакса и скачки между ключевыми кадрами. При обнаружении склейки сравнение начинается заново. Автоматическая конвергенция учитывает ближнюю и дальнюю границы. Если глубина сцены превышает допустимый диапазон, одного сдвига недостаточно.
 
 ### Быстрый старт
 
@@ -941,7 +946,9 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Основные возможности
 
-- Автокоррекция смещения по высоте, поворота, масштаба и перспективы
+- Эволюционная стереоюстировка корректирует поворот, высоту, масштаб и перспективу с учётом горизонтального параллакса.
+- Коррекция горизонтальных и вертикальных различий перспективы между камерами.
+- Перед обработкой пары или пакета выберите конвергенцию. Совместите передний план или объект с плоскостью экрана и сместите сцену по глубине.
 - Синхронизация по движению или номеру кадра
 - Сравнение звука и движения, проверка дрейфа и оценка порядка ракурсов
 - Настройка сведения и выравнивания с интерполяцией ключевых кадров
@@ -964,7 +971,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [Сайт](https://mamekudz.github.io/ECS3D/ru/) · [Установка](https://mamekudz.github.io/ECS3D/ru/#install) · [Word](docs/manual/ru-RU.docx)
 
-<!-- download Скачать --> **[Скачать · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download Скачать --> **[Скачать · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### Установка и обновление
 
@@ -1051,12 +1058,11 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights zh-CN -->
 
-### 主要功能 · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
+### 主要功能 · [ECS3D v0.9.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.9.0-beta)
 
-- 原生 Local Match 支持 macOS（Intel 和 Apple Silicon）及 Linux x64。
-- 发布任务会收集 PKG、DEB 和 Linux 压缩包。
-- 网站会根据操作系统推荐下载。
-- 可选 GPU 加速在 Windows 上使用 Direct3D 11，在 macOS 上使用 Metal，在 Linux 上使用 Vulkan。Auto 会在需要时切换到 CPU。
+- 单对或批量处理前可选择会聚模式，将前景或主体置于屏幕平面，再前后移动场景。
+- 进化式立体校准在考虑水平视差的同时调整旋转、垂直偏移、缩放和透视。
+- ECS3D 在最多 500 代中组合并改变较优的校正参数，评估匹配点的垂直误差和图像畸变。面板还会考虑裁切量、视差变化及与前一关键帧的差异。检测到切镜时重新开始比较。自动会聚会考虑近端和远端限制。场景深度超出预算时，仅靠水平平移无法同时满足两端限制。
 
 ### 快速入门
 
@@ -1076,7 +1082,9 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 主要功能
 
-- 自动校正垂直偏移、旋转、缩放和透视
+- 进化式立体校准在考虑水平视差的同时调整旋转、垂直偏移、缩放和透视。
+- 校正两台相机之间的水平和垂直透视差异。
+- 单对或批量处理前可选择会聚模式，将前景或主体置于屏幕平面，再前后移动场景。
 - 根据运动或帧号同步两段视频
 - 对比声音和运动，检查同步漂移并估计左右眼顺序
 - 通过关键帧插值微调会聚和对齐
@@ -1099,7 +1107,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [网站](https://mamekudz.github.io/ECS3D/zh/) · [安装](https://mamekudz.github.io/ECS3D/zh/#install) · [Word](docs/manual/zh-CN.docx)
 
-<!-- download 下载 --> **[下载 · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
+<!-- download 下载 --> **[下载 · ECS3D 0.9.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.9.0-beta/ECS3D-v0.9.0-beta-Windows-x64-Setup.exe)
 
 ### 安装与更新
 

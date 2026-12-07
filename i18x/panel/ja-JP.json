@@ -118,7 +118,6 @@
 	"Show pair<context=\"ECS3D panel\"/>": "ペアを表示",
 	"Save pair<context=\"ECS3D panel\"/>": "ペアを保存",
 	"Refit geometry at this point<context=\"ECS3D panel\"/>": "この位置の幾何補正を再計算",
-	"Interval (s)<context=\"ECS3D panel\"/>": "間隔 (秒)",
 	"Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>": "2段階探索 (80・160 px)",
 	"Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>": "検証点に基づき単純な補正を優先",
 	"Detect cuts and large changes<context=\"ECS3D panel\"/>": "カットと大きな変化を検出",
@@ -180,5 +179,6 @@
 	"Check<context=\"ECS3D panel\"/>": "検証",
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "選択範囲の出力を測定",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "入力 → 出力 · 独立した対応点",
-	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "垂直誤差 P95 が最大のフレームへ"
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "垂直誤差 P95 が最大のフレームへ",
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "奥行き調整（幅の%、＋で奥へ）"
 }

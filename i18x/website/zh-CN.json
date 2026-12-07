@@ -26,7 +26,7 @@
 	"Highlights<context=\"website highlights\"/>": "主要功能",
 	"Included in<context=\"website released\"/>": "已发布版本",
 	"Additional features in the development build<context=\"website development\"/>": "开发版新增功能",
-	"Automatically correct vertical offset, rotation, scale and perspective<context=\"website alignHighlight\"/>": "自动校正垂直偏移、旋转、缩放和透视",
+	"Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.<context=\"website alignHighlight\"/>": "进化式立体校准在考虑水平视差的同时调整旋转、垂直偏移、缩放和透视。",
 	"Synchronize two recordings by motion or frame number<context=\"website timeHighlight\"/>": "根据运动或帧号同步两段视频",
 	"Adjust convergence and fine-tune alignment with interpolated keyframes<context=\"website depthHighlight\"/>": "通过关键帧插值微调会聚和对齐",
 	"Match color, brightness and contrast between cameras<context=\"website colorHighlight\"/>": "匹配两台相机的颜色、亮度和对比度",
@@ -47,5 +47,7 @@
 	"Tracking runs in the background. Its counter starts at zero for this stage. Cancel stops tracking. If tracking ends early, check the two points on stationary details. The assistant returns to the aligned preview if available. Save the project after review.<context=\"website quickTracking\"/>": "后台跟踪从零单独计数，可随时取消。提前停止时请检查静止细节上的两个跟踪点。出错时助手会尽可能打开已对齐的预览。检查后保存项目。",
 	"Manual adjustments<context=\"website manualWorkflow\"/>": "手动微调",
 	"Turn off Compact view to show the tabs. ECS3D remembers this choice. Open Videos, then Analysis. Use the work area for selective changes. Missing linked preview controls are restored when read. Save to retain the repair. For Local Match, inspect moving edges and reflections in each eye and reduce detail transfer if outlines double.<context=\"website quickManual\"/>": "关闭紧凑视图即可显示选项卡。系统会记住此设置。先打开视频，再打开分析，用工作区限制调整范围。读取时会恢复缺失的关联控件，请保存项目。在 Local Match 中分别检查双眼的运动边缘和反光，出现重影时降低细节传递强度。",
-	"Batch processing lets you review L/R pairs, choose an output folder and export side-by-side or red/cyan MP4 files. Panel exports require script write access and an empty render queue. Each optional project copy includes the whole open project. For separate projects, copy the µGulp JSON into batch.local.json and run Process stereo queue. Set steady to true for shared stabilization.<context=\"website quickBatch\"/>": "批量处理中可核对左右配对，选择输出目录及左右并排或红青 MP4。面板需要脚本写入权限和空渲染队列。副本包含整个项目。若要分别保存项目，请将 µGulp JSON 复制到 batch.local.json。启用 steady 可同步防抖。"
+	"Batch processing lets you review L/R pairs, choose an output folder and export side-by-side or red/cyan MP4 files. Panel exports require script write access and an empty render queue. Each optional project copy includes the whole open project. For separate projects, copy the µGulp JSON into batch.local.json and run Process stereo queue. Set steady to true for shared stabilization.<context=\"website quickBatch\"/>": "批量处理中可核对左右配对，选择输出目录及左右并排或红青 MP4。面板需要脚本写入权限和空渲染队列。副本包含整个项目。若要分别保存项目，请将 µGulp JSON 复制到 batch.local.json。启用 steady 可同步防抖。",
+	"Correct horizontal and vertical perspective differences between the two cameras.<context=\"website perspectiveHighlight\"/>": "校正两台相机之间的水平和垂直透视差异。",
+	"Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.<context=\"website convergenceHighlight\"/>": "单对或批量处理前可选择会聚模式，将前景或主体置于屏幕平面，再前后移动场景。"
 }

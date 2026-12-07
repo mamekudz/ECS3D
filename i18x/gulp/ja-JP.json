@@ -1,4 +1,7 @@
 {
+	"Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.<context=\"release info\"/>": "個別処理や一括処理の前に輻輳を選択し、前景または被写体を画面上に合わせて奥行きを調整できます。",
+	"Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.<context=\"release info\"/>": "進化的なステレオ位置合わせでは、奥行きを示す水平視差を考慮して回転、上下ずれ、倍率、遠近を調整します。",
+	"ECS3D combines and varies the best corrections over up to 500 generations. It measures vertical error at matching points and favors less distortion. The panel then weighs crop, changes in disparity and motion since the preceding keyframe. Detected cuts reset this comparison. Automatic convergence uses the near and far limits. If the scene exceeds the depth budget, shifting convergence alone cannot fit both limits.<context=\"release info\"/>": "最大500世代にわたり良好な補正値を組み合わせて変化させ、対応点の上下誤差と歪みを評価します。さらに切り抜き量、視差の変化、前のキーフレームとの差を考慮します。カットを検出すると比較をリセットします。自動輻輳は手前と奥の制限を考慮します。奥行きが許容範囲を超える場合、水平移動だけでは両方の制限を満たせません。",
 	"Native Local Match supports macOS (Intel and Apple Silicon) and Linux x64.<context=\"release info\"/>": "macOS（Intel、Apple Silicon）と Linux x64 向けのネイティブ Local Match。",
 	"The release task collects PKG, DEB and Linux archive downloads.<context=\"release info\"/>": "リリース時に PKG、DEB、Linux アーカイブを収集します。",
 	"The website suggests a download for your operating system.<context=\"release info\"/>": "サイトでは OS に合うダウンロードを推奨します。",

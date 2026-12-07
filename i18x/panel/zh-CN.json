@@ -118,7 +118,6 @@
 	"Show pair<context=\"ECS3D panel\"/>": "显示点对",
 	"Save pair<context=\"ECS3D panel\"/>": "保存点对",
 	"Refit geometry at this point<context=\"ECS3D panel\"/>": "重新优化此处几何",
-	"Interval (s)<context=\"ECS3D panel\"/>": "间隔（秒）",
 	"Two-stage search (80 and 160 px)<context=\"ECS3D panel\"/>": "两阶段搜索（80 和 160 像素）",
 	"Prefer simpler geometry using validation points<context=\"ECS3D panel\"/>": "依据验证点优先采用简单模型",
 	"Detect cuts and large changes<context=\"ECS3D panel\"/>": "检测切镜和显著变化",
@@ -180,5 +179,6 @@
 	"Check<context=\"ECS3D panel\"/>": "检查",
 	"Measure output across selected range<context=\"ECS3D panel\"/>": "测量所选范围的输出",
 	"Input → output · independent matches<context=\"ECS3D panel\"/>": "输入 → 输出 · 独立匹配点",
-	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "跳至垂直误差 P95 最大的帧"
+	"Go to highest P95 vertical error<context=\"ECS3D panel\"/>": "跳至垂直误差 P95 最大的帧",
+	"Depth offset (% of width, + farther away)<context=\"ECS3D panel\"/>": "深度偏移（宽度百分比，正值向后）"
 }
