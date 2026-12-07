@@ -8,15 +8,16 @@
 
 <!-- current release -->
 
-## Release highlights · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+## Release highlights · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.
-- Export the queue to µGulp for separate projects with optional shared stabilization.
-- The convergence slider now shifts the selected range by default.
+- Native Local Match supports macOS (Intel and Apple Silicon) and Linux x64.
+- The release task collects PKG, DEB and Linux archive downloads.
+- The website suggests a download for your operating system.
+- Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU.
 
 <!-- end current release -->
 
-<!-- download Download --> **[Download · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -60,7 +61,7 @@ Batch processing lets you review L/R pairs, choose an output folder and export s
 - Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.
 - Create side-by-side, top/bottom, row or column interleaved and anaglyph views
 - Process multiple stereo pairs and export editable projects, MP4 videos and quality reports
-- The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
+- Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU. The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
 - Use the panel and manuals in eight languages. The code is MIT licensed.
 
 <!-- end highlights en-US -->
@@ -140,7 +141,7 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 [Website](https://mamekudz.github.io/ECS3D/) · [Install](https://mamekudz.github.io/ECS3D/#install) · [Word](docs/manual/en-US.docx)
 
-<!-- download Download --> **[Download · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download Download --> **[Download · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### Installation and updates
 
@@ -231,11 +232,12 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights de-DE -->
 
-### Auf einen Blick · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+### Auf einen Blick · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- Mehrere Stereopaare direkt im Panel verarbeiten. Zielordner, Bitrate, Side-by-Side oder Anaglyph als MP4 und Projektkopien auswählen.
-- Warteschlange für getrennte Projekte an µGulp übergeben. Die gemeinsame Stabilisierung ist optional.
-- Der Konvergenzregler verschiebt standardmäßig die Kurve im gewählten Bereich.
+- Natives Local Match für macOS (Intel und Apple Silicon) und Linux x64.
+- Der Release-Task übernimmt PKG, DEB und Linux-Archiv.
+- Die Website empfiehlt den passenden Download für dein Betriebssystem.
+- Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU.
 
 ### Schnellstart
 
@@ -267,7 +269,7 @@ Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und ex
 - Höhenfehler vor und nach der Korrektur im gewählten Bereich messen und zum geprüften Bild mit dem höchsten 95. Perzentil springen.
 - Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
 - Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen
-- Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
+- Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU. Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
 - Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
 
 <!-- end highlights de-DE -->
@@ -278,7 +280,7 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 [Website](https://mamekudz.github.io/ECS3D/de/) · [Installation](https://mamekudz.github.io/ECS3D/de/#install) · [Word](docs/manual/de-DE.docx)
 
-<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download Herunterladen --> **[Herunterladen · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### Installation und Aktualisierung
 
@@ -374,11 +376,12 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 <!-- highlights es-ES -->
 
-### Funciones destacadas · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+### Funciones destacadas · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- Procesa varios pares en el panel. Elige carpeta, tasa de bits, MP4 en paralelo o anaglifo y copias del proyecto.
-- Exporta la cola a µGulp para proyectos separados con estabilización conjunta opcional.
-- La convergencia se desplaza por defecto en el intervalo seleccionado.
+- Local Match nativo para macOS (Intel y Apple Silicon) y Linux x64.
+- La publicación incluye PKG, DEB y el archivo para Linux.
+- La web recomienda la descarga según el sistema.
+- La GPU opcional usa Direct3D 11 en Windows, Metal en macOS y Vulkan en Linux. Auto recurre a la CPU si es necesario.
 
 ### Inicio rápido
 
@@ -410,7 +413,7 @@ En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo
 - Mide el error vertical antes y después de la corrección y salta al fotograma analizado con el mayor percentil 95.
 - Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
 - Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes
-- El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
+- La GPU opcional usa Direct3D 11 en Windows, Metal en macOS y Vulkan en Linux. Auto recurre a la CPU si es necesario. El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
 - Panel y manuales en ocho idiomas. Código con licencia MIT.
 
 <!-- end highlights es-ES -->
@@ -421,7 +424,7 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 [Sitio web](https://mamekudz.github.io/ECS3D/es/) · [Instalación](https://mamekudz.github.io/ECS3D/es/#install) · [Word](docs/manual/es-ES.docx)
 
-<!-- download Descargar --> **[Descargar · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download Descargar --> **[Descargar · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### Instalación y actualización
 
@@ -508,11 +511,12 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights fr-FR -->
 
-### Points forts · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+### Points forts · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- Traitez plusieurs paires dans le panneau. Choisissez le dossier, le débit, les MP4 côte à côte ou anaglyphes et les copies du projet.
-- Exportez la file vers µGulp pour des projets séparés avec stabilisation commune facultative.
-- La convergence se décale par défaut sur la plage sélectionnée.
+- Local Match natif pour macOS (Intel et Apple Silicon) et Linux x64.
+- La publication regroupe le PKG, le DEB et l’archive Linux.
+- Le site propose le téléchargement adapté au système.
+- Le calcul GPU facultatif utilise Direct3D 11 sous Windows, Metal sous macOS et Vulkan sous Linux. Auto utilise le processeur si nécessaire.
 
 ### Démarrage rapide
 
@@ -544,7 +548,7 @@ Le traitement par lots permet de vérifier les paires et de choisir le dossier e
 - Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé.
 - Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
 - Traiter plusieurs paires par lots et produire des projets modifiables, des vidéos MP4 et des rapports
-- Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
+- Le calcul GPU facultatif utilise Direct3D 11 sous Windows, Metal sous macOS et Vulkan sous Linux. Auto utilise le processeur si nécessaire. Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
 - Panneau et manuels en huit langues. Code sous licence MIT.
 
 <!-- end highlights fr-FR -->
@@ -555,7 +559,7 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 [Site web](https://mamekudz.github.io/ECS3D/fr/) · [Installation](https://mamekudz.github.io/ECS3D/fr/#install) · [Word](docs/manual/fr-FR.docx)
 
-<!-- download Télécharger --> **[Télécharger · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download Télécharger --> **[Télécharger · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### Installation et mise à jour
 
@@ -642,11 +646,12 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ja-JP -->
 
-### 主な機能 · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+### 主な機能 · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- パネルで複数のペアを一括処理します。出力先、ビットレート、並列またはアナグリフ MP4、プロジェクトのコピーを選択できます。
-- µGulp にキューを渡すと個別プロジェクトを作成でき、両眼共通の手ぶれ補正も選べます。
-- 輻輳スライダーは標準で選択範囲の曲線を移動します。
+- macOS（Intel、Apple Silicon）と Linux x64 向けのネイティブ Local Match。
+- リリース時に PKG、DEB、Linux アーカイブを収集します。
+- サイトでは OS に合うダウンロードを推奨します。
+- GPU は Windows で Direct3D 11、macOS で Metal、Linux で Vulkan を使用します。Auto は必要に応じて CPU に切り替えます。
 
 ### クイックスタート
 
@@ -678,7 +683,7 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 - 指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。
 - 左右、上下、行・列交互、アナグリフ表示
 - 複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力
-- Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
+- GPU は Windows で Direct3D 11、macOS で Metal、Linux で Vulkan を使用します。Auto は必要に応じて CPU に切り替えます。 Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
 - パネルとマニュアルは8言語対応。コードはMITライセンス。
 
 <!-- end highlights ja-JP -->
@@ -689,7 +694,7 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 [ウェブサイト](https://mamekudz.github.io/ECS3D/ja/) · [インストール](https://mamekudz.github.io/ECS3D/ja/#install) · [Word](docs/manual/ja-JP.docx)
 
-<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download ダウンロード --> **[ダウンロード · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### インストールと更新
 
@@ -776,11 +781,12 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ko-KR -->
 
-### 주요 기능 · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+### 주요 기능 · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- 패널에서 여러 쌍을 처리합니다. 출력 폴더, 비트 전송률, 좌우 병렬 또는 애너글리프 MP4와 프로젝트 복사본을 선택하세요.
-- µGulp로 대기열을 보내 개별 프로젝트를 만들고 양안 안정화를 선택할 수 있습니다.
-- 수렴 슬라이더는 기본적으로 선택 구간의 곡선을 이동합니다.
+- macOS(Intel 및 Apple Silicon)와 Linux x64용 네이티브 Local Match.
+- 릴리스 작업에서 PKG, DEB 및 Linux 압축 파일을 모읍니다.
+- 웹사이트가 운영체제에 맞는 다운로드를 추천합니다.
+- 선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다.
 
 ### 빠른 시작
 
@@ -812,7 +818,7 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 - 선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다.
 - 좌우, 상하, 행·열 교차 및 애너글리프 출력
 - 여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성
-- Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
+- 선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다. Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
 - 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
 
 <!-- end highlights ko-KR -->
@@ -823,7 +829,7 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 [웹사이트](https://mamekudz.github.io/ECS3D/ko/) · [설치](https://mamekudz.github.io/ECS3D/ko/#install) · [Word](docs/manual/ko-KR.docx)
 
-<!-- download 다운로드 --> **[다운로드 · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download 다운로드 --> **[다운로드 · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### 설치 및 업데이트
 
@@ -910,11 +916,12 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ru-RU -->
 
-### Основные возможности · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+### Основные возможности · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- Обрабатывайте несколько пар в панели. Выберите папку, битрейт, горизонтальную стереопару или анаглиф MP4 и копии проекта.
-- Передайте очередь в µGulp для отдельных проектов с необязательной общей стабилизацией.
-- По умолчанию регулятор сдвигает кривую конвергенции в выбранном диапазоне.
+- Нативный Local Match для macOS (Intel и Apple Silicon) и Linux x64.
+- При публикации собираются PKG, DEB и архив Linux.
+- Сайт предлагает загрузку для вашей ОС.
+- Для ускорения на GPU используются Direct3D 11 в Windows, Metal в macOS и Vulkan в Linux. В режиме Auto при необходимости используется ЦП.
 
 ### Быстрый старт
 
@@ -946,7 +953,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем.
 - Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
 - Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов
-- Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
+- Для ускорения на GPU используются Direct3D 11 в Windows, Metal в macOS и Vulkan в Linux. В режиме Auto при необходимости используется ЦП. Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
 - Панель и руководства на восьми языках. Код под лицензией MIT.
 
 <!-- end highlights ru-RU -->
@@ -957,7 +964,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [Сайт](https://mamekudz.github.io/ECS3D/ru/) · [Установка](https://mamekudz.github.io/ECS3D/ru/#install) · [Word](docs/manual/ru-RU.docx)
 
-<!-- download Скачать --> **[Скачать · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download Скачать --> **[Скачать · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### Установка и обновление
 
@@ -1044,11 +1051,12 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights zh-CN -->
 
-### 主要功能 · [ECS3D v0.7.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.7.0-beta)
+### 主要功能 · [ECS3D v0.8.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.8.0-beta)
 
-- 在面板中批量处理多对视频。可选择输出目录、码率、左右并排或红青 MP4 及项目副本。
-- 将队列导出到 µGulp 以生成独立项目，并可启用双眼同步防抖。
-- 会聚滑块默认平移所选范围内的曲线。
+- 原生 Local Match 支持 macOS（Intel 和 Apple Silicon）及 Linux x64。
+- 发布任务会收集 PKG、DEB 和 Linux 压缩包。
+- 网站会根据操作系统推荐下载。
+- 可选 GPU 加速在 Windows 上使用 Direct3D 11，在 macOS 上使用 Metal，在 Linux 上使用 Vulkan。Auto 会在需要时切换到 CPU。
 
 ### 快速入门
 
@@ -1080,7 +1088,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。
 - 支持左右、上下、行交错、列交错和红青立体
 - 批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告
-- Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
+- 可选 GPU 加速在 Windows 上使用 Direct3D 11，在 macOS 上使用 Metal，在 Linux 上使用 Vulkan。Auto 会在需要时切换到 CPU。 Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
 - 面板和手册支持八种语言，代码采用 MIT 许可证。
 
 <!-- end highlights zh-CN -->
@@ -1091,7 +1099,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 [网站](https://mamekudz.github.io/ECS3D/zh/) · [安装](https://mamekudz.github.io/ECS3D/zh/#install) · [Word](docs/manual/zh-CN.docx)
 
-<!-- download 下载 --> **[下载 · ECS3D 0.7.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.7.0-beta/ECS3D-v0.7.0-beta-Windows-x64-Setup.exe)
+<!-- download 下载 --> **[下载 · ECS3D 0.8.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.8.0-beta/ECS3D-v0.8.0-beta-Windows-x64-Setup.exe)
 
 ### 安装与更新
 

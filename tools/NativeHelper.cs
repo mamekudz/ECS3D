@@ -3,7 +3,11 @@ using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
 using System.Text;
+#if NET
+using Json = System.Text.Json.JsonSerializer;
+#else
 using System.Web.Script.Serialization;
+#endif
 
 [DataContract]
 class Frame {
@@ -31,10 +35,12 @@ class Request {
 
 class NativeHelper {
     const string Id = "de.dongleware.ecs3d.local.native";
+#if !NET
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
+#endif
     static readonly DataContractJsonSerializer Reader = new DataContractJsonSerializer(typeof(Request));
 
-    [System.Runtime.InteropServices.DllImport("ECS3DLocal.dll", CallingConvention=System.Runtime.InteropServices.CallingConvention.Cdecl)]
+    [System.Runtime.InteropServices.DllImport("ECS3DLocal", CallingConvention=System.Runtime.InteropServices.CallingConvention.Cdecl)]
     static extern int ec_render_native([System.Runtime.InteropServices.In, System.Runtime.InteropServices.Out] byte[] pixels,
         UIntPtr width, UIntPtr height, double[] parameters, UIntPtr count, byte[] previous, byte[] next);
 
@@ -100,7 +106,7 @@ class NativeHelper {
         }
         int status = ec_render_native(pixels, (UIntPtr)frame.width, (UIntPtr)frame.height, request.flat,
                       (UIntPtr)request.flat.Length, previous, next);
-        if (status == 2) throw new InvalidOperationException("Direct3D 11 matching failed. Select Auto or CPU.");
+        if (status == 2) throw new InvalidOperationException("GPU matching unavailable. Select Auto or CPU.");
         if (status != 0) throw new InvalidDataException("Local Match rejected the parameters.");
         file.Position = frame.offset;
         file.Write(pixels, 0, pixels.Length);

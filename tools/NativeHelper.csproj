@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>effectcraft-helper-ecs3d</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="NativeHelper.cs" />
+    <None Include="../local.json" Link="local.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

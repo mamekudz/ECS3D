@@ -1,0 +1,69 @@
+name: Native builds and installers
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - local.rs
+      - local.json
+      - native_flow.rs
+      - portable_gpu.rs
+      - Cargo.toml
+      - tools/match.wgsl
+      - tools/NativeHelper.*
+      - tools/native-manifest.mjs
+      - tools/build-cpu.mjs
+      - tools/package-unix.py
+      - tools/check-native.mjs
+      - .github/workflows/native.yml
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: rustup target add wasm32-unknown-unknown
+      - run: rustc --edition=2021 --target=wasm32-unknown-unknown --crate-type=cdylib -O local.rs -o ECS3DLocal.wasm
+      - run: node tools/build-cpu.mjs --self-contained true -p:PublishSingleFile=true
+        env:
+          ECS3D_PORTABLE_GPU: "1"
+      - run: node tools/check-native.mjs
+        env:
+          ECS3D_NATIVE_DIR: dist/cpu
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers
+          ECS3D_NATIVE_DIR=dist/cpu ECS3D_TEST_SOFTWARE_GPU=1 node tools/check-native.mjs --gpu
+      - run: tar -czf helper.tar.gz -C dist/cpu .
+      - uses: actions/upload-artifact@v6
+        with:
+          name: helper-${{ matrix.os }}
+          path: helper.tar.gz
+  packages:
+    needs: native
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: helper-*
+          path: artifacts
+      - run: rustup target add wasm32-unknown-unknown
+      - run: rustc --edition=2021 --target=wasm32-unknown-unknown --crate-type=cdylib -O local.rs -o ECS3DLocal.wasm
+      - run: python3 tools/package-unix.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: installers-${{ matrix.os }}
+          path: packages/*
+          if-no-files-found: error

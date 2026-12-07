@@ -1,6 +1,19 @@
 [
     {
         "main": 0,
+        "minor": 8,
+        "revision": 0,
+        "date": "2026-12-07 07:32",
+        "beta": true,
+        "info": [
+            "Native Local Match supports macOS (Intel and Apple Silicon) and Linux x64.<context=\"release info\"/>",
+            "The release task collects PKG, DEB and Linux archive downloads.<context=\"release info\"/>",
+            "The website suggests a download for your operating system.<context=\"release info\"/>",
+            "Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
         "minor": 7,
         "revision": 0,
         "date": "2026-12-06 19:01",

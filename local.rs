@@ -327,6 +327,8 @@ pub unsafe extern "C" fn ec_render(pixels:*mut f32,width:usize,height:usize,para
 
 #[cfg(not(target_arch="wasm32"))]
 mod native_flow;
+#[cfg(ecs_portable)]
+mod portable_gpu;
 
 #[cfg(not(target_arch="wasm32"))]
 #[no_mangle]

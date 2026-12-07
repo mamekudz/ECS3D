@@ -1,4 +1,8 @@
 {
+	"Native Local Match supports macOS (Intel and Apple Silicon) and Linux x64.<context=\"release info\"/>": "Natives Local Match für macOS (Intel und Apple Silicon) und Linux x64.",
+	"The release task collects PKG, DEB and Linux archive downloads.<context=\"release info\"/>": "Der Release-Task übernimmt PKG, DEB und Linux-Archiv.",
+	"The website suggests a download for your operating system.<context=\"release info\"/>": "Die Website empfiehlt den passenden Download für dein Betriebssystem.",
+	"Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU.<context=\"release info\"/>": "Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU.",
 	"Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.<context=\"release info\"/>": "Mehrere Stereopaare direkt im Panel verarbeiten. Zielordner, Bitrate, Side-by-Side oder Anaglyph als MP4 und Projektkopien auswählen.",
 	"Export the queue to µGulp for separate projects with optional shared stabilization.<context=\"release info\"/>": "Warteschlange für getrennte Projekte an µGulp übergeben. Die gemeinsame Stabilisierung ist optional.",
 	"The convergence slider now shifts the selected range by default.<context=\"release info\"/>": "Der Konvergenzregler verschiebt standardmäßig die Kurve im gewählten Bereich.",

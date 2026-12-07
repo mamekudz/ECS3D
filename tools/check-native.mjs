@@ -4,6 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
 
+const executable = "effectcraft-helper-ecs3d" + (process.platform === "win32" ? ".exe" : "");
+const helper = path.resolve(process.env.ECS3D_NATIVE_DIR || "dist/native", executable);
+
 // Exercise the actual exchange file, including a nonzero offset and a failed request.
 const width = 192, height = 64;
 const pixels = new Float32Array(width*height*4);
@@ -35,7 +38,7 @@ try {
     const render = {op:"render",effect:manifest.id+".native",flat:Array.from(params),frame};
     const requests = [{op:"hello",version:1,frames},{op:"describe"},
         {...render,frame:{...frame,height:height+1}},render,{op:"destroy"},{op:"ping"},{op:"shutdown"}];
-    const output = execFileSync(path.resolve("dist/native/effectcraft-helper-ecs3d.exe"),["--effectcraft-helper"],{
+    const output = execFileSync(helper,["--effectcraft-helper"],{
         input:requests.map(item=>JSON.stringify(item)).join("\n")+"\n", encoding:"utf8",timeout:30000
     });
     const replies = output.trim().split(/\r?\n/).map(line=>JSON.parse(line.replace(/^@ec-helper /,"")));
@@ -68,7 +71,7 @@ try {
                 {op:"image",image:{...frame,offset:2*size}});
         }
         messages.push({op:"shutdown"});
-        const response=execFileSync(path.resolve("dist/native/effectcraft-helper-ecs3d.exe"),["--effectcraft-helper"],{
+        const response=execFileSync(helper,["--effectcraft-helper"],{
             input:messages.map(m=>JSON.stringify(m)).join("\n")+"\n",encoding:"utf8",timeout:30000
         }).trim().split(/\r?\n/).map(line=>JSON.parse(line.replace(/^@ec-helper /,"")));
         assert.deepEqual(response.map(r=>r.op),strength?["hello","input_at","padding","input_at","done"]:["hello","done"]);

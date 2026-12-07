@@ -1,4 +1,8 @@
 {
+	"Native Local Match supports macOS (Intel and Apple Silicon) and Linux x64.<context=\"release info\"/>": "macOS(Intel 및 Apple Silicon)와 Linux x64용 네이티브 Local Match.",
+	"The release task collects PKG, DEB and Linux archive downloads.<context=\"release info\"/>": "릴리스 작업에서 PKG, DEB 및 Linux 압축 파일을 모읍니다.",
+	"The website suggests a download for your operating system.<context=\"release info\"/>": "웹사이트가 운영체제에 맞는 다운로드를 추천합니다.",
+	"Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU.<context=\"release info\"/>": "선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다.",
 	"Process multiple stereo pairs in the panel. Choose the output folder, bitrate, side-by-side or anaglyph MP4 and project copies.<context=\"release info\"/>": "패널에서 여러 쌍을 처리합니다. 출력 폴더, 비트 전송률, 좌우 병렬 또는 애너글리프 MP4와 프로젝트 복사본을 선택하세요.",
 	"Export the queue to µGulp for separate projects with optional shared stabilization.<context=\"release info\"/>": "µGulp로 대기열을 보내 개별 프로젝트를 만들고 양안 안정화를 선택할 수 있습니다.",
 	"The convergence slider now shifts the selected range by default.<context=\"release info\"/>": "수렴 슬라이더는 기본적으로 선택 구간의 곡선을 이동합니다.",

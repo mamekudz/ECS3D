@@ -19,3 +19,9 @@ EffectCraft Auto-Save/
 /ECS3DAnalysis.wasm
 /batch.local.json
 /batch-output/
+
+/tools/obj/
+/tools/bin/
+/dist/cpu/
+/dist/cpu-local.*
+/dist/dotnet/

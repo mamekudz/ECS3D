@@ -1,3 +1,4 @@
+import {writeNativeManifest} from "./tools/native-manifest.mjs";
 import path from "node:path";
 import * as Library from "./tools/library.mjs";
 import { pathToFileURL } from "node:url";
@@ -69,16 +70,7 @@ export async function nativePlugin() {
         execFileSync(compiler, ["/nologo", "/platform:x64", "/optimize+", "/r:System.Web.Extensions.dll",
             "/r:System.Runtime.Serialization.dll", "/out:"+helper,path.resolve("tools/NativeHelper.cs")], {stdio:"inherit"});
     });
-    const manifest = JSON.parse(await readFile("local.json","utf8"));
-    manifest.params.push(
-        {id:"denseFlow",name:"Flow sampling",type:"popup",options:["Use Flow density","Every analysis pixel"],default:0},
-        {id:"occlusion",name:"Protect occlusions (%)",type:"slider",min:0,max:100,default:0,decimals:1},
-        {id:"temporal",name:"Temporal smoothing (%)",type:"slider",min:0,max:100,default:0,decimals:1},
-        {id:"processor",name:"Matching processor",type:"popup",options:["Auto (GPU for dense flow)","CPU","GPU (Direct3D 11 required)"],default:0}
-    );
-    const manifestPath=path.join(output,"local.json");
-    const content=JSON.stringify(manifest,null,4)+"\n";
-    if (!existsSync(manifestPath) || readFileSync(manifestPath,"utf8")!==content) await writeFile(manifestPath,content);
+    await writeNativeManifest(output,true);
 }
 export const µProjectTitle = "ECS3D";
 export const µGroups = "collapsed";
@@ -755,6 +747,7 @@ export async function libraryPublish() {
         _OpenWebsite("https://github.com/mamekudz/ECS3D/actions/workflows/website.yml");
         return;
     }
+    await Library.collectInstallers(commit);
     Library.PublishRelease(commit,messages);
     _OpenWebsite("https://github.com/mamekudz/ECS3D/releases");
 }

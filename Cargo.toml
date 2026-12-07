@@ -1,0 +1,14 @@
+[package]
+name = "ecs3d-local"
+version = "0.8.0-beta"
+edition = "2021"
+publish = false
+
+[lib]
+path = "local.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+wgpu = "0.19.4"
+pollster = "0.3"
+bytemuck = "1"

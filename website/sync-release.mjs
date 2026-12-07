@@ -1,3 +1,4 @@
+import {installers} from "./packages.mjs";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import fs from "node:fs";
@@ -12,12 +13,21 @@ async function get(name) {
     return response;
 }
 
+const available=[];
 try {
     const sums=(await (await get("SHA256SUMS")).text()).split(/\r?\n/);
-    for (const name of ["ECS3D-"+tag+".zip","ECS3D-"+tag+"-Windows-x64-Setup.exe"]) {
-        const bytes=await (await get(name)).arrayBuffer();
-        const hash=createHash("sha256").update(new Uint8Array(bytes)).digest("hex");
-        assert(bytes.byteLength>0 && sums.includes(hash+"  "+name),"Release checksum mismatch: "+name);
+    for (const [key,[suffix]] of Object.entries({zip:[".zip"],...installers})) {
+        const name="ECS3D-"+tag+suffix;
+        if (key!=="zip" && !sums.some(line=>line.endsWith("  "+name))) continue;
+        try {
+            const bytes=await (await get(name)).arrayBuffer();
+            const hash=createHash("sha256").update(new Uint8Array(bytes)).digest("hex");
+            assert(bytes.byteLength>0 && sums.includes(hash+"  "+name),"Release checksum mismatch: "+name);
+            available.push(key);
+        } catch (error) {
+            if (key==="zip") throw error;
+            console.warn("::warning::Skipping "+name+" / "+error.message);
+        }
     }
     console.log("Verified public downloads for "+tag);
 } catch (error) {
@@ -25,4 +35,4 @@ try {
     process.env.ECS3D_RELEASE_UNAVAILABLE="1";
 }
 const {Build}=await import("./build.mjs");
-Build();
+Build({available});

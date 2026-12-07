@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {installers} from "../website/packages.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -227,9 +228,11 @@ export async function Prepare({cli,modules,installer,python,rust,compile}) {
     write(path.join(work,"tests.json"),await _TestLibrary(cli,localFile));
     const setup = path.basename(installer);
     fs.copyFileSync(installer,path.join(assets,setup));
-    const checksums = fs.readdirSync(assets).sort().map(name=>hash(path.join(assets,name))+"  "+name);
-    fs.writeFileSync(path.join(assets,"SHA256SUMS"),checksums.join("\n")+"\n");
+    writeChecksums(assets);
     fs.writeFileSync(path.join(work,"release.md"),"# ECS3D "+VERSION+"\n\n"+
+        "macOS (Intel and Apple Silicon): install the unsigned PKG for your account.\n\n"+
+        "Linux x64: extract the archive and run `sh ecs3d/install.sh`, or install the DEB and run `ecs3d-install` as your desktop user.\n\n"+
+        "Restart EffectCraft and choose Effect > Scan for Effect Helpers, then Window > ECS3D.\n\n"+
         "Windows x64: close EffectCraft and run **"+setup+"** to install the panel, WASM effects and native Local Match. "+
         "In EffectCraft, choose **Effect > Scan for Effect Helpers**, then **Window > ECS3D**. "+
         "Auto uses Direct3D 11 for dense matching when available and falls back to CPU.\n\n"+
@@ -311,7 +314,16 @@ export async function Validate(cli, published=false) {
         const downloads = _Temporary("downloads");
         run("gh",["release","download",TAG,"--repo","mamekudz/ECS3D","--dir",downloads]);
         const assets = path.join(OUTPUT,"assets");
+        const sums = fs.readFileSync(path.join(downloads,"SHA256SUMS"),"utf8");
+        const expected = new Set(fs.readdirSync(assets));
+        for (const [suffix] of Object.values(installers)) expected.add("ECS3D-"+TAG+suffix);
+        expected.delete("SHA256SUMS");
+        for (const name of expected) {
+            const digest = hash(path.join(downloads,name));
+            assert(sums.split(/\r?\n/).includes(digest+"  "+name),"Invalid release checksum: "+name);
+        }
         for (const name of fs.readdirSync(assets)) {
+            if (name==="SHA256SUMS") continue;
             assert.equal(hash(path.join(downloads,name)),hash(path.join(assets,name)),name);
         }
     }
@@ -378,6 +390,51 @@ export function CheckRelease(messages) {
     if (tagged!==published) throw new Error(messages.tag+" "+TAG);
     const remote = refs.find(line=>line.endsWith("\trefs/heads/main"))?.split("\t")[0];
     return {remote,publishedTag:published ? TAG : null,draft:published ? undefined : matching[0]};
+}
+
+export async function collectInstallers(commit) {
+    const repo = ["--repo","mamekudz/ECS3D"];
+    const findRun = () => JSON.parse(run("gh",["run","list",...repo,
+        "--workflow","native.yml","--branch","main","--commit",commit,
+        "--json","databaseId,status,conclusion,url,event,createdAt"]))
+        .find(job=>["push","workflow_dispatch"].includes(job.event) &&
+            (job.status!=="completed" || (job.conclusion==="success" &&
+                Date.now()-Date.parse(job.createdAt)<24*3600000)));
+    let job = findRun();
+    if (!job) {
+        run("gh",["workflow","run","native.yml","--ref","main",...repo]);
+        for (let attempt=0; attempt<24 && !job; attempt++) {
+            await delay(5000);
+            job = findRun();
+        }
+    }
+    assert(job,"No native build found for "+commit);
+    console.log("Building macOS and Linux packages",job.url);
+    const id = String(job.databaseId);
+    if (job.status!=="completed") {
+        run("gh",["run","watch",id,...repo,"--exit-status","--interval","15"],{stdio:"inherit"});
+    }
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(),"ecs3d-installers-"));
+    const assets = path.join(OUTPUT,"assets");
+    try {
+        run("gh",["run","download",id,...repo,"--pattern","installers-*","--dir",folder]);
+        for (const key of ["mac","linux","deb"]) {
+            const name = "ECS3D-"+TAG+installers[key][0];
+            const runner = key==="mac" ? "macos-15" : "ubuntu-24.04";
+            const file = path.join(folder,"installers-"+runner,name);
+            assert(fs.statSync(file).size>0,"Empty installer "+name);
+            fs.copyFileSync(file,path.join(assets,name));
+        }
+        writeChecksums(assets);
+    } finally {
+        fs.rmSync(folder,{recursive:true,force:true});
+    }
+}
+
+function writeChecksums(assets) {
+    const names = fs.readdirSync(assets).filter(name=>name!=="SHA256SUMS").sort();
+    const lines = names.map(name=>hash(path.join(assets,name))+"  "+name);
+    fs.writeFileSync(path.join(assets,"SHA256SUMS"),lines.join("\n")+"\n");
 }
 
 export function PublishRelease(commit,messages) {

@@ -1,3 +1,4 @@
+import {installers, preferredPackage} from "./packages.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
@@ -112,7 +113,7 @@ export function Sitemap() {
     _Write("robots.txt", "User-agent: *\nAllow: /ECS3D/\nSitemap: " + SITE + "sitemap.xml\n");
 }
 
-function _Page(locale, translations, localPackages) {
+function _Page(locale, translations, localPackages, available) {
     const raw = translations[locale];
     const t = Object.fromEntries(Object.entries(raw).map(([key,value]) => [key,escape(value)]));
     const highlights = keys => keys.map(key=>`<li>${t[key]}</li>`).join("\n");
@@ -123,10 +124,10 @@ function _Page(locale, translations, localPackages) {
     const schema = {
         "@context":"https://schema.org", "@graph":[
             {"@type":"SoftwareApplication", "@id":SITE+"#software", name:"ECS3D",
-                url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:"Windows",
+                url:SITE, description:raw.summary, softwareVersion:VERSION, operatingSystem:["Windows","macOS","Linux"],
                 applicationCategory:"MultimediaApplication", softwareRequirements:"EffectCraft",
                 author:{"@type":"Person",name:"Meinolf Amekudzi"}, image, sameAs:REPO,
-                downloadUrl:directDownloads ? SETUP : releasesUrl, inLanguage:LOCALES, featureList:features.slice(0,5).map(key=>raw[key])},
+                downloadUrl:directDownloads ? DOWNLOAD : releasesUrl, inLanguage:LOCALES, featureList:features.slice(0,5).map(key=>raw[key])},
             {"@type":"WebPage",url,inLanguage:locale,name:"ECS3D – "+raw.title,about:{"@id":SITE+"#software"}},
             ...(url===SITE ? [] : [{"@type":"BreadcrumbList",itemListElement:[
                 {"@type":"ListItem",position:1,name:"ECS3D",item:SITE},
@@ -137,10 +138,13 @@ function _Page(locale, translations, localPackages) {
     const setup = localPackages ? base + localPackages.exe : SETUP;
     const direct = localPackages || directDownloads;
     const releaseLink = '<a href="'+releasesUrl+'">GitHub Releases</a>';
-    const downloadLinks = direct
-        ? (setup ? '<a href="'+setup+'">Windows x64 Setup (EXE)</a> ' : '')+
-          '<a href="'+download+'">'+t.download+' · ECS3D '+VERSION+' (ZIP)</a>'
-        : '<a href="'+releasesUrl+'">'+t.download+' · GitHub Releases</a>';
+    const links = ['<a data-package="zip" href="'+download+'">'+t.download+' ECS3D '+VERSION+' (ZIP)</a>'];
+    for (const [key,[suffix,label]] of Object.entries(installers)) {
+        if (!(localPackages ? localPackages[key] : available.includes(key))) continue;
+        const url = localPackages ? base+localPackages[key] : DOWNLOAD.slice(0,-4)+suffix;
+        links.push('<a data-package="'+key+'" href="'+url+'">'+label+'</a>');
+    }
+    const downloadLinks = direct ? links.join(" ") : '<a href="'+releasesUrl+'">'+t.download+' GitHub Releases</a>';
     const alternate = [...LOCALES,"x-default"].map(code =>
         `<link rel="alternate" hreflang="${code}" href="${SITE}${code==="x-default"?"":route(code)}">`).join("\n");
     const verification = [["google-site-verification",process.env.GOOGLE_SITE_VERIFICATION],["msvalidate.01",process.env.BING_SITE_VERIFICATION]]
@@ -201,6 +205,11 @@ npx gulp setup</code></pre></details></section>
 <section id="faq"><h2>FAQ</h2>${["stereo","formats","history"].map(key=>`<h3>${t[key+"Q"]}</h3><p>${t[key+"A"]}</p>`).join("\n")}</section>
 </main><footer><span>ECS3D · Meinolf Amekudzi · <a href="${REPO}">GitHub</a></span><a href="https://microgulp.dev/"><img src="${base}microgulp-ready.png" alt="µGulp ready"></a></footer>
 <script>
+const preferred = (${preferredPackage.toString()})(navigator);
+for (const zip of document.querySelectorAll('[data-package="zip"]')) {
+    const match = zip.parentElement.querySelector('[data-package="'+preferred+'"]');
+    if (match && match !== zip) zip.before(match);
+}
 if (location.protocol === "file:") {
     for (const link of document.querySelectorAll('header a[href$="/"]')) link.href += "index.html";
 }
@@ -265,10 +274,17 @@ function previewPackages() {
         return null;
     }
     for (const name of [zip,exe]) _Write("preview/"+name,fs.readFileSync(path.join(folder,name)));
-    return {zip:"preview/"+zip,exe:"preview/"+exe};
+    const files = {zip:"preview/"+zip,exe:"preview/"+exe,windows:"preview/"+exe};
+    for (const [key,[suffix]] of Object.entries(installers)) {
+        const name = "ECS3D-"+tag+suffix;
+        if (files[key] || !fs.existsSync(path.join(folder,name))) continue;
+        files[key]="preview/"+name;
+        _Write(files[key],fs.readFileSync(path.join(folder,name)));
+    }
+    return files;
 }
 
-export function Build({preview=false}={}) {
+export function Build({preview=false,available=["windows"]}={}) {
     const translations = {};
     const markdown = fs.readFileSync(path.join(ROOT,"README.md"),"utf8").replaceAll("\r\n","\n");
     assert(markdown.includes(releaseHighlights("en-US","## Release highlights ·")),"Refresh the README with websiteTranslations");
@@ -288,7 +304,7 @@ export function Build({preview=false}={}) {
         _Write(file,fs.readFileSync(path.join(import.meta.dirname,file)));
     }
     const localPackages = preview ? previewPackages() : null;
-    for (const locale of LOCALES) _Write(route(locale)+"index.html",_Page(locale,translations,localPackages));
+    for (const locale of LOCALES) _Write(route(locale)+"index.html",_Page(locale,translations,localPackages,available));
     Sitemap();
     return CheckSite();
 }

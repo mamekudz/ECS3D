@@ -2,10 +2,12 @@ use super::{fit_match, Eye, Match, Pixel};
 
 #[cfg(ecs_gpu)]
 pub(super) fn gpu_matches(left:&Eye, right:&Eye, grid:[usize;5]) -> Option<Vec<Pixel>> {
+    #[cfg(not(ecs_portable))]
     extern "C" {
         fn ecs_match(code:*const u8, length:usize, geometry:*const u32,
                      left:*const Pixel, right:*const Pixel, output:*mut Pixel) -> i32;
     }
+    #[cfg(not(ecs_portable))]
     const SHADER:&[u8] = include_bytes!(env!("ECS3D_SHADER"));
     let [cols,rows,step,rx,ry] = grid;
     let geometry = [left.width,left.height,cols,rows,step,rx,ry,0].map(|v|v as u32);
@@ -18,10 +20,15 @@ pub(super) fn gpu_matches(left:&Eye, right:&Eye, grid:[usize;5]) -> Option<Vec<P
     };
     let first=pack(left);
     let second=pack(right);
+    #[cfg(ecs_portable)]
+    { super::portable_gpu::render(&geometry,&first,&second) }
+    #[cfg(not(ecs_portable))]
+    {
     let mut output=vec![[0.;4];cols*rows];
     let ok=unsafe {ecs_match(SHADER.as_ptr(),SHADER.len(),geometry.as_ptr(),
                              first.as_ptr(),second.as_ptr(),output.as_mut_ptr())};
     if ok==0 {None} else {Some(output)}
+    }
 }
 
 pub(super) fn parallel_rows<T: Send>(grid: &mut [T], cols: usize, fill: impl Fn(usize, &mut [T]) + Sync) {
