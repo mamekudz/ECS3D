@@ -37,7 +37,9 @@ function releaseHighlights(locale,heading) {
 }
 
 function readmeHighlights(locale,t) {
-    const list = keys => keys.map(key=>"- "+t[key]).join("\n");
+    const anchor = "evolution-"+locale;
+    const list = keys => keys.map(key=>"- "+t[key]+(key==="alignHighlight"
+        ? " ["+t.evolutionTitle+"](#"+anchor+")" : "")).join("\n");
     return [
         "<!-- highlights "+locale+" -->",
         ...(locale==="en-US" ? [] : [releaseHighlights(locale,"### "+t.highlights+" ·")]),
@@ -52,6 +54,11 @@ function readmeHighlights(locale,t) {
         t.quickBatch,
         "### "+t.highlights,
         list(features),
+        '<a name="'+anchor+'"></a>',
+        "### "+t.evolutionTitle,
+        t.evolutionPoints,
+        t.evolutionScore,
+        t.evolutionSelection,
         "<!-- end highlights "+locale+" -->"
     ].join("\n\n");
 }
@@ -120,7 +127,10 @@ function _Page(locale, translations, localPackages, available) {
     const raw = translations[locale];
     const t = Object.fromEntries(Object.entries(raw).map(([key,value]) => [key,escape(value)]));
     t.historyA = t.historyA.replace("AE S3D", '<a href="https://github.com/mamekudz/AES3D">AE S3D</a>');
-    const highlights = keys => keys.map(key=>`<li>${t[key]}</li>`).join("\n");
+    const highlights = keys => keys.map(key=>{
+        const link = key==="alignHighlight" ? ` <a href="#evolution">${escape(t.evolutionTitle)}</a>` : "";
+        return `<li>${t[key]}${link}</li>`;
+    }).join("\n");
     const url = SITE + route(locale);
     const base = route(locale) ? "../" : "./";
     const title = "ECS3D – " + t.title;
@@ -196,6 +206,8 @@ ${verification}
 <h3>${t.batchTitle}</h3><p>${t.quickBatch}</p></section>
 <section id="highlights"><h2>${t.highlights}</h2>
 <ul class="highlights">${highlights(features)}</ul></section>
+<section id="evolution"><h2>${t.evolutionTitle}</h2>
+<p>${t.evolutionPoints}</p><p>${t.evolutionScore}</p><p>${t.evolutionSelection}</p></section>
 <section><h2>${t.alignment}</h2><div class="steps"><p>${t.sync}</p><p>${t.geometry}</p><p>${t.keys}</p></div>
 ${panel}
 <div class="pair">${compare}</div>

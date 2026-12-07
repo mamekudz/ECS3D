@@ -50,7 +50,7 @@ Batch processing lets you review L/R pairs, choose an output folder and export s
 
 ### Highlights
 
-- Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues.
+- Evolutionary stereo alignment adjusts rotation, vertical offset, scale and perspective while preserving horizontal depth cues. [How evolutionary stereo alignment works](#evolution-en-US)
 - Process multiple stereo pairs and export editable projects, MP4 videos and quality reports
 - Correct horizontal and vertical perspective differences between the two cameras.
 - Choose convergence before processing a pair or batch. Place the foreground or a subject at screen depth and shift the scene forward or back.
@@ -66,6 +66,16 @@ Batch processing lets you review L/R pairs, choose an output folder and export s
 - Create side-by-side, top/bottom, row or column interleaved and anaglyph views
 - Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU. The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
 - Use the panel and manuals in eight languages. The code is MIT licensed.
+
+<a name="evolution-en-US"></a>
+
+### How evolutionary stereo alignment works
+
+ECS3D finds matching points in both views and rejects outliers. Each candidate combines rotation, vertical shift, scale and horizontal and vertical perspective. The aim is to bring matching points to the same height. Their horizontal separation carries depth information.
+
+For example, three absolute height errors of 3, 1 and 2 pixels average 2 pixels. A second correction gives 0.4, 0.6 and 0.8, averaging 0.6 pixels. It wins even with the maximum penalty of 0.1 pixels for scale and perspective distortion.
+
+Each generation keeps up to five leading candidates. ECS3D combines their settings and adds progressively smaller random changes until it has ten candidates to score. The search stops when the leading mean error reaches 0.5 pixels or less, or after 500 generations.
 
 <!-- end highlights en-US -->
 
@@ -261,7 +271,7 @@ Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und ex
 
 ### Auf einen Blick
 
-- Evolutionäre Stereojustage optimiert Rotation, Höhenversatz, Skalierung und Perspektive und berücksichtigt die horizontale Tiefeninformation.
+- Evolutionäre Stereojustage optimiert Rotation, Höhenversatz, Skalierung und Perspektive und berücksichtigt die horizontale Tiefeninformation. [So funktioniert der evolutionäre Algorithmus](#evolution-de-DE)
 - Mehrere Stereopaare im Stapel verarbeiten und editierbare Projekte, MP4-Videos und Prüfberichte erzeugen
 - Horizontale und vertikale Perspektivunterschiede zwischen den Kameras korrigieren.
 - Konvergenz vor der Einzel- oder Stapelverarbeitung wählen. Vordergrund oder Motiv auf die Bildebene legen und die Szene nach vorne oder hinten verschieben.
@@ -277,6 +287,16 @@ Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und ex
 - Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
 - Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU. Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
 - Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
+
+<a name="evolution-de-DE"></a>
+
+### So funktioniert der evolutionäre Algorithmus
+
+ECS3D sucht in beiden Bildern dieselben Motivpunkte und sortiert Ausreißer aus. Jeder Lösungsvorschlag kombiniert Drehung, Höhenversatz, Skalierung sowie horizontale und vertikale Perspektivkorrektur. Ziel ist, dass derselbe Punkt in beiden Bildern auf gleicher Höhe liegt. Sein horizontaler Versatz vermittelt die räumliche Tiefe.
+
+Ein Beispiel mit drei Messpunkten. Nach der ersten Korrektur betragen die absoluten Höhenfehler 3, 1 und 2 Pixel, im Mittel also 2 Pixel. Eine zweite Variante erreicht 0,4, 0,6 und 0,8 Pixel, im Mittel 0,6 Pixel. Sie gewinnt selbst dann, wenn ECS3D für Skalierung und perspektivische Verzerrung den maximalen Zuschlag von 0,1 Pixel ansetzt.
+
+Wie bei der natürlichen Auslese bilden die besten Varianten die nächste Generation. ECS3D übernimmt bis zu fünf davon, kombiniert ihre Einstellungen und verändert einzelne Werte zufällig, bis wieder zehn Varianten zur Bewertung vorliegen. Die Änderungen werden mit jeder Generation kleiner. Die Suche endet, sobald der beste Kandidat im Mittel höchstens 0,5 Pixel Höhenfehler erreicht oder 500 Generationen durchlaufen sind.
 
 <!-- end highlights de-DE -->
 
@@ -408,7 +428,7 @@ En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo
 
 ### Funciones destacadas
 
-- La alineación estereoscópica evolutiva ajusta rotación, altura, escala y perspectiva conservando las diferencias horizontales de profundidad.
+- La alineación estereoscópica evolutiva ajusta rotación, altura, escala y perspectiva conservando las diferencias horizontales de profundidad. [Cómo funciona el algoritmo evolutivo](#evolution-es-ES)
 - Procesar pares por lotes y generar proyectos editables, vídeos MP4 e informes
 - Corrige las diferencias de perspectiva horizontal y vertical entre las cámaras.
 - Elige la convergencia antes de procesar un par o un lote. Sitúa el primer plano o el sujeto en la pantalla y desplaza la escena.
@@ -424,6 +444,16 @@ En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo
 - Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
 - La GPU opcional usa Direct3D 11 en Windows, Metal en macOS y Vulkan en Linux. Auto recurre a la CPU si es necesario. El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
 - Panel y manuales en ocho idiomas. Código con licencia MIT.
+
+<a name="evolution-es-ES"></a>
+
+### Cómo funciona el algoritmo evolutivo
+
+ECS3D empareja puntos de ambas imágenes y descarta valores atípicos. Cada candidato combina rotación, desplazamiento vertical, escala y perspectiva horizontal y vertical. Se busca igualar la altura de cada par. La separación horizontal transmite profundidad.
+
+Por ejemplo, tres errores verticales absolutos de 3, 1 y 2 píxeles promedian 2. Otra corrección da 0,4, 0,6 y 0,8, con una media de 0,6. Gana incluso con la penalización máxima de 0,1 píxeles por escala y perspectiva.
+
+Cada generación conserva hasta cinco de las mejores variantes. ECS3D combina sus parámetros y aplica cambios aleatorios cada vez menores hasta reunir diez candidatos para evaluar. La búsqueda termina cuando el mejor alcanza un error medio de 0,5 píxeles o menos, o tras 500 generaciones.
 
 <!-- end highlights es-ES -->
 
@@ -546,7 +576,7 @@ Le traitement par lots permet de vérifier les paires et de choisir le dossier e
 
 ### Points forts
 
-- L’alignement stéréoscopique évolutif ajuste rotation, décalage vertical, échelle et perspective en tenant compte de la disparité horizontale.
+- L’alignement stéréoscopique évolutif ajuste rotation, décalage vertical, échelle et perspective en tenant compte de la disparité horizontale. [Comment fonctionne l’algorithme évolutionnaire](#evolution-fr-FR)
 - Traiter plusieurs paires par lots et produire des projets modifiables, des vidéos MP4 et des rapports
 - Corrigez les écarts de perspective horizontale et verticale entre les caméras.
 - Choisissez la convergence avant le traitement individuel ou par lot. Placez le premier plan ou le sujet sur l’écran et décalez la scène.
@@ -562,6 +592,16 @@ Le traitement par lots permet de vérifier les paires et de choisir le dossier e
 - Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
 - Le calcul GPU facultatif utilise Direct3D 11 sous Windows, Metal sous macOS et Vulkan sous Linux. Auto utilise le processeur si nécessaire. Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
 - Panneau et manuels en huit langues. Code sous licence MIT.
+
+<a name="evolution-fr-FR"></a>
+
+### Comment fonctionne l’algorithme évolutionnaire
+
+ECS3D associe les points des deux vues et écarte les valeurs aberrantes. Chaque solution combine rotation, décalage vertical, échelle et perspective horizontale et verticale. Le but est de placer les points correspondants à la même hauteur. Leur écart horizontal donne le relief.
+
+Par exemple, trois écarts verticaux absolus de 3, 1 et 2 pixels donnent une moyenne de 2 pixels. Une autre correction donne 0,4, 0,6 et 0,8, soit 0,6 en moyenne. Elle gagne même avec la pénalité maximale de 0,1 pixel pour les déformations d’échelle et de perspective.
+
+À chaque génération, ECS3D conserve jusqu’à cinq des meilleures solutions, combine leurs paramètres et introduit des variations aléatoires de plus en plus petites pour obtenir dix solutions à évaluer. La recherche cesse quand la meilleure atteint une erreur moyenne de 0,5 pixel ou moins, ou après 500 générations.
 
 <!-- end highlights fr-FR -->
 
@@ -684,7 +724,7 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 
 ### 主な機能
 
-- 進化的なステレオ位置合わせでは、奥行きを示す水平視差を考慮して回転、上下ずれ、倍率、遠近を調整します。
+- 進化的なステレオ位置合わせでは、奥行きを示す水平視差を考慮して回転、上下ずれ、倍率、遠近を調整します。 [進化的アルゴリズムの仕組み](#evolution-ja-JP)
 - 複数の映像ペアを一括処理し、編集可能なプロジェクト、MP4、測定結果を出力
 - 左右のカメラ間の水平方向と垂直方向の遠近差を補正します。
 - 個別処理や一括処理の前に輻輳を選択し、前景または被写体を画面上に合わせて奥行きを調整できます。
@@ -700,6 +740,16 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 - 左右、上下、行・列交互、アナグリフ表示
 - GPU は Windows で Direct3D 11、macOS で Metal、Linux で Vulkan を使用します。Auto は必要に応じて CPU に切り替えます。 Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
 - パネルとマニュアルは8言語対応。コードはMITライセンス。
+
+<a name="evolution-ja-JP"></a>
+
+### 進化的アルゴリズムの仕組み
+
+ECS3D は左右の対応点を探し、外れ値を除きます。各候補は回転、上下移動、倍率、水平・垂直方向の遠近補正を組み合わせます。対応点の高さをそろえ、奥行きを伝える水平視差を生かします。
+
+例えば、上下のずれの絶対値が 3、1、2 画素なら平均は 2 画素です。別の候補が 0.4、0.6、0.8 なら平均は 0.6 画素です。倍率と遠近補正による歪みに最大 0.1 画素を加算しても、後者が優れています。
+
+各世代で上位最大 5 候補を残し、設定を組み合わせてランダムに変化させ、計 10 候補を評価します。変化幅は世代ごとに小さくなります。最良候補の平均誤差が 0.5 画素以下になるか、500 世代に達すると終了します。
 
 <!-- end highlights ja-JP -->
 
@@ -822,7 +872,7 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 
 ### 주요 기능
 
-- 진화형 스테레오 정렬은 깊이를 나타내는 수평 시차를 고려해 회전, 높이, 배율과 원근을 조정합니다.
+- 진화형 스테레오 정렬은 깊이를 나타내는 수평 시차를 고려해 회전, 높이, 배율과 원근을 조정합니다. [진화 알고리즘의 원리](#evolution-ko-KR)
 - 여러 영상 쌍을 일괄 처리하고 편집 가능한 프로젝트, MP4 및 검사 보고서 생성
 - 두 카메라 사이의 수평 및 수직 원근 차이를 보정합니다.
 - 개별 또는 일괄 처리 전에 수렴을 선택하고 전경이나 피사체를 화면에 맞춘 뒤 깊이를 조정합니다.
@@ -838,6 +888,16 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 - 좌우, 상하, 행·열 교차 및 애너글리프 출력
 - 선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다. Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
 - 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
+
+<a name="evolution-ko-KR"></a>
+
+### 진화 알고리즘의 원리
+
+ECS3D는 좌우 영상의 대응점을 찾아 이상치를 제거합니다. 각 후보는 회전, 수직 이동, 배율, 수평 및 수직 원근 보정을 조합합니다. 대응점의 높이를 맞추면서 깊이를 나타내는 수평 시차를 살립니다.
+
+예를 들어 수직 오차의 절댓값이 3, 1, 2픽셀이면 평균은 2픽셀입니다. 다른 후보의 오차가 0.4, 0.6, 0.8이면 평균은 0.6픽셀입니다. 배율과 원근 왜곡에 최대 0.1픽셀을 더해도 두 번째 후보가 우수합니다.
+
+매 세대마다 상위 후보를 최대 5개 유지하고 설정을 조합해 무작위 변화를 주어 총 10개 후보를 평가합니다. 변화 폭은 점차 줄어듭니다. 최우수 후보의 평균 오차가 0.5픽셀 이하가 되거나 500세대에 도달하면 종료합니다.
 
 <!-- end highlights ko-KR -->
 
@@ -960,7 +1020,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### Основные возможности
 
-- Эволюционная стереоюстировка корректирует поворот, высоту, масштаб и перспективу с учётом горизонтального параллакса.
+- Эволюционная стереоюстировка корректирует поворот, высоту, масштаб и перспективу с учётом горизонтального параллакса. [Как работает эволюционный алгоритм](#evolution-ru-RU)
 - Пакетная обработка стереопар с экспортом редактируемых проектов, видео MP4 и отчётов
 - Коррекция горизонтальных и вертикальных различий перспективы между камерами.
 - Перед обработкой пары или пакета выберите конвергенцию. Совместите передний план или объект с плоскостью экрана и сместите сцену по глубине.
@@ -976,6 +1036,16 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
 - Для ускорения на GPU используются Direct3D 11 в Windows, Metal в macOS и Vulkan в Linux. В режиме Auto при необходимости используется ЦП. Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
 - Панель и руководства на восьми языках. Код под лицензией MIT.
+
+<a name="evolution-ru-RU"></a>
+
+### Как работает эволюционный алгоритм
+
+ECS3D находит соответствующие точки двух изображений и отсеивает выбросы. Каждый вариант сочетает поворот, сдвиг по вертикали, масштаб и коррекцию перспективы по обеим осям. Цель — выровнять точки по высоте. Горизонтальное смещение передаёт глубину.
+
+Например, абсолютные ошибки по высоте в 3, 1 и 2 пикселя дают среднее значение 2. У второго варианта ошибки равны 0,4, 0,6 и 0,8, в среднем 0,6 пикселя. Он выигрывает даже при максимальном штрафе 0,1 пикселя за искажения масштаба и перспективы.
+
+В каждом поколении ECS3D сохраняет до пяти лучших вариантов, комбинирует их параметры и вносит случайные изменения, пока не наберётся десять вариантов для оценки. Размах изменений постепенно уменьшается. Поиск заканчивается, когда средняя ошибка лучшего варианта не превышает 0,5 пикселя или прошло 500 поколений.
 
 <!-- end highlights ru-RU -->
 
@@ -1098,7 +1168,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 ### 主要功能
 
-- 进化式立体校准在考虑水平视差的同时调整旋转、垂直偏移、缩放和透视。
+- 进化式立体校准在考虑水平视差的同时调整旋转、垂直偏移、缩放和透视。 [进化算法的工作原理](#evolution-zh-CN)
 - 批量处理立体视频对，生成可编辑项目、MP4 视频和质量报告
 - 校正两台相机之间的水平和垂直透视差异。
 - 单对或批量处理前可选择会聚模式，将前景或主体置于屏幕平面，再前后移动场景。
@@ -1114,6 +1184,16 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 支持左右、上下、行交错、列交错和红青立体
 - 可选 GPU 加速在 Windows 上使用 Direct3D 11，在 macOS 上使用 Metal，在 Linux 上使用 Vulkan。Auto 会在需要时切换到 CPU。 Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
 - 面板和手册支持八种语言，代码采用 MIT 许可证。
+
+<a name="evolution-zh-CN"></a>
+
+### 进化算法的工作原理
+
+ECS3D 在左右图像中寻找对应点并剔除异常值。每个候选方案组合旋转、垂直位移、缩放以及水平和垂直透视校正。目标是让对应点等高，同时保留传递深度的水平视差。
+
+例如，三个点的垂直绝对误差为 3、1、2 像素，平均为 2 像素。另一方案的误差为 0.4、0.6、0.8，平均为 0.6 像素。即使加上缩放和透视变形的最高惩罚值 0.1 像素，第二个方案仍然更优。
+
+每代最多保留五个最佳方案，组合其参数并加入逐渐减小的随机变化，凑齐十个方案再评分。当最佳方案的平均误差不超过 0.5 像素或达到 500 代时，搜索结束。
 
 <!-- end highlights zh-CN -->
 

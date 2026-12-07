@@ -207,6 +207,10 @@ async function Manual() {
     execFileSync("powershell.exe", ["-NoProfile", "-Command", "Invoke-Item -LiteralPath '" + MANUAL + "'"]);
 }
 
+function buildManuals() {
+    execFileSync(PYTHON, ["tools/manuals.py"], {cwd:root, stdio:"inherit", windowsHide:true});
+}
+
 async function Check() {
     await buildPanelLanguages(true);
     const history = await _ReadJson("RELEASES.json");
@@ -218,6 +222,7 @@ async function Check() {
             " (RELEASES.json: " + releaseVersion + ", package.json: " + manifest.version + ")");
     }
     await access(MANUAL);
+    buildManuals();
     execFileSync(PYTHON, ["-c", "import ast, pathlib, zipfile; ast.parse(pathlib.Path('ecs3d.py').read_text(encoding='utf8')); zipfile.ZipFile('" + MANUAL + "').read('word/document.xml')"]);
 }
 
@@ -656,6 +661,7 @@ function _OpenWebsite(url) {
 }
 
 export async function websiteBuild() {
+    buildManuals();
     Build({preview:true});
 }
 
@@ -716,9 +722,10 @@ export async function libraryPublish() {
     if (_Git("ls-files","--unmerged") || existsSync(_Git("rev-parse","--git-path","MERGE_HEAD"))) {
         throw new Error("Finish the Git merge before preparing a release.");
     }
+    // Generate tracked manuals and README before the release commit.
+    buildManuals();
+    UpdateTranslations();
     if (publishedTag) {
-        // Validate the same public site that Pages will build from main.
-        UpdateTranslations();
         Build();
     }
     if (_Git("status","--porcelain")) await gitCommit();
@@ -729,7 +736,7 @@ export async function libraryPublish() {
         const changed = _Git("diff","--name-only","FETCH_HEAD",commit,"--",".",
             ":(exclude)website/**",":(exclude).github/workflows/website.yml",
             ":(exclude)docs/**",":(exclude)README.md",":(exclude)CLAUDE.md",":(exclude)RELEASES.json",
-            ":(exclude)gulpfile.mjs",":(exclude)tools/library.mjs",
+            ":(exclude)gulpfile.mjs",":(exclude)tools/library.mjs",":(exclude)tools/manuals.py",
             ":(exclude)i18x/website/**",":(exclude)i18x/gulp/**");
         if (changed) throw new Error(publishedTag+" is already public. Check these changes and use a new version for updated packages:\n"+changed);
     } else {
@@ -774,11 +781,13 @@ _LibraryTask(libraryOpen, "archive", 'Open release folder<context="µDisplayName
 _LibraryTask(libraryFork, "copy", 'Create official catalog fork on GitHub<context="µDisplayName"/>'.i18xRegister());
 
 export async function websitePreview() {
+    buildManuals();
     Build({preview:true});
     _OpenWebsite(pathToFileURL(path.join(DIST, "index.html")).href);
 }
 
 export async function websiteTranslations() {
+    buildManuals();
     UpdateTranslations();
     Build();
 }
