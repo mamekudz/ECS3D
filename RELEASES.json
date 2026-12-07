@@ -1,6 +1,16 @@
 [
     {
         "main": 0,
+        "minor": 10,
+        "revision": 0,
+        "date": "2026-12-07 11:10",
+        "beta": true,
+        "info": [
+            "Subframe sync with optional Pixel Motion, joint keyframe optimization and a color-coded disparity preview with edge warnings. Save assistant profiles and set output size, frame rate and speed for individual pairs or batches. The native helper checks for updates.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
         "minor": 9,
         "revision": 0,
         "date": "2026-12-07 10:16",

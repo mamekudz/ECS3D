@@ -212,8 +212,10 @@ async function Check() {
     const history = await _ReadJson("RELEASES.json");
     await checkReleaseLanguages(history);
     const manifest = await _ReadJson("package.json");
-    if (_Version(history[0]) !== manifest.version) {
-        throw new Error('Version mismatch<context="release check"/>'.i18xTrans());
+    const releaseVersion = history.length ? _Version(history[0]) : "—";
+    if (releaseVersion !== manifest.version) {
+        throw new Error('Version mismatch<context="release check"/>'.i18xTrans() +
+            " (RELEASES.json: " + releaseVersion + ", package.json: " + manifest.version + ")");
     }
     await access(MANUAL);
     execFileSync(PYTHON, ["-c", "import ast, pathlib, zipfile; ast.parse(pathlib.Path('ecs3d.py').read_text(encoding='utf8')); zipfile.ZipFile('" + MANUAL + "').read('word/document.xml')"]);
