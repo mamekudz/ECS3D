@@ -1,50 +1,50 @@
 {
   "de-DE": {
-    "pdf": "9f1dd29fb9cac77cc80d2e5ce8297ce1eed03f7f64796f6e8754505b3f32c993",
-    "source": "b19084f2da0a6bd158a401438f09a56029303e2943edbdfaae1f3797d72ab2dd",
-    "version": "0.12.0-beta",
-    "word": "378b943d01288a23835b2da5c8403902a8b695f7d87e590a68c1f60019ba5727"
+    "pdf": "c51ffe395f1145423f15834f643a31e0c51ad61bb905d4a09d652120d22ef3df",
+    "source": "8c18fe7af7f264b50fb404d37cca5212affd3868f6b7caa37b2c1479d8e5fc5d",
+    "version": "0.13.0-beta",
+    "word": "8cc73cb10a22a438b9b67fa90b28fa4336efc2ae324660f82263734f767da908"
   },
   "en-US": {
-    "pdf": "e5eea82d5ede2ccf6a9d05eee7f76ce87effedfd9ac084a401b3f4e0f2136eab",
-    "source": "ac7041b0648ce5bf6e128ddddd22b64a5ef51efea98112503086a04a6bec454a",
-    "version": "0.12.0-beta",
-    "word": "ac7041b0648ce5bf6e128ddddd22b64a5ef51efea98112503086a04a6bec454a"
+    "pdf": "a653da48587de57437e3d56a95ba314805fbfbc27bfc7697075743c133695628",
+    "source": "71acc15091f931f6ce2351b199e06a21965b4fd10422c2f29fa83192547fc28a",
+    "version": "0.13.0-beta",
+    "word": "71acc15091f931f6ce2351b199e06a21965b4fd10422c2f29fa83192547fc28a"
   },
   "es-ES": {
-    "pdf": "c23cbbf9fa321947783f3960ff72e4b6e0c9a44083fcd1b86170064ae77324cc",
-    "source": "ebe2446538a66c58a278f2286bafbe7697d4f1e08254d2930d28adac763a1ecb",
-    "version": "0.12.0-beta",
-    "word": "ebe2446538a66c58a278f2286bafbe7697d4f1e08254d2930d28adac763a1ecb"
+    "pdf": "48b7ba26a2900428854f8f66e57e6cbf46098c1b20d31ed97fe6a8e188c636b7",
+    "source": "f1060813a852a0e8414fca423768107f065afaba0181df142e5b57ac36470c47",
+    "version": "0.13.0-beta",
+    "word": "f1060813a852a0e8414fca423768107f065afaba0181df142e5b57ac36470c47"
   },
   "fr-FR": {
-    "pdf": "b0215cd1e78666b6062344365ca8eeabb7b0114fbce13fff0f2c54818f5039c6",
-    "source": "1afedf321537baaa451c79ae6ca95fcb0ce8113b7a787effc42b0b0b987acceb",
-    "version": "0.12.0-beta",
-    "word": "1afedf321537baaa451c79ae6ca95fcb0ce8113b7a787effc42b0b0b987acceb"
+    "pdf": "25b3356b703b880d2f59043e37eac89708a85878e9052c3918f6df3ca5bc525c",
+    "source": "3dd6de97edc35cd9b35551520f64e08cfeedc732ca31bd34584de9f4ad426efa",
+    "version": "0.13.0-beta",
+    "word": "3dd6de97edc35cd9b35551520f64e08cfeedc732ca31bd34584de9f4ad426efa"
   },
   "ja-JP": {
-    "pdf": "9e0a4b4b135118abf7172e6d56c15402597e735218e179c8a606eae550c354f7",
-    "source": "de46f6ebe1d4f6f74b725d8395eb0037ddf97d485c7d828daa12e2e18805a840",
-    "version": "0.12.0-beta",
-    "word": "de46f6ebe1d4f6f74b725d8395eb0037ddf97d485c7d828daa12e2e18805a840"
+    "pdf": "155b7888f490b2bee53d3248e95db297d6b3234f78cd025a784ea8fa330e6dc1",
+    "source": "dd253f853d8cc08c726a5ae8881e12d0afeb2f3f942612c962dae2c3d0bd5359",
+    "version": "0.13.0-beta",
+    "word": "dd253f853d8cc08c726a5ae8881e12d0afeb2f3f942612c962dae2c3d0bd5359"
   },
   "ko-KR": {
-    "pdf": "6f7be499cfa999d61aa83c0c22cd38e275dabcdf896142f89631f4c9e895471e",
-    "source": "b11e39ededf85d421452b08385e21216ec77e7257b6af2d0325841821237374b",
-    "version": "0.12.0-beta",
-    "word": "b11e39ededf85d421452b08385e21216ec77e7257b6af2d0325841821237374b"
+    "pdf": "da33367efdbba9cfafac4157d5bc70df4ab3ec5cf0b59776f345e048bf7783f1",
+    "source": "118e54be813b009f8778cca06ad1e611c99076a33f059cf6d633d9cbb839cfd4",
+    "version": "0.13.0-beta",
+    "word": "118e54be813b009f8778cca06ad1e611c99076a33f059cf6d633d9cbb839cfd4"
   },
   "ru-RU": {
-    "pdf": "7a23379b9e943e0a73b1fa56d2941cd60e66b23f77425d555bcb856d99ecc34d",
-    "source": "4b671483d20e055acb042d5522a26912cfc113725e394dcf044b3fc30bfc3847",
-    "version": "0.12.0-beta",
-    "word": "4b671483d20e055acb042d5522a26912cfc113725e394dcf044b3fc30bfc3847"
+    "pdf": "70481ec1c693fa8f823016c0d0241aade6fc13f3835aff916f91ea2ea187b214",
+    "source": "242f915211d66eb6767a9c0d993b11c9c5888ba2ebb89ba5616634b9036309dd",
+    "version": "0.13.0-beta",
+    "word": "242f915211d66eb6767a9c0d993b11c9c5888ba2ebb89ba5616634b9036309dd"
   },
   "zh-CN": {
-    "pdf": "b62574b6f2ba90f0f70e9b7e22a3e9b2d1b8a473b7a16d8e6edf5686588a4cbc",
-    "source": "fa6461e292e9786f3ca966b43f05ac0d1b5996a8c5529ecccf77989b226ed9c8",
-    "version": "0.12.0-beta",
-    "word": "fa6461e292e9786f3ca966b43f05ac0d1b5996a8c5529ecccf77989b226ed9c8"
+    "pdf": "e15cb917bf15e419ed240595659331397196a3828766edf4c0c42857a8c487ef",
+    "source": "e787e31ab45adb80f54952452383c476edceb03b0ee87a5e0eaff73f96c2038a",
+    "version": "0.13.0-beta",
+    "word": "e787e31ab45adb80f54952452383c476edceb03b0ee87a5e0eaff73f96c2038a"
   }
 }

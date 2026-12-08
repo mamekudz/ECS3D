@@ -20,7 +20,7 @@ const fields = Object.entries(SOURCE);
 const features = [
     "alignHighlight","batchHighlight","perspectiveHighlight","convergenceHighlight","timeHighlight","syncHighlight","depthHighlight","colorHighlight",
     "lensHighlight","motionHighlight","cropHighlight","qualityHighlight","inspectionHighlight",
-    "windowHighlight","depthHighlight","outputHighlight","nativeHighlight","accessHighlight"
+    "windowHighlight","monitorHighlight","outputHighlight","nativeHighlight","accessHighlight"
 ];
 const releasesUrl = REPO+"/releases";
 const directDownloads = process.env.ECS3D_RELEASE_UNAVAILABLE !== "1";
@@ -46,6 +46,7 @@ function readmeHighlights(locale,t) {
         "### "+t.quickStart,
         t.quickPair,
         t.quickReview,
+        t.monitorGuide,
         t.quickOptions,
         t.quickTracking,
         "**"+t.manualWorkflow+"**",
@@ -212,7 +213,7 @@ ${verification}
 <div class="actions"><a id="primary-download" href="${primary}">${t.download} · ${direct ? "ZIP" : "GitHub Releases"}</a><a href="#install">${t.install}</a><a href="${base}manual/${locale}.pdf">PDF</a></div></div></section>
 <section id="quick-start"><h2>${t.quickStart}</h2>
 <p>${escape(t.quickPair).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>
-<p>${t.quickReview}</p>
+<p>${t.quickReview}</p><p>${t.monitorGuide}</p>
 <details><summary>${t.manualWorkflow}</summary>
 <p>${t.quickOptions}</p><p>${t.quickTracking}</p><p>${t.quickManual}</p></details>
 <h3>${t.batchTitle}</h3><p>${t.quickBatch}</p></section>

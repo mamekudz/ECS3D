@@ -1,6 +1,16 @@
 [
     {
         "main": 0,
+        "minor": 13,
+        "revision": 0,
+        "date": "2026-12-08 08:00",
+        "beta": true,
+        "info": [
+            "3D monitor. Switch instantly between interleaved rows, half side-by-side, half top/bottom and red/cyan.<context=\"release info\"/>"
+        ]
+    },
+    {
+        "main": 0,
         "minor": 12,
         "revision": 0,
         "date": "2026-12-07 12:15",

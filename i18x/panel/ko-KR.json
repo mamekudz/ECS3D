@@ -207,5 +207,8 @@
 	"Estimate lens (experimental)<context=\"ECS3D panel\"/>": "렌즈 추정 (실험)",
 	"No reliable improvement<context=\"ECS3D panel\"/>": "확실한 개선 없음",
 	"Optical center / P1 / P2<context=\"ECS3D panel\"/>": "광학 중심 / P1 / P2",
-	"Timing and output<context=\"ECS3D panel\"/>": "시간 및 출력"
+	"Timing and output<context=\"ECS3D panel\"/>": "시간 및 출력",
+	"3D monitor<context=\"ECS3D panel\"/>": "3D 모니터",
+	"3D monitor off<context=\"ECS3D panel\"/>": "3D 모니터 꺼짐",
+	"Full screen on a second display. On Windows use Win+Shift+Arrow. For polarized displays use Full resolution and 1:1 pixel mapping.<context=\"ECS3D panel\"/>": "보조 화면 전체 보기. Windows에서는 Win+Shift+화살표로 이동합니다. 편광 방식은 전체 해상도와 1:1 표시를 사용하세요."
 }

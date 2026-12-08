@@ -2601,11 +2601,14 @@ function ProjectAnalysis(layer, data) {
         "Estimate lens (experimental)<context=\"ECS3D panel\"/>": ["Estimate lens (experimental)","Objektiv schätzen (experimentell)","Estimar lente (experimental)","Estimer l’objectif (expérimental)","レンズ推定（試験）","렌즈 추정 (실험)","Оценка объектива (эксп.)","估计镜头参数（实验）"],
         "No reliable improvement<context=\"ECS3D panel\"/>": ["No reliable improvement","Keine sichere Verbesserung","Sin mejora fiable","Aucune amélioration fiable","改善を確認できません","확실한 개선 없음","Нет уверенного улучшения","无可靠改善"],
         "Optical center / P1 / P2<context=\"ECS3D panel\"/>": ["Optical center / P1 / P2","Optisches Zentrum / P1 / P2","Centro óptico / P1 / P2","Centre optique / P1 / P2","光学中心 / P1 / P2","광학 중심 / P1 / P2","Оптический центр / P1 / P2","光心 / P1 / P2"],
-        "Timing and output<context=\"ECS3D panel\"/>": ["Timing and output","Zeit und Ausgabe","Tiempo y salida","Temps et sortie","時間と出力","시간 및 출력","Время и вывод","时间与输出"]
+        "Timing and output<context=\"ECS3D panel\"/>": ["Timing and output","Zeit und Ausgabe","Tiempo y salida","Temps et sortie","時間と出力","시간 및 출력","Время и вывод","时间与输出"],
+        "3D monitor<context=\"ECS3D panel\"/>": ["3D monitor","3D-Monitor","Monitor 3D","Moniteur 3D","3Dモニター","3D 모니터","3D-монитор","3D 显示器"],
+        "3D monitor off<context=\"ECS3D panel\"/>": ["3D monitor off","3D-Monitor ausgeschaltet","Monitor 3D desactivado","Moniteur 3D désactivé","3Dモニターをオフにしました","3D 모니터 꺼짐","3D-монитор выключен","3D 显示器已关闭"],
+        "Full screen on a second display. On Windows use Win+Shift+Arrow. For polarized displays use Full resolution and 1:1 pixel mapping.<context=\"ECS3D panel\"/>": ["Full screen on a second display. On Windows use Win+Shift+Arrow. For polarized displays use Full resolution and 1:1 pixel mapping.","Vollbild auf dem zweiten Bildschirm. Windows: Win+Umschalt+Pfeil. Für Polfilter volle Auflösung und 1:1-Darstellung verwenden.","Pantalla completa en otro monitor. En Windows usa Win+Mayús+Flecha. Para polarización usa resolución completa y píxeles 1:1.","Plein écran sur un second écran. Sous Windows, utilisez Win+Maj+Flèche. En polarisation, choisissez la pleine résolution et un affichage pixel pour pixel.","外部画面に全画面表示します。Windows では Win+Shift+矢印で移動します。偏光式ではフル解像度と等倍表示を使います。","보조 화면 전체 보기. Windows에서는 Win+Shift+화살표로 이동합니다. 편광 방식은 전체 해상도와 1:1 표시를 사용하세요.","Полный экран на втором дисплее. В Windows используйте Win+Shift+стрелку. Для поляризации выберите полное разрешение и масштаб 1:1.","在第二块屏幕上全屏显示。Windows 使用 Win+Shift+方向键移动。偏光屏请使用完整分辨率和 1:1 像素映射。"]
     };
     // END generated i18x
     var language=panel.add("dropdownlist",undefined,["Auto"].concat(locales),{name:"panelLanguage"});
-    var installedVersion="0.12.0-beta";
+    var installedVersion="0.13.0-beta";
     var updateNotice=null, nextUpdateRead=0;
     function newerVersion(tag) {
         function parts(value) {
@@ -2654,6 +2657,9 @@ function ProjectAnalysis(layer, data) {
     // ScriptUI source labels stay stable when translators revise German wording.
     var bindings=[];
     var byGerman={
+        "Vollbild auf dem zweiten Bildschirm. Windows: Win+Umschalt+Pfeil. Für Polfilter volle Auflösung und 1:1-Darstellung verwenden.": "Full screen on a second display. On Windows use Win+Shift+Arrow. For polarized displays use Full resolution and 1:1 pixel mapping.<context=\"ECS3D panel\"/>",
+        "3D-Monitor ausgeschaltet": "3D monitor off<context=\"ECS3D panel\"/>",
+        "3D-Monitor": "3D monitor<context=\"ECS3D panel\"/>",
         "Zeit und Ausgabe":"Timing and output<context=\"ECS3D panel\"/>",
         "Optisches Zentrum / P1 / P2":"Optical center / P1 / P2<context=\"ECS3D panel\"/>",
         "Keine sichere Verbesserung":"No reliable improvement<context=\"ECS3D panel\"/>",
@@ -2882,6 +2888,7 @@ function ProjectAnalysis(layer, data) {
         if (children) for (var i=0;i<children.length;i++) _BindLabels(children[i]);
     }
     function _Language() {
+        monitor.helpTip=rowsButton.helpTip=_Translate(monitorHint);
         if (panelGoals) panelGoals.refresh();
         for (var i=0;i<bindings.length;i++) bindings[i].widget.text=_Translate(bindings[i].text);
         var hint=_Translate("Strg beim Ziehen für Feinjustage halten");
@@ -3023,7 +3030,92 @@ function ProjectAnalysis(layer, data) {
         if (!AlignmentTarget().needsSetup) _RevealKeys();
         return preview.name+" · "+view.selection.text;
     }
-    openPreview.onClick = swap.onClick = view.onChange = _Run(_Preview);
+    var monitorRow=panel.add("group");
+    var monitor=monitorRow.add("checkbox",undefined,"3D-Monitor");
+    var monitorHint="Vollbild auf dem zweiten Bildschirm. Windows: Win+Umschalt+Pfeil. Für Polfilter volle Auflösung und 1:1-Darstellung verwenden.";
+    function videoSettings(){
+        return app.run("prefs.get",{key:"video"});
+    }
+    function setVideo(key,value){
+        app.run("prefs.set",{key:"video."+key,value:value});
+    }
+    function monitorActive(){
+        var video=videoSettings();
+        return video.enableOutput && video.device==="fullscreen";
+    }
+    try { monitor.value=monitorActive(); } catch (ignored) {}
+    function selectView(index,reverse){
+        updatingView=true;
+        try {
+            view.selection=index;
+            swap.value=reverse;
+        } finally { updatingView=false; }
+        return _Preview();
+    }
+    function rememberMonitor(){
+        if (!monitor.value || !view.selection) return;
+        app.settings.saveSetting("ECS3D","monitorView",JSON.stringify({
+            mode:view.selection.index,swap:swap.value
+        }));
+    }
+    function restoreVideo(previous){
+        setVideo("enableOutput",false);
+        if (previous) {
+            setVideo("device",previous.device);
+            setVideo("outputDuringPlayback",previous.outputDuringPlayback);
+            setVideo("enableOutput",previous.enableOutput);
+        }
+    }
+    monitor.onClick=_Run(function(){
+        var previous=videoSettings();
+        var changedVideo=false;
+        try {
+            if (!monitor.value) {
+                var saved=app.settings.haveSetting("ECS3D","previousVideo") ?
+                    app.settings.getSetting("ECS3D","previousVideo") : "";
+                var original=saved ? JSON.parse(saved) : null;
+                changedVideo=true;
+                restoreVideo(original);
+                app.settings.saveSetting("ECS3D","previousVideo","");
+                return _Translate("3D-Monitor ausgeschaltet");
+            }
+            var mode={mode:5,swap:false};
+            if (app.settings.haveSetting("ECS3D","monitorView"))
+                mode=JSON.parse(app.settings.getSetting("ECS3D","monitorView"));
+            selectView(mode.mode,mode.swap);
+            app.settings.saveSetting("ECS3D","previousVideo",JSON.stringify(previous));
+            changedVideo=true;
+            if (previous.enableOutput) setVideo("enableOutput",false);
+            setVideo("device","fullscreen");
+            setVideo("outputDuringPlayback",true);
+            setVideo("enableOutput",true);
+            rememberMonitor();
+            return _Translate(monitorHint);
+        } catch (error) {
+            if (changedVideo) restoreVideo(previous);
+            throw error;
+        } finally { monitor.value=monitorActive(); }
+    });
+    function quickView(label,index){
+        var button=monitorRow.add("button",undefined,label);
+        button.preferredSize.width=index===5 ? 105 : 60;
+        button.onClick=_Run(function(){
+            var result=selectView(index,swap.value);
+            rememberMonitor();
+            return result;
+        });
+        return button;
+    }
+    var rowsButton=quickView("Zeilenweise",5);
+    quickView("SBS ½",9);
+    quickView("TAB ½",10);
+    quickView("R/C",0);
+    openPreview.onClick = swap.onClick = view.onChange = _Run(function(){
+        if (updatingView) return status.text;
+        var result=_Preview();
+        rememberMonitor();
+        return result;
+    });
     var compare=panel.add("button",undefined,"Original / Korrektur umschalten");
     compare.helpTip="Schaltet die ECS3D-Effekte im gesamten Stereopaar um. Vor dem Export zur Korrektur zurückschalten.";
     compare.onClick=_Run(function () {
@@ -4906,6 +4998,7 @@ function ProjectAnalysis(layer, data) {
         win.show();
     }
     function _Busy(active) {
+        monitorRow.enabled=!active;
         compare.enabled = outputButton.enabled = curvesButton.enabled = previewRow.enabled = navigation.enabled = area.enabled = tabs.enabled = setupRow.enabled = manual.enabled = !active;
         direct.enabled = single.enabled = !active;
         quick.enabled = !active;

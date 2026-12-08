@@ -1,4 +1,5 @@
 {
+	"3D monitor. Switch instantly between interleaved rows, half side-by-side, half top/bottom and red/cyan.<context=\"release info\"/>": "3Dモニター. 行インターリーブ、半幅 SBS、半高 TAB、赤／シアンをすぐに切り替えられます。",
 	"Enable an automatic floating window in the assistant, saved profiles and batch jobs.<context=\"release info\"/>": "アシスタント、プロファイル、バッチで自動フローティングウィンドウを設定できます。",
 	"Use native CPU or GPU matching for experimental depth compression and pop-out masks.<context=\"release info\"/>": "試験的な奥行き圧縮と飛び出しマスクにネイティブ CPU または GPU を使用できます。",
 	"Choose a goal for each shot, review critical frames and follow foreground regions at the edges. Experimental tools cover camera drift, lens estimation, depth compression and pop-out.<context=\"release info\"/>": "カットごとに目標を選び、問題のある時点と端の前景を確認できます。時計のずれ補正、レンズ推定、奥行き圧縮、突き出しは試験機能です。",

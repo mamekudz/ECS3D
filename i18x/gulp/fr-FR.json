@@ -1,4 +1,5 @@
 {
+	"3D monitor. Switch instantly between interleaved rows, half side-by-side, half top/bottom and red/cyan.<context=\"release info\"/>": "Moniteur 3D. Basculez entre lignes entrelacées, SBS demi-largeur, haut/bas demi-hauteur et rouge/cyan.",
 	"Enable an automatic floating window in the assistant, saved profiles and batch jobs.<context=\"release info\"/>": "Activez la fenêtre flottante automatique dans l’assistant, les profils et les lots.",
 	"Use native CPU or GPU matching for experimental depth compression and pop-out masks.<context=\"release info\"/>": "La compression de profondeur et les masques de jaillissement proposent un calcul natif expérimental sur CPU ou GPU.",
 	"Choose a goal for each shot, review critical frames and follow foreground regions at the edges. Experimental tools cover camera drift, lens estimation, depth compression and pop-out.<context=\"release info\"/>": "Choisissez un objectif par plan, examinez les instants critiques et suivez les zones proches des bords. La dérive, l’estimation optique, la compression du relief et le Pop-out sont expérimentaux.",

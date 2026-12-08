@@ -1,4 +1,5 @@
 {
+	"3D monitor. Switch instantly between interleaved rows, half side-by-side, half top/bottom and red/cyan.<context=\"release info\"/>": "3D 显示器. 快速切换逐行交错、半宽左右、半高上下和红青模式。",
 	"Enable an automatic floating window in the assistant, saved profiles and batch jobs.<context=\"release info\"/>": "可在助手、配置文件和批处理任务中启用自动浮动窗口。",
 	"Use native CPU or GPU matching for experimental depth compression and pop-out masks.<context=\"release info\"/>": "实验性深度压缩和出框蒙版支持原生 CPU 或 GPU 计算。",
 	"Choose a goal for each shot, review critical frames and follow foreground regions at the edges. Experimental tools cover camera drift, lens estimation, depth compression and pop-out.<context=\"release info\"/>": "为每个镜头选择目标，查看关键时刻并跟踪边缘前景。漂移校正、镜头估计、深度压缩和出框均为实验功能。",

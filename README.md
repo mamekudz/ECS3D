@@ -8,17 +8,15 @@
 
 <!-- current release -->
 
-## Release highlights · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+## Release highlights · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- Choose a goal for each shot, review critical frames and follow foreground regions at the edges. Experimental tools cover camera drift, lens estimation, depth compression and pop-out.
-- Enable an automatic floating window in the assistant, saved profiles and batch jobs.
-- Use native CPU or GPU matching for experimental depth compression and pop-out masks.
+- 3D monitor. Switch instantly between interleaved rows, half side-by-side, half top/bottom and red/cyan.
 
 <!-- end current release -->
 
 <!-- download Download -->
 
-**[Download · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[Download · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 [MIT license](LICENSE) · [Reproducible builds and Plug-in Library submission](docs/plugin-library.md)
 
@@ -37,6 +35,8 @@ S3D means stereoscopic video. ECS3D aligns left and right camera views for depth
 Choose **Auto setup…** in ECS3D. Check the left and right clips or select two files. The assistant creates a new composition from their full overlap and sets editable geometry and convergence keys.
 
 Enable synchronization for independent cameras. Add color matching, shared stabilization or cropping as needed. Start processing. The red/cyan preview opens automatically. Check moving edges at the beginning and end.
+
+Enable 3D monitor with a stereo pair open. The external preview follows the active composition. Rows is the initial mode. Swap eyes if depth is reversed. The panel remembers the mode and eye order. Match the composition to the display resolution and disable overscan. For SBS or TAB select the matching TV mode. Turn the monitor option off to restore previous video settings. Full screen on a second display. On Windows use Win+Shift+Arrow. For polarized displays use Full resolution and 1:1 pixel mapping.
 
 Without synchronization, the current pair keeps its offset. Newly selected files start together. Check the result for drift. For corrected footage leave wide-angle correction off. Otherwise enter the strength before alignment. A blank right field uses the left value. Choose Original or a cinema ratio up to 2.39:1.
 
@@ -66,7 +66,7 @@ Batch processing lets you review L/R pairs, choose an output folder and export s
 - Refine alignment with subpixel matching, edit reference pairs and measure residual vertical error
 - Measure vertical error before and after correction across a selected range and jump to the sampled frame with the largest 95th percentile error.
 - Enable an automatic floating window in the assistant, saved profiles and batch jobs.
-- Use native CPU or GPU matching for experimental depth compression and pop-out masks.
+- 3D monitor. Switch instantly between interleaved rows, half side-by-side, half top/bottom and red/cyan.
 - Create side-by-side, top/bottom, row or column interleaved and anaglyph views
 - Optional GPU matching uses Direct3D 11 on Windows, Metal on macOS and Vulkan on Linux. Auto falls back to the CPU. The Windows x64 installer includes the panel, WASM effects and native Local Match. Direct3D 11 accelerates dense stereo matching with automatic CPU fallback. Native Local Match can measure flow at every analysis pixel, reduce corrections in likely occlusions and smooth vertical alignment and color using tracked points in adjacent frames.
 - Use the panel and manuals in eight languages. The code is MIT licensed.
@@ -195,7 +195,7 @@ Synchronize left and right video, automate stereo alignment and fine-tune depth 
 
 <!-- download Download -->
 
-**[Download · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[Download · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### Installation and updates
 
@@ -286,17 +286,17 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights de-DE -->
 
-### Auf einen Blick · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+### Auf einen Blick · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- Optimierungsziel je Einstellung wählen, kritische Zeitpunkte prüfen und Vordergrundbereiche am Rand verfolgen. Experimentell sind Driftkorrektur, Objektivschätzung, Tiefenkompression und Pop-out.
-- Das automatische Schwebefenster lässt sich im Assistenten, in Profilen und für Stapelaufträge aktivieren.
-- Tiefenkompression und Pop-out-Masken nutzen experimentell die native CPU- oder GPU-Berechnung.
+- 3D-Monitor. Direkt zwischen Zeilenverschachtelung, Side-by-Side Half, Top/Bottom Half und Rot/Cyan wechseln.
 
 ### Schnellstart
 
 Wähle **Automatisch bearbeiten …** in ECS3D. Prüfe links und rechts oder wähle zwei Dateien aus. Der Assistent erstellt für die gemeinsame Dauer eine neue Komposition mit bearbeitbaren Keyframes für Geometrie und Konvergenz.
 
 Aktiviere bei unabhängigen Kameras die Synchronisation. Wähle bei Bedarf Farbabgleich, gemeinsame Stabilisierung und Beschnitt. Klicke auf Starten. Die Rot/Cyan-Vorschau öffnet sich automatisch. Prüfe bewegte Kanten am Anfang und Ende.
+
+Öffne ein Stereopaar und aktiviere den 3D-Monitor. Die externe Vorschau folgt der aktiven Komposition und startet beim ersten Mal zeilenweise. Bei umgekehrter Tiefe „Augen tauschen“ wählen. Das Panel merkt sich Modus und Augenreihenfolge. Passe die Kompositionsgröße an die Bildschirmauflösung an und deaktiviere Overscan. Für SBS oder TAB am Fernseher den passenden Modus wählen. Beim Ausschalten stellt ECS3D die vorherigen Videoeinstellungen wieder her. Vollbild auf dem zweiten Bildschirm. Windows: Win+Umschalt+Pfeil. Für Polfilter volle Auflösung und 1:1-Darstellung verwenden.
 
 Ohne Synchronisation übernimmt der Assistent den Versatz des geöffneten Paars. Neu gewählte Dateien starten gleichzeitig. Achte auf zeitliche Drift. Bei bereits entzerrtem Material bleibt die Weitwinkelkorrektur aus. Andernfalls gib vor der Justage die Stärke ein. Bleibt das rechte Feld leer, gilt der linke Wert für beide Augen. Wähle Original oder Breitbild bis 2,39:1.
 
@@ -326,7 +326,7 @@ Unter Stapelverarbeitung prüfst du die L/R-Paare, wählst den Zielordner und ex
 - Justage mit Subpixelmessungen verfeinern, Messpunktpaare bearbeiten und verbleibende Höhenfehler messen
 - Höhenfehler vor und nach der Korrektur im gewählten Bereich messen und zum geprüften Bild mit dem höchsten 95. Perzentil springen.
 - Das automatische Schwebefenster lässt sich im Assistenten, in Profilen und für Stapelaufträge aktivieren.
-- Tiefenkompression und Pop-out-Masken nutzen experimentell die native CPU- oder GPU-Berechnung.
+- 3D-Monitor. Direkt zwischen Zeilenverschachtelung, Side-by-Side Half, Top/Bottom Half und Rot/Cyan wechseln.
 - Side-by-Side, Top/Bottom, Zeilen- und Spaltenverschachtelung sowie Anaglyphen erzeugen
 - Die optionale GPU-Suche nutzt Direct3D 11 unter Windows, Metal unter macOS und Vulkan unter Linux. Auto wechselt bei Bedarf zur CPU. Der Windows-Installer (x64) enthält Panel, WASM-Effekte und den nativen lokalen Abgleich. Direct3D 11 beschleunigt die dichte Stereopunktsuche. Bei Bedarf übernimmt automatisch die CPU. Der native lokale Abgleich kann den Bildversatz an jedem Analysepixel messen, Korrekturen bei vermuteten Verdeckungen abschwächen und Höhenjustage sowie Farbe anhand verfolgter Punkte in Nachbarbildern glätten.
 - Panel und Handbücher in acht Sprachen nutzen. Der Code steht unter der MIT-Lizenz.
@@ -363,7 +363,7 @@ Synchronisiere linkes und rechtes Video, justiere das Stereopaar automatisch und
 
 <!-- download Herunterladen -->
 
-**[Herunterladen · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[Herunterladen · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### Installation und Aktualisierung
 
@@ -459,17 +459,17 @@ Im Bereichsmodus dient der MP4-Name als Basis für die JSON- und JSX-Dateien. Es
 
 <!-- highlights es-ES -->
 
-### Funciones destacadas · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+### Funciones destacadas · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- Elige el objetivo por toma, revisa los instantes críticos y sigue las zonas cercanas en los bordes. Son experimentales la deriva, la estimación de lente, la compresión de profundidad y el efecto Pop-out.
-- Activa la ventana flotante automática en el asistente, los perfiles y los lotes.
-- La compresión de profundidad y las máscaras emergentes admiten cálculo nativo por CPU o GPU en modo experimental.
+- Monitor 3D. Alterna entre filas entrelazadas, SBS medio, superior/inferior medio y rojo/cian.
 
 ### Inicio rápido
 
 Elige **Procesamiento automático…** en ECS3D. Comprueba los vídeos izquierdo y derecho o selecciona dos archivos. El asistente crea una composición nueva para toda la duración común con fotogramas clave editables de geometría y convergencia.
 
 Activa la sincronización para cámaras independientes. Elige ajuste de color, estabilización conjunta y recorte según convenga. Pulsa Iniciar. Se abre la vista rojo/cian. Comprueba los bordes en movimiento al principio y al final.
+
+Abre un par y activa Monitor 3D. La salida sigue la composición activa y comienza por filas. Invierte los ojos si se invierte la profundidad. Se guardan el modo y el orden. Iguala la resolución de la composición y la pantalla y desactiva el overscan. Para SBS o TAB selecciona el modo correspondiente del televisor. Al desactivar la salida se restauran los ajustes anteriores. Pantalla completa en otro monitor. En Windows usa Win+Mayús+Flecha. Para polarización usa resolución completa y píxeles 1:1.
 
 Sin sincronización se conserva el desfase del par abierto. Los archivos nuevos empiezan juntos. Comprueba la deriva. Desactiva la corrección angular si el material ya está rectificado. En otro caso indica la intensidad antes de alinear. Deja la derecha vacía para usar la izquierda. Elige el formato original o panorámico hasta 2,39:1.
 
@@ -499,7 +499,7 @@ En el procesamiento por lotes revisa los pares y elige carpeta y MP4 en paralelo
 - Afinar la alineación con precisión subpíxel, editar correspondencias y medir el error vertical residual
 - Mide el error vertical antes y después de la corrección y salta al fotograma analizado con el mayor percentil 95.
 - Activa la ventana flotante automática en el asistente, los perfiles y los lotes.
-- La compresión de profundidad y las máscaras emergentes admiten cálculo nativo por CPU o GPU en modo experimental.
+- Monitor 3D. Alterna entre filas entrelazadas, SBS medio, superior/inferior medio y rojo/cian.
 - Vistas en paralelo, arriba/abajo, por filas o columnas y anaglifo
 - La GPU opcional usa Direct3D 11 en Windows, Metal en macOS y Vulkan en Linux. Auto recurre a la CPU si es necesario. El instalador de Windows x64 incluye el panel, los efectos WASM y Local Match nativo. Direct3D 11 acelera la correspondencia estéreo densa con retorno automático a la CPU. Local Match nativo puede medir el flujo en cada píxel de análisis, reducir las correcciones en posibles oclusiones y suavizar la alineación vertical y el color siguiendo puntos en fotogramas adyacentes.
 - Panel y manuales en ocho idiomas. Código con licencia MIT.
@@ -536,7 +536,7 @@ Sincroniza los vídeos izquierdo y derecho, alinea el par automáticamente y aju
 
 <!-- download Descargar -->
 
-**[Descargar · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[Descargar · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### Instalación y actualización
 
@@ -623,17 +623,17 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights fr-FR -->
 
-### Points forts · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+### Points forts · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- Choisissez un objectif par plan, examinez les instants critiques et suivez les zones proches des bords. La dérive, l’estimation optique, la compression du relief et le Pop-out sont expérimentaux.
-- Activez la fenêtre flottante automatique dans l’assistant, les profils et les lots.
-- La compression de profondeur et les masques de jaillissement proposent un calcul natif expérimental sur CPU ou GPU.
+- Moniteur 3D. Basculez entre lignes entrelacées, SBS demi-largeur, haut/bas demi-hauteur et rouge/cyan.
 
 ### Démarrage rapide
 
 Choisissez **Traitement automatique…** dans ECS3D. Vérifiez les vues gauche et droite ou choisissez deux fichiers. L’assistant crée une composition sur leur durée commune avec des images clés modifiables pour la géométrie et la convergence.
 
 Activez la synchronisation pour deux caméras indépendantes. Choisissez si nécessaire les couleurs, la stabilisation commune et le recadrage. Cliquez sur Démarrer. L’aperçu rouge/cyan s’ouvre automatiquement. Vérifiez les contours mobiles au début et à la fin.
+
+Ouvrez une paire et activez Moniteur 3D. La sortie suit la composition active et démarre par lignes. Inversez les yeux si le relief est inversé. Le mode et l’ordre sont mémorisés. Adaptez la composition à la résolution de l’écran et désactivez le surbalayage. Pour SBS ou TAB, choisissez le mode correspondant du téléviseur. La désactivation rétablit les réglages vidéo précédents. Plein écran sur un second écran. Sous Windows, utilisez Win+Maj+Flèche. En polarisation, choisissez la pleine résolution et un affichage pixel pour pixel.
 
 Sans synchronisation, la paire ouverte conserve son décalage. Les nouveaux fichiers démarrent ensemble. Vérifiez la dérive. Désactivez la correction grand-angle pour les images déjà rectifiées. Sinon, indiquez son intensité avant l’alignement. Un champ droit vide reprend la valeur gauche. Choisissez le format original ou panoramique jusqu’à 2,39:1.
 
@@ -663,7 +663,7 @@ Le traitement par lots permet de vérifier les paires et de choisir le dossier e
 - Affiner l’alignement au sous-pixel, modifier les correspondances et mesurer l’écart vertical résiduel
 - Mesurez l’erreur verticale avant et après correction et accédez à l’image analysée dont le 95e centile est le plus élevé.
 - Activez la fenêtre flottante automatique dans l’assistant, les profils et les lots.
-- La compression de profondeur et les masques de jaillissement proposent un calcul natif expérimental sur CPU ou GPU.
+- Moniteur 3D. Basculez entre lignes entrelacées, SBS demi-largeur, haut/bas demi-hauteur et rouge/cyan.
 - Vues côte à côte, dessus/dessous, lignes ou colonnes alternées et anaglyphe
 - Le calcul GPU facultatif utilise Direct3D 11 sous Windows, Metal sous macOS et Vulkan sous Linux. Auto utilise le processeur si nécessaire. Le programme d’installation Windows x64 inclut le panneau, les effets WASM et Local Match natif. Direct3D 11 accélère la correspondance stéréo dense avec bascule automatique sur le processeur. Local Match natif peut mesurer le déplacement à chaque pixel d’analyse, atténuer les corrections dans les zones probablement occultées et lisser l’alignement vertical et la couleur par suivi de points dans les images voisines.
 - Panneau et manuels en huit langues. Code sous licence MIT.
@@ -700,7 +700,7 @@ Synchronisez les vidéos gauche et droite, automatisez leur alignement et régle
 
 <!-- download Télécharger -->
 
-**[Télécharger · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[Télécharger · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### Installation et mise à jour
 
@@ -787,17 +787,17 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ja-JP -->
 
-### 主な機能 · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+### 主な機能 · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- カットごとに目標を選び、問題のある時点と端の前景を確認できます。時計のずれ補正、レンズ推定、奥行き圧縮、突き出しは試験機能です。
-- アシスタント、プロファイル、バッチで自動フローティングウィンドウを設定できます。
-- 試験的な奥行き圧縮と飛び出しマスクにネイティブ CPU または GPU を使用できます。
+- 3Dモニター. 行インターリーブ、半幅 SBS、半高 TAB、赤／シアンをすぐに切り替えられます。
 
 ### クイックスタート
 
 ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 ファイルを選択します。共通区間の新しいコンポジションに、編集可能な幾何補正と輻輳のキーフレームが作成されます。
 
 独立したカメラでは同期を有効にします。必要に応じて色合わせ、両眼共通の手ぶれ補正、切り抜きを選び、開始します。赤／シアンのプレビューが開いたら、冒頭と末尾で動く輪郭を確認します。
+
+ステレオペアを開いて3Dモニターを有効にします。外部出力はアクティブなコンポジションに従い、初回は行交互表示です。奥行きが逆なら左右を交換します。モードと左右順は保存されます。画面と同じ解像度に設定し、オーバースキャンを無効にしてください。SBS と TAB はテレビ側でも選択します。オフにすると元の映像設定に戻ります。 外部画面に全画面表示します。Windows では Win+Shift+矢印で移動します。偏光式ではフル解像度と等倍表示を使います。
 
 同期を切ると既存ペアの時間差を維持します。新規ファイルは同時に開始します。時間ずれを確認してください。補正済みの映像では広角補正を切ります。必要なら位置合わせ前に強度を指定します。右が空欄なら左の値を使います。元の比率から最大 2.39:1 の映画形式まで選べます。
 
@@ -827,7 +827,7 @@ ECS3D の **自動処理…** を開き、左右の映像を確認するか、2 
 - サブピクセル照合で位置を調整し、対応点の編集と上下ずれの測定を行う
 - 指定範囲で補正前後の垂直誤差を測定し、95 パーセンタイルが最大の測定フレームに移動できます。
 - アシスタント、プロファイル、バッチで自動フローティングウィンドウを設定できます。
-- 試験的な奥行き圧縮と飛び出しマスクにネイティブ CPU または GPU を使用できます。
+- 3Dモニター. 行インターリーブ、半幅 SBS、半高 TAB、赤／シアンをすぐに切り替えられます。
 - 左右、上下、行・列交互、アナグリフ表示
 - GPU は Windows で Direct3D 11、macOS で Metal、Linux で Vulkan を使用します。Auto は必要に応じて CPU に切り替えます。 Windows x64 インストーラーにはパネル、WASM エフェクト、ネイティブ版 Local Match が含まれます。Direct3D 11 で高密度ステレオ照合を高速化し、必要に応じて CPU に自動で切り替えます。 ネイティブ版 Local Match は解析画像の各画素で変位を測定し、遮蔽の可能性がある領域の補正を弱め、前後フレームの点追跡で垂直位置と色の補正を平滑化できます。
 - パネルとマニュアルは8言語対応。コードはMITライセンス。
@@ -864,7 +864,7 @@ ECS3D は左右の対応点を探し、外れ値を除きます。各候補は�
 
 <!-- download ダウンロード -->
 
-**[ダウンロード · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[ダウンロード · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### インストールと更新
 
@@ -951,17 +951,17 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ko-KR -->
 
-### 주요 기능 · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+### 주요 기능 · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- 장면별 목표를 선택하고 문제 시점과 가장자리 전경을 추적합니다. 시간 드리프트 보정, 렌즈 추정, 깊이 압축과 돌출은 실험 기능입니다.
-- 도우미, 프로필 및 일괄 작업에서 자동 플로팅 윈도우를 설정할 수 있습니다.
-- 실험적 깊이 압축과 돌출 마스크에 네이티브 CPU 또는 GPU 연산을 사용합니다.
+- 3D 모니터. 행 교차, 절반 너비 SBS, 절반 높이 TAB, 적색/청록색을 바로 전환합니다.
 
 ### 빠른 시작
 
 ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두 파일을 선택합니다. 공통 구간에 새 컴포지션을 만들고 기하 및 수렴 조정에 편집 가능한 키프레임을 설정합니다.
 
 독립 카메라는 동기화를 켭니다. 필요에 따라 색상 보정, 양안 공통 안정화, 자르기를 선택하고 시작합니다. 빨강/청록 미리보기가 열리면 처음과 끝에서 움직이는 윤곽을 확인합니다.
+
+스테레오 쌍을 열고 3D 모니터를 켭니다. 외부 출력은 활성 컴포지션을 따르며 처음에는 행 교차 방식입니다. 깊이가 반대면 좌우를 바꾸세요. 모드와 좌우 순서는 저장됩니다. 화면 해상도에 맞추고 오버스캔을 끄세요. SBS와 TAB는 TV에서도 선택하세요. 출력을 끄면 이전 비디오 설정으로 돌아갑니다. 보조 화면 전체 보기. Windows에서는 Win+Shift+화살표로 이동합니다. 편광 방식은 전체 해상도와 1:1 표시를 사용하세요.
 
 동기화를 끄면 기존 영상의 시간차를 유지합니다. 새 파일은 동시에 시작합니다. 시간차가 변하는지 확인하세요. 이미 보정한 영상은 광각 보정을 끕니다. 필요하면 정렬 전에 강도를 입력합니다. 오른쪽을 비우면 왼쪽 값을 사용합니다. 원본 또는 최대 2.39:1 화면비를 선택합니다.
 
@@ -991,7 +991,7 @@ ECS3D에서 **자동 처리…** 를 열고 좌우 영상을 확인하거나 두
 - 서브픽셀 정합, 대응점 편집 및 잔여 수직 오차 측정
 - 선택 구간에서 보정 전후의 수직 오차를 측정하고 95백분위 오차가 가장 큰 측정 프레임으로 이동합니다.
 - 도우미, 프로필 및 일괄 작업에서 자동 플로팅 윈도우를 설정할 수 있습니다.
-- 실험적 깊이 압축과 돌출 마스크에 네이티브 CPU 또는 GPU 연산을 사용합니다.
+- 3D 모니터. 행 교차, 절반 너비 SBS, 절반 높이 TAB, 적색/청록색을 바로 전환합니다.
 - 좌우, 상하, 행·열 교차 및 애너글리프 출력
 - 선택적 GPU 처리는 Windows에서 Direct3D 11, macOS에서 Metal, Linux에서 Vulkan을 사용합니다. Auto는 필요하면 CPU로 전환합니다. Windows x64 설치 프로그램에는 패널, WASM 효과, 네이티브 Local Match가 포함됩니다. Direct3D 11로 고밀도 스테레오 정합을 가속하고 필요하면 CPU로 자동 전환합니다. 네이티브 Local Match는 분석 영상의 각 픽셀에서 변위를 측정하고 가려진 영역의 보정을 줄이며 인접 프레임의 점을 추적해 수직 정렬과 색상 보정을 부드럽게 합니다.
 - 패널과 설명서는 8개 언어 지원. 코드는 MIT 라이선스 적용.
@@ -1028,7 +1028,7 @@ ECS3D는 좌우 영상의 대응점을 찾아 이상치를 제거합니다. 각 
 
 <!-- download 다운로드 -->
 
-**[다운로드 · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[다운로드 · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### 설치 및 업데이트
 
@@ -1115,17 +1115,17 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights ru-RU -->
 
-### Основные возможности · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+### Основные возможности · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- Выбирайте цель для каждого плана, проверяйте проблемные моменты и следите за передним планом у границ. Коррекция дрейфа, оценка оптики, сжатие глубины и Pop-out экспериментальны.
-- Автоматическое плавающее окно доступно в мастере, профилях и пакетных заданиях.
-- Экспериментальное сжатие глубины и маски выхода за рамку поддерживают нативные расчёты на CPU и GPU.
+- 3D-монитор. Быстро переключайтесь между чередованием строк, половинными SBS и TAB и красно-голубым анаглифом.
 
 ### Быстрый старт
 
 Откройте **Автообработка…** в ECS3D. Проверьте левое и правое видео или выберите два файла. Для общего интервала мастер создаст композицию с редактируемыми ключами геометрии и конвергенции.
 
 Для независимых камер включите синхронизацию. При необходимости выберите коррекцию цвета, общую стабилизацию и кадрирование. Нажмите «Начать». Откроется красно-голубой анаглиф. Проверьте движущиеся контуры в начале и конце.
+
+Откройте стереопару и включите 3D-монитор. Вывод следует за активной композицией. Сначала используется чередование строк. При обратной глубине поменяйте глаза местами. Режим и порядок сохраняются. Установите разрешение экрана для композиции и отключите обрезку краёв телевизором. Для SBS и TAB выберите соответствующий режим телевизора. При выключении восстанавливаются прежние настройки видео. Полный экран на втором дисплее. В Windows используйте Win+Shift+стрелку. Для поляризации выберите полное разрешение и масштаб 1:1.
 
 Без синхронизации сохраняется сдвиг открытой пары. Новые файлы стартуют вместе. Проверьте дрейф времени. Для уже исправленного видео отключите коррекцию объектива. Иначе задайте силу до выравнивания. Пустое правое поле повторяет левое. Доступны исходный формат и широкий экран до 2,39:1.
 
@@ -1155,7 +1155,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - Уточнение совмещения с субпиксельной точностью, правка пар точек и измерение остаточного вертикального смещения
 - Измерьте вертикальную ошибку до и после коррекции и перейдите к проверенному кадру с максимальным 95-м процентилем.
 - Автоматическое плавающее окно доступно в мастере, профилях и пакетных заданиях.
-- Экспериментальное сжатие глубины и маски выхода за рамку поддерживают нативные расчёты на CPU и GPU.
+- 3D-монитор. Быстро переключайтесь между чередованием строк, половинными SBS и TAB и красно-голубым анаглифом.
 - Стереопары по горизонтали и вертикали, чередование строк или столбцов, анаглиф
 - Для ускорения на GPU используются Direct3D 11 в Windows, Metal в macOS и Vulkan в Linux. В режиме Auto при необходимости используется ЦП. Установщик Windows x64 включает панель, эффекты WASM и нативный Local Match. Direct3D 11 ускоряет плотное сопоставление стереопары с автоматическим переходом на ЦП. Нативный Local Match измеряет смещение в каждом пикселе анализируемого изображения, ослабляет коррекцию в вероятных зонах перекрытия и сглаживает вертикальное выравнивание и цвет по точкам соседних кадров.
 - Панель и руководства на восьми языках. Код под лицензией MIT.
@@ -1192,7 +1192,7 @@ ECS3D находит соответствующие точки двух изоб
 
 <!-- download Скачать -->
 
-**[Скачать · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[Скачать · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### Установка и обновление
 
@@ -1279,17 +1279,17 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 
 <!-- highlights zh-CN -->
 
-### 主要功能 · [ECS3D v0.12.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.12.0-beta)
+### 主要功能 · [ECS3D v0.13.0-beta](https://github.com/mamekudz/ECS3D/releases/tag/v0.13.0-beta)
 
-- 为每个镜头选择目标，查看关键时刻并跟踪边缘前景。漂移校正、镜头估计、深度压缩和出框均为实验功能。
-- 可在助手、配置文件和批处理任务中启用自动浮动窗口。
-- 实验性深度压缩和出框蒙版支持原生 CPU 或 GPU 计算。
+- 3D 显示器. 快速切换逐行交错、半宽左右、半高上下和红青模式。
 
 ### 快速入门
 
 在 ECS3D 中选择 **自动处理…**，检查左右视频或选择两个文件。助手会按共同时间段新建合成，并生成可编辑的几何和会聚关键帧。
 
 独立相机请启用同步。按需选择颜色匹配、双眼同步防抖和裁剪，然后点击开始。红青预览自动打开后，检查片头和片尾的运动边缘。
+
+打开立体对并启用 3D 显示器。外部预览跟随当前合成，首次默认逐行交错。若深度反向，请交换左右眼。面板会记住模式和眼序。将合成分辨率设为屏幕分辨率并关闭过扫描。使用 SBS 或 TAB 时，请在电视上选择对应模式。关闭输出即可恢复原视频设置。 在第二块屏幕上全屏显示。Windows 使用 Win+Shift+方向键移动。偏光屏请使用完整分辨率和 1:1 像素映射。
 
 关闭同步时保留当前视频对的时间差。新选文件同时开始。请检查时间漂移。已校正素材应关闭广角校正，否则请在对齐前输入强度。右侧留空时沿用左侧数值。可选原始比例或最高 2.39:1 的宽银幕格式。
 
@@ -1319,7 +1319,7 @@ python ecs3d.py examples/CHD/left.mp4 examples/CHD/right.mp4 segment.mp4 --range
 - 通过亚像素匹配微调对齐、编辑匹配点对并测量残余垂直误差
 - 测量所选范围校正前后的垂直误差，并跳转到第 95 百分位误差最大的采样帧。
 - 可在助手、配置文件和批处理任务中启用自动浮动窗口。
-- 实验性深度压缩和出框蒙版支持原生 CPU 或 GPU 计算。
+- 3D 显示器. 快速切换逐行交错、半宽左右、半高上下和红青模式。
 - 支持左右、上下、行交错、列交错和红青立体
 - 可选 GPU 加速在 Windows 上使用 Direct3D 11，在 macOS 上使用 Metal，在 Linux 上使用 Vulkan。Auto 会在需要时切换到 CPU。 Windows x64 安装程序包含面板、WASM 效果和原生 Local Match。Direct3D 11 加速稠密立体匹配，必要时自动切换至 CPU。 原生 Local Match 可逐像素测量分析图像中的位移，减弱疑似遮挡区域的校正，并跟踪相邻帧中的特征点以平滑垂直对齐和颜色校正。
 - 面板和手册支持八种语言，代码采用 MIT 许可证。
@@ -1356,7 +1356,7 @@ ECS3D 在左右图像中寻找对应点并剔除异常值。每个候选方案�
 
 <!-- download 下载 -->
 
-**[下载 · ECS3D 0.12.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.12.0-beta/ECS3D-v0.12.0-beta-Windows-x64-Setup.exe)
+**[下载 · ECS3D 0.13.0-beta (ZIP)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta.zip)** · [Windows x64 Setup (EXE)](https://github.com/mamekudz/ECS3D/releases/download/v0.13.0-beta/ECS3D-v0.13.0-beta-Windows-x64-Setup.exe)
 
 ### 安装与更新
 

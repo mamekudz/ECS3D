@@ -207,5 +207,8 @@
 	"Estimate lens (experimental)<context=\"ECS3D panel\"/>": "Objektiv schätzen (experimentell)",
 	"No reliable improvement<context=\"ECS3D panel\"/>": "Keine sichere Verbesserung",
 	"Optical center / P1 / P2<context=\"ECS3D panel\"/>": "Optisches Zentrum / P1 / P2",
-	"Timing and output<context=\"ECS3D panel\"/>": "Zeit und Ausgabe"
+	"Timing and output<context=\"ECS3D panel\"/>": "Zeit und Ausgabe",
+	"3D monitor<context=\"ECS3D panel\"/>": "3D-Monitor",
+	"3D monitor off<context=\"ECS3D panel\"/>": "3D-Monitor ausgeschaltet",
+	"Full screen on a second display. On Windows use Win+Shift+Arrow. For polarized displays use Full resolution and 1:1 pixel mapping.<context=\"ECS3D panel\"/>": "Vollbild auf dem zweiten Bildschirm. Windows: Win+Umschalt+Pfeil. Für Polfilter volle Auflösung und 1:1-Darstellung verwenden."
 }

@@ -207,5 +207,8 @@
 	"Estimate lens (experimental)<context=\"ECS3D panel\"/>": "估计镜头参数（实验）",
 	"No reliable improvement<context=\"ECS3D panel\"/>": "无可靠改善",
 	"Optical center / P1 / P2<context=\"ECS3D panel\"/>": "光心 / P1 / P2",
-	"Timing and output<context=\"ECS3D panel\"/>": "时间与输出"
+	"Timing and output<context=\"ECS3D panel\"/>": "时间与输出",
+	"3D monitor<context=\"ECS3D panel\"/>": "3D 显示器",
+	"3D monitor off<context=\"ECS3D panel\"/>": "3D 显示器已关闭",
+	"Full screen on a second display. On Windows use Win+Shift+Arrow. For polarized displays use Full resolution and 1:1 pixel mapping.<context=\"ECS3D panel\"/>": "在第二块屏幕上全屏显示。Windows 使用 Win+Shift+方向键移动。偏光屏请使用完整分辨率和 1:1 像素映射。"
 }

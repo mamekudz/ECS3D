@@ -1,4 +1,5 @@
 {
+	"3D monitor. Switch instantly between interleaved rows, half side-by-side, half top/bottom and red/cyan.<context=\"release info\"/>": "3D 모니터. 행 교차, 절반 너비 SBS, 절반 높이 TAB, 적색/청록색을 바로 전환합니다.",
 	"Enable an automatic floating window in the assistant, saved profiles and batch jobs.<context=\"release info\"/>": "도우미, 프로필 및 일괄 작업에서 자동 플로팅 윈도우를 설정할 수 있습니다.",
 	"Use native CPU or GPU matching for experimental depth compression and pop-out masks.<context=\"release info\"/>": "실험적 깊이 압축과 돌출 마스크에 네이티브 CPU 또는 GPU 연산을 사용합니다.",
 	"Choose a goal for each shot, review critical frames and follow foreground regions at the edges. Experimental tools cover camera drift, lens estimation, depth compression and pop-out.<context=\"release info\"/>": "장면별 목표를 선택하고 문제 시점과 가장자리 전경을 추적합니다. 시간 드리프트 보정, 렌즈 추정, 깊이 압축과 돌출은 실험 기능입니다.",
